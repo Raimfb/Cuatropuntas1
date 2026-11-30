@@ -109,6 +109,44 @@
             "offerCount": "3",
             "availability": "https://schema.org/InStock"
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://www.cuatropuntas.com/servicios/casas-nuevas#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Construyen casas prefabricadas con grúa o tienen casa piloto?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No fabricamos ni trasladamos casas prefabricadas modulares ni contamos con casa piloto de catálogo. Construimos viviendas tradicionales 100% in situ y a medida en tu terreno (Metalcom, Panel SIP o Albañilería Armada)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué cubre el valor por m² y qué se evalúa aparte en parcelas rurales?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El valor base cubre estructura, fundaciones estándar, instalaciones interiores y terminaciones según nivel. En parcelas rurales, partidas externas como fosa séptica, empalmes de luz y agua, movimiento de tierras o fundaciones por pendiente, mobiliario especial y climatización se evalúan aparte tras visita técnica."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cuánto demora entre diseño, permisos DOM y construcción?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El diseño e ingeniería toman aprox. 2 a 4 semanas, la revisión municipal DOM depende de cada municipio sin plazos garantizados, y la obra en terreno toma entre 3 y 5 meses según sistema constructivo y superficie."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cuáles son las formas de pago y opciones de financiamiento?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Trabajamos por Contrato a Suma Alzada con Estados de Pago por avance verificable (anticipo inicial para instalación de faenas y materiales estructurales + hitos ejecutados). Aceptamos recursos propios, crédito bancario de autoconstrucción o fines generales y subsidio MINVU DS1/DS49 ya adjudicado con terreno propio. No otorgamos crédito directo."
+              }
+            }
+          ]
         }
       ]
     }
@@ -255,7 +293,7 @@
                         Construcción de Casas Nuevas Llave en Mano en Santiago desde 19 UF/m²
                     </h1>
                     <p class="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
-                        Construimos tu vivienda en terreno propio con arquitectura personalizada, cálculo estructural y tramitación municipal DOM completa en modalidades integrales (<code>Idea</code> desde cero o <code>Planos</code>): desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre las obras ejecutadas por Cuatropuntas (sujeto a revisión municipal y ausencia de obras anexas no contratadas o preexistencias sin regularizar).
+                        Construimos tu vivienda tradicional <strong>100% <em>in situ</em> y a medida</strong> en tu terreno propio (no fabricamos ni trasladamos módulos prefabricados con grúa ni operamos con casa piloto), con arquitectura personalizada, cálculo estructural y tramitación municipal DOM completa en modalidades integrales (<code>Idea</code> desde cero o <code>Planos</code>): desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre las obras ejecutadas por Cuatropuntas (sujeto a revisión municipal y ausencia de obras anexas no contratadas o preexistencias sin regularizar).
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4">
                         <button type="button" onclick="calcularCon('Casa Nueva', 'Metalcon')" class="inline-flex items-center justify-center px-6 py-4 bg-secondary text-white font-bold rounded-md hover:bg-orange-700 transition shadow-lg text-center">
@@ -385,6 +423,74 @@
         </section>
     </main>
 
+    <!-- ===== Alcance In Situ, Parcelas, Plazos y Pagos (Spec 039) ===== -->
+    <section class="py-16 bg-white border-t border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-serif font-bold text-primary mb-3">Preguntas Clave Antes de Construir en tu Terreno o Parcela</h2>
+                <p class="text-sm sm:text-base text-gray-600">Construcción tradicional 100% <em>in situ</em> diseñada a medida (no casas prefabricadas modulares ni casa piloto).</p>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                        <span class="font-semibold text-primary text-sm">¿Construyen casas prefabricadas con grúa o tienen casa piloto?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p><strong>No vendemos ni trasladamos módulos prefabricados con grúa</strong> ni operamos con casa piloto de catálogo cerrado. Ejecutamos cada vivienda <strong>100% <em>in situ</em> y a medida</strong> sobre tu terreno (Metalcom, Panel SIP o Albañilería Armada), adaptándonos al acceso, orientación solar y normativa comunal.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                        <span class="font-semibold text-primary text-sm">¿Qué cubre el valor por m² y qué se evalúa aparte en parcelas rurales?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p class="mb-2">El valor base por m² (+IVA) considera la vivienda completa sobre terreno estándar (estructura, fundaciones tipo, instalaciones interiores y terminaciones según nivel contratado).</p>
+                            <p>En <strong>parcelas rurales o con desnivel</strong>, partidas externas como <strong>fosa séptica y solución sanitaria, empalmes exteriores de luz y agua, movimientos de tierra o fundaciones especiales por pendiente, mobiliario especial a medida y climatización</strong> se cubican aparte tras la visita técnica.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                        <span class="font-semibold text-primary text-sm">¿Cuánto demora entre diseño, permisos DOM y construcción?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p>El anteproyecto e ingeniería inicial toman aprox. <strong>2 a 4 semanas</strong>; la revisión del expediente ante la DOM queda sujeta a los tiempos propios de cada municipalidad (sin plazos de aprobación garantizados); y la ejecución en obra de una casa nueva toma de referencia <strong>3 a 5 meses</strong> según superficie y materialidad.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                        <span class="font-semibold text-primary text-sm">¿Cuáles son las formas de pago y opciones de financiamiento?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p>Trabajamos bajo <strong>Contrato a Suma Alzada con Estados de Pago por avance de obra verificable</strong> (anticipo inicial para instalación de faenas y materiales estructurales, más pagos contra hitos ejecutados). Aceptamos <strong>recursos propios</strong>, <strong>crédito bancario de autoconstrucción o fines generales/consumo</strong> y proyectos elegibles con <strong>subsidio habitacional MINVU (DS1 / DS49) con subsidio ya adjudicado y terreno propio</strong>. <strong>No otorgamos crédito directo propio.</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- ===== Guías Técnicas DOM Descargables (Spec 033 · Email-Gate) ===== -->
     <section id="guias-dom" class="py-16 bg-white border-t border-gray-200">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -427,7 +533,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
                 <h2 class="text-3xl font-serif font-bold text-primary">Solicita una estimación referencial</h2>
-                <p class="mt-2 text-gray-500">Responde 6 preguntas y recibe una referencia inicial por correo para conversar sobre tu casa.</p>
+                <p class="mt-2 text-gray-500">Completa tu proyecto, agrega observaciones o adjuntos si solicitas visita técnica, y recibe una referencia inicial por correo.</p>
             </div>
 
             <!-- Contenedor Cotizador Modular -->
@@ -487,7 +593,7 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="../quote-wizard.js?v=20261112_v3" defer></script>
+    <script src="../quote-wizard.js?v=20261129_v4" defer></script>
     <script src="../lead-magnet-modal.js?v=20261114_v1" defer></script>
 
     <!-- ===== Botón Flotante de WhatsApp Meta ===== -->
@@ -504,7 +610,7 @@
         </span>
     </a>
 
-    <script src="/navigation.js"></script>
+    <script src="../navigation.js"></script>
 </body>
 
 </html>

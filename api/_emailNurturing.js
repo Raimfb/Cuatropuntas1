@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const leadsState = require('../lib/leads-state');
+const { escapeHtml } = require('../lib/drive-storage');
 
 const PROFILES = {
     GUIA_DOM: 'PERFIL_GUIA_DOM',
@@ -34,15 +35,6 @@ function normalizeAscii(str) {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .trim();
-}
-
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
 }
 
 function safeTokenCompare(expected, provided) {

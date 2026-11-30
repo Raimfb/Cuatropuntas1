@@ -90,6 +90,44 @@
             "offerCount": "12",
             "availability": "https://schema.org/InStock"
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://www.cuatropuntas.com/precios#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Los precios corresponden a casas prefabricadas o construcción in situ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Todos nuestros proyectos son de construcción tradicional 100% in situ y a medida en tu propiedad. No vendemos módulos prefabricados trasladados en camión con grúa ni operamos con casa piloto de catálogo cerrado."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué partidas rurales se cubican aparte en la visita técnica?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El valor base por m² (+IVA) corresponde a la vivienda sobre terreno estándar. Soluciones externas de parcela como fosa séptica, empalmes exteriores de luz y agua, movimientos de tierra o fundaciones especiales por pendiente, mobiliario especial y climatización se cubican tras inspección en terreno."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo funcionan las formas de pago y financiamiento?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Operamos bajo Contrato a Suma Alzada con Estados de Pago por avance verificable (anticipo inicial para instalación de faenas y materiales estructurales + pagos contra hitos de obra). Aceptamos recursos propios, crédito bancario de autoconstrucción o fines generales/consumo, y subsidio MINVU DS1/DS49 ya adjudicado con terreno propio. No otorgamos crédito directo propio."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué plazos separan el diseño, la DOM y la obra en terreno?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "El diseño e ingeniería inicial toman aprox. 2 a 4 semanas, la tramitación municipal depende de la revisión de cada DOM sin plazos garantizados, y la construcción llave en mano toma entre 3 y 5 meses en casa nueva según superficie y sistema."
+              }
+            }
+          ]
         }
       ]
     }
@@ -564,6 +602,75 @@
         </div>
     </section>
 
+        <!-- ===== Modalidad In Situ, Alcance en Parcelas, Plazos y Pagos (Spec 039) ===== -->
+        <section class="py-14 bg-white border-t border-gray-200">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-primary mb-3">Alcance Real, Plazos y Formas de Pago</h2>
+                    <p class="text-sm sm:text-base text-gray-600">Construcción tradicional 100% <em>in situ</em> diseñada a medida en tu terreno o propiedad, con contrato a Suma Alzada.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                            <span class="font-semibold text-primary text-sm">¿Los precios corresponden a casas prefabricadas o construcción in situ?</span>
+                            <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                            <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                                <p>Todos nuestros valores corresponden a <strong>construcción tradicional 100% <em>in situ</em> y a medida</strong> en tu propiedad. <strong>No fabricamos ni trasladamos módulos prefabricados con grúa</strong> ni contamos con casa piloto de catálogo cerrado.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                            <span class="font-semibold text-primary text-sm">¿Qué partidas rurales se cubican aparte en la visita técnica?</span>
+                            <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                            <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                                <p>Las tarifas base por m² (+IVA) cubren la vivienda sobre terreno estándar. Obras externas y condiciones específicas de parcela como <strong>fosa séptica / solución sanitaria, empalmes exteriores de luz y agua, movimientos de tierra o fundaciones especiales por pendiente, mobiliario especial a medida y climatización</strong> se evalúan y cubican tras la visita técnica en terreno.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                            <span class="font-semibold text-primary text-sm">¿Cómo funcionan las formas de pago y medios de financiamiento?</span>
+                            <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                            <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                                <p class="mb-2">Operamos mediante <strong>Contrato a Suma Alzada con Estados de Pago por avance de obra verificable</strong> (anticipo inicial para instalación de faenas y materiales estructurales, más pagos contra hitos ejecutados).</p>
+                                <p>Aceptamos <strong>recursos propios</strong>, <strong>crédito bancario de autoconstrucción o fines generales/consumo</strong> y proyectos elegibles con <strong>subsidio habitacional MINVU (DS1 / DS49) con subsidio ya adjudicado y terreno propio</strong>. <strong>No otorgamos crédito directo propio.</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                        <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-100 transition">
+                            <span class="font-semibold text-primary text-sm">¿Qué plazos separan el diseño, la DOM y la obra en terreno?</span>
+                            <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                            <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                                <p>El diseño arquitectónico e ingeniería toman aprox. <strong>2 a 4 semanas</strong>; la tramitación municipal ante la DOM depende de los plazos de revisión de cada municipalidad (sin plazos de aprobación garantizados); y la ejecución en terreno de una casa nueva toma de referencia <strong>3 a 5 meses</strong> según superficie y sistema constructivo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     <!-- ===== Guías Técnicas DOM Descargables (Spec 033 · Email-Gate) ===== -->
     <section id="guias-dom" class="py-16 bg-white border-t border-gray-200">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -606,7 +713,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
                 <h2 class="text-3xl font-serif font-bold text-primary">Solicita una estimación referencial</h2>
-                <p class="mt-2 text-gray-500">Responde 6 preguntas y recibe una referencia inicial por correo para conversar sobre tu proyecto.</p>
+                <p class="mt-2 text-gray-500">Completa tu proyecto, agrega observaciones o adjuntos si solicitas visita técnica, y recibe tu estimación por correo.</p>
             </div>
 
             <!-- Contenedor Cotizador Modular -->
@@ -665,7 +772,7 @@
         </div>
     </footer>
 
-    <script src="./quote-wizard.js?v=20261112_v3" defer></script>
+    <script src="./quote-wizard.js?v=20261129_v4" defer></script>
     <script src="./lead-magnet-modal.js?v=20261114_v1" defer></script>
 
 
@@ -820,7 +927,7 @@
       })();
     </script>
 
-    <script src="/navigation.js"></script>
+    <script src="./navigation.js"></script>
 </body>
 
 </html>

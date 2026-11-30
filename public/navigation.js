@@ -57,3 +57,22 @@ function toggleMobileMenu() {
     }
 }
 
+function toggleFaq(button) {
+    if (!button) return;
+    const content = button.nextElementSibling;
+    const arrow = button.querySelector('.faq-arrow');
+    const isOpen = content && content.style.maxHeight && content.style.maxHeight !== '0px';
+
+    document.querySelectorAll('.faq-content').forEach(el => {
+        el.style.maxHeight = '0px';
+    });
+    document.querySelectorAll('.faq-arrow').forEach(el => {
+        el.style.transform = 'rotate(0deg)';
+    });
+
+    if (!isOpen && content) {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        if (arrow) arrow.style.transform = 'rotate(180deg)';
+    }
+}
+

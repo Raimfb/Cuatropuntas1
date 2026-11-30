@@ -1,8 +1,21 @@
+const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const PDFDocument = require('pdfkit');
 const { isBotSubmission } = require('./_botGuard');
 const { generateQrMatrix } = require('./_qrMatrix');
-const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail } = require('../lib/leads-state');
+const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail, checkAndIncrementRateLimit } = require('../lib/leads-state');
+const {
+    escapeHtml,
+    buildQuoteFolderName,
+    buildQuotePdfFileName,
+    validateAttachmentMetadata,
+    sanitizeLeadNotes,
+    sanitizeHeaderValue,
+    neutralizeWhatsAppText,
+    formatReadableSize,
+    isSafeDriveUrl,
+    initDriveFolderAndPdf
+} = require('../lib/drive-storage');
 
 // Mapeo legible de comunas para presentación ejecutiva
 function getComunaLabel(comunaVal) {
@@ -398,7 +411,7 @@ async function persistLeadToGoogleSheets(leadData) {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
 
     try {
         const payload = {
@@ -693,7 +706,9 @@ function generateEmailData(data) {
         nombre = 'Cliente',
         email = '',
         telefono = '',
-        espacios_remodelar = ''
+        espacios_remodelar = '',
+        notas: rawNotas = '',
+        solicitaVisita = false
     } = data;
 
     const areaNum = parseFloat(data.area !== undefined ? data.area : (data.areaNum || 50));
@@ -733,17 +748,25 @@ function generateEmailData(data) {
     const firstName = (nombre || '').trim().split(' ')[0] || 'Cliente';
     const cleanComuna = comunaHuman.split(',')[0].trim();
     const calendarUrl = "https://cal.com/cuatropuntas.com/visita-tecnica";
+    const safeNotas = sanitizeLeadNotes(rawNotas, 1000);
+    const safeFirstName = escapeHtml(firstName);
+    const safeTipo = escapeHtml(tipo);
+    const safeComunaHuman = escapeHtml(comunaHuman);
+    const safeEspacios = escapeHtml((espacios_remodelar || '').trim());
+    const safeTerminaciones = escapeHtml(terminaciones);
+    const safeSistemaComercial = escapeHtml(commercial.sistemaComercial);
+    const safeNotasHtml = safeNotas ? escapeHtml(safeNotas).replace(/\n/g, '<br>') : '';
 
-    const subject = `📐 Diagnóstico y Presupuesto Preliminar: ${tipo} en ${cleanComuna} — Cuatropuntas`;
+    const subject = sanitizeHeaderValue(`📐 Diagnóstico y Presupuesto Preliminar: ${tipo} en ${cleanComuna} — Cuatropuntas`, 180);
 
     const faqTimelineAnswer = isRemodelacion
         ? 'En remodelaciones, el plazo típico varía entre 1 y 3 meses tras coordinar partidas y materiales.'
-        : 'Como referencia orientativa: una casa nueva de 50 a 100 m² toma entre 3 y 5 meses; una ampliación o segundo piso, entre 2 y 4 meses; y un quincho completo, entre 4 y 8 semanas.';
+        : 'Como referencia orientativa: una casa nueva de 50 a 100 m² toma entre 3 y 5 meses de obra en terreno; una ampliación o segundo piso, entre 2 y 4 meses; y un quincho completo, entre 4 y 8 semanas (adicional al diseño previo y revisión municipal DOM cuando corresponda).';
 
     const faqEmailHtml = `
         <div style="background-color:#fffaf5; border:1px solid #fed7aa; border-radius:8px; padding:18px; margin:24px 0; color:#4a5568; line-height:1.55;">
             <h3 style="margin:0 0 14px 0; color:#1a202c; font-size:16px;">Preguntas Frecuentes de Nuestros Clientes</h3>
-            <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo funciona el diagnóstico técnico en terreno?</strong><br>Coordinamos una inspección donde evaluamos deslindes, cotas, estado del suelo o muros preexistentes, empalmes de servicios y factibilidad municipal ante la DOM.</p>
+            <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo funciona el diagnóstico técnico en terreno?</strong><br>Construimos 100% <em>in situ</em> a medida (no vendemos casas prefabricadas modulares). Coordinamos una inspección en tu propiedad para evaluar deslindes, cotas, estado del suelo o muros preexistentes, empalmes de servicios y factibilidad municipal ante la DOM.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo se manejan los imprevistos en obra?</strong><br>Trabajamos con presupuestos cerrados a suma alzada sobre las partidas contratadas. Si surge un vicio oculto no visible al inicio (ej. necesidad de retiro de asbesto por norma o refuerzo de cimientos previos), se emite un informe técnico y cotización previa aprobada por ti.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cuánto demora la obra?</strong><br>${faqTimelineAnswer}</p>
             <p style="margin:0; font-size:14px;"><strong>¿Trabajan con subsidio MINVU?</strong><br>Sí, ejecutamos obras de <strong>Construcción en Sitio Propio (DS1 y DS49)</strong> para beneficiarios con subsidio ya adjudicado y terreno propio.</p>
@@ -759,36 +782,49 @@ function generateEmailData(data) {
         </div>
 
         <!-- Saludo cálido y validación de proyecto -->
-        <p style="font-size: 16px; margin-bottom: 12px;">Estimado(a) <strong>${firstName}</strong>,</p>
+        <p style="font-size: 16px; margin-bottom: 12px;">Estimado(a) <strong>${safeFirstName}</strong>,</p>
         <p style="font-size: 15px; line-height: 1.6; color: #4a5568; margin-top: 0;">
-            Agradecemos tu interés en cotizar con nosotros. Planificar tu <strong>${commercial.isAmpliacion ? (pisosNum === 2 ? `Ampliación en 2º Piso (Sobreelevación) de ${areaNum} m²` : `Ampliación en 1º Piso de ${areaNum} m²`) : `${tipo} de ${areaNum} m²`}</strong> en <strong>${comunaHuman}</strong> es una decisión fundamental para tu patrimonio familiar. En Cuatropuntas te acompañamos con respaldo técnico, rigor de ingeniería y absoluta transparencia contractual.
+            Agradecemos tu interés en cotizar con nosotros. Planificar tu <strong>${commercial.isAmpliacion ? (pisosNum === 2 ? `Ampliación en 2º Piso (Sobreelevación) de ${areaNum} m²` : `Ampliación en 1º Piso de ${areaNum} m²`) : `${safeTipo} de ${areaNum} m²`}</strong> en <strong>${safeComunaHuman}</strong> es una decisión fundamental para tu patrimonio familiar. En Cuatropuntas ejecutamos proyectos 100% <em>in situ</em> con respaldo técnico, rigor de ingeniería y total transparencia contractual.
         </p>
+
+        ${solicitaVisita ? `
+        <div style="background-color: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: #9a3412;">
+            <strong>Solicitud de Visita Técnica registrada:</strong> Nuestro equipo recibió tu solicitud. Si aún no escoges tu horario, haz clic en el botón de agendamiento al final de este correo.
+        </div>
+        ` : ''}
 
         <!-- Tarjeta Resumen Visual Inmediato -->
         <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #c05621; border-radius: 6px; padding: 18px; margin: 20px 0;">
             <h3 style="margin: 0 0 10px 0; color: #1a202c; font-size: 16px;">Ficha de Estimación Referencial</h3>
             <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #4a5568;">
-                <tr><td style="padding: 4px 0; width: 40%;"><strong>Proyecto:</strong></td><td>${commercial.noPisos ? `${tipo} (${areaNum} m²)` : (commercial.isAmpliacion ? `Ampliación (${areaNum} m² - Ubicación: ${commercial.pisosComercial})` : `${tipo} (${areaNum} m² - ${commercial.pisosComercial})`)}</td></tr>
-                ${espacios_remodelar ? `<tr><td style="padding: 4px 0;"><strong>Recintos a remodelar:</strong></td><td>${espacios_remodelar}</td></tr>` : ''}
-                <tr><td style="padding: 4px 0;"><strong>Sistema Constructivo:</strong></td><td>${commercial.sistemaComercial} (${terminaciones})</td></tr>
-                <tr><td style="padding: 4px 0;"><strong>Sector de la obra:</strong></td><td>${comunaHuman}</td></tr>
-                <tr><td style="padding: 4px 0;"><strong>Planos / Permiso DOM:</strong></td><td>${permisosData.label}</td></tr>
+                <tr><td style="padding: 4px 0; width: 40%;"><strong>Proyecto:</strong></td><td>${commercial.noPisos ? `${safeTipo} (${areaNum} m²)` : (commercial.isAmpliacion ? `Ampliación (${areaNum} m² - Ubicación: ${escapeHtml(commercial.pisosComercial)})` : `${safeTipo} (${areaNum} m² - ${escapeHtml(commercial.pisosComercial)})`)}</td></tr>
+                ${safeEspacios ? `<tr><td style="padding: 4px 0;"><strong>Recintos a remodelar:</strong></td><td>${safeEspacios}</td></tr>` : ''}
+                <tr><td style="padding: 4px 0;"><strong>Sistema Constructivo:</strong></td><td>${safeSistemaComercial} (${safeTerminaciones})</td></tr>
+                <tr><td style="padding: 4px 0;"><strong>Sector de la obra:</strong></td><td>${safeComunaHuman}</td></tr>
+                <tr><td style="padding: 4px 0;"><strong>Planos / Permiso DOM:</strong></td><td>${escapeHtml(permisosData.label)}</td></tr>
                 <tr>
                     <td style="padding: 8px 0 4px 0;"><strong>Inversión Estimada:</strong></td>
                     <td style="padding: 8px 0 4px 0;"><span style="color: #c05621; font-size: 18px; font-weight: bold;">${minUF} a ${maxUF} UF</span> <span style="font-size: 12px; color: #718096;">(sin IVA)</span></td>
                 </tr>
             </table>
             <p style="margin: 10px 0 0 0; font-size: 12px; color: #718096;">
-                <strong>Alcance Municipal DOM:</strong> ${permisosData.notePdf}${factorComuna > 1 ? '<br><strong>Nota sobre estimación:</strong> Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago, aspectos que revisaremos personalmente en la visita a terreno.' : ''}<br>
+                <strong>Alcance Municipal DOM:</strong> ${escapeHtml(permisosData.notePdf)}${factorComuna > 1 ? '<br><strong>Nota sobre estimación:</strong> Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago, aspectos que revisaremos personalmente en la visita a terreno.' : ''}<br>
                 *Valores paramétricos calculados según m², tipo de obra y sistema constructivo. Adjunto encontrarás el documento PDF oficial con el desglose técnico y código QR de agendamiento.
             </p>
         </div>
+
+        ${safeNotasHtml ? `
+        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
+            <strong style="display:block; margin-bottom:6px; color:#0f172a;">Observaciones registradas en tu solicitud:</strong>
+            <div style="line-height: 1.55;">${safeNotasHtml}</div>
+        </div>
+        ` : ''}
 
         ${notasAlcance && notasAlcance.length > 0 ? `
         <!-- Notas de Alcance Técnico Condicionales -->
         <div style="background-color: #fffaf0; border: 1px solid #feebc8; border-left: 4px solid #dd6b20; border-radius: 6px; padding: 16px; margin: 20px 0;">
             <h4 style="margin: 0 0 8px 0; color: #9c4221; font-size: 14px;">Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})</h4>
-            ${notasAlcance.map(nota => `<p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #7b341e;">• ${nota}</p>`).join('')}
+            ${notasAlcance.map(nota => `<p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #7b341e;">• ${escapeHtml(nota)}</p>`).join('')}
             <p style="margin: 4px 0 0 0; font-size: 11.5px; color: #9c4221; font-style: italic;">*Detalle referencial preliminar. Las especificaciones y cubicaciones exactas se definen y valorizan en la propuesta definitiva tras la visita técnica en terreno.</p>
         </div>
         ` : ''}
@@ -847,6 +883,108 @@ function generateEmailData(data) {
     };
 }
 
+/**
+ * Construye asunto y cuerpo HTML sanitizados del correo interno de alerta comercial.
+ */
+function generateAdminEmailData(data = {}) {
+    const {
+        nombre = 'Lead',
+        firstName = 'Cliente',
+        email = '',
+        telefono = '',
+        commercial = {},
+        espacios_remodelar = '',
+        terminaciones = 'Estandar',
+        comunaHuman = 'Región Metropolitana',
+        permisosData = {},
+        minUF = '',
+        maxUF = '',
+        notasAlcance = [],
+        adminReplyWaUrl = '#',
+        solicitaVisita = false,
+        notas = '',
+        driveResult = null,
+        declaredAttachments = []
+    } = data;
+
+    const cleanNombre = sanitizeHeaderValue(nombre, 100);
+    const cleanComunaShort = sanitizeHeaderValue(String(comunaHuman).split(',')[0].trim(), 60);
+    const visitaPrefix = solicitaVisita ? '[VISITA TÉCNICA] ' : '';
+    const subject = sanitizeHeaderValue(
+        `${visitaPrefix}NUEVA COTIZACIÓN WEB: ${cleanNombre} (${commercial.proyectoResumen || ''} - ${minUF}-${maxUF} UF) [${permisosData.badgeShort || 'Web'}] - ${cleanComunaShort}`,
+        220
+    );
+
+    const safeNombre = escapeHtml(nombre);
+    const safeFirstName = escapeHtml(firstName).toUpperCase();
+    const safeEmail = escapeHtml(email);
+    const safeTelefono = escapeHtml(telefono);
+    const safeResumen = escapeHtml(commercial.proyectoResumen || '');
+    const safeEspacios = escapeHtml((espacios_remodelar || '').trim());
+    const safeTerminaciones = escapeHtml(terminaciones);
+    const safeComuna = escapeHtml(comunaHuman);
+    const safeAdminBadge = escapeHtml(permisosData.adminBadge || '');
+    const safeNotas = sanitizeLeadNotes(notas, 1000);
+    const safeNotasHtml = safeNotas ? escapeHtml(safeNotas).replace(/\n/g, '<br>') : '';
+    const attachments = Array.isArray(declaredAttachments) ? declaredAttachments.slice(0, 10) : [];
+
+    let driveSectionHtml = '';
+    if (solicitaVisita) {
+        const hasValidFolder = driveResult && driveResult.enabled && isSafeDriveUrl(driveResult.folderUrl);
+        const filesListHtml = attachments.length > 0
+            ? `<ul style="margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; color: #334155;">${attachments.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
+            : `<p style="margin: 6px 0 0 0; font-size: 12.5px; color: #475569;">El prospecto solicitó visita técnica sin adjuntar archivos adicionales (carpeta creada con copia de la cotización PDF).</p>`;
+
+        const driveActionHtml = hasValidFolder
+            ? `<div style="margin-top: 12px;">
+                    <a href="${escapeHtml(driveResult.folderUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #1d4ed8; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; display: inline-block;">
+                        Abrir Carpeta en Google Drive (${escapeHtml(driveResult.folderName || buildQuoteFolderName(nombre, cleanComunaShort))})
+                    </a>
+               </div>`
+            : `<p style="margin: 10px 0 0 0; font-size: 12px; color: #9a3412;"><strong>Aviso Drive interno:</strong> ${driveResult && driveResult.status === 'disabled' ? 'Integración Google Drive Apps Script aún no configurada en variables de entorno.' : `No se pudo crear automáticamente la carpeta en Drive (${escapeHtml((driveResult && (driveResult.detail || driveResult.status)) || 'sin detalle')}).`}</p>`;
+
+        driveSectionHtml = `
+        <div style="background-color: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1d4ed8; border-radius: 8px; padding: 14px 16px; margin: 16px 0;">
+            <p style="margin: 0; font-weight: bold; color: #1e3a8a; font-size: 14px;">SOLICITA VISITA TÉCNICA EN TERRENO</p>
+            ${filesListHtml}
+            ${driveActionHtml}
+        </div>`;
+    }
+
+    const html = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #ffffff; border: 2px solid #c05621; border-radius: 8px; max-width: 600px;">
+        <h2 style="color: #c05621; margin-top: 0;">NUEVO CLIENTE HA COTIZADO EN LA WEB</h2>
+        <p>El sistema automático ha emitido y enviado una estimación referencial de <strong>${escapeHtml(minUF)} a ${escapeHtml(maxUF)} UF</strong> al siguiente prospecto:</p>
+        ${driveSectionHtml}
+        <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
+            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold; width: 30%;">Nombre:</td><td style="padding: 8px;">${safeNombre}</td></tr>
+            <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${safeEmail}">${safeEmail}</a></td></tr>
+            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="tel:${safeTelefono}">${safeTelefono}</a></td></tr>
+            <tr><td style="padding: 8px; font-weight: bold;">Proyecto:</td><td style="padding: 8px;"><strong>${safeResumen}</strong></td></tr>
+            ${safeEspacios ? `<tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Recintos Remodelar:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${safeEspacios}</td></tr>` : ''}
+            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Terminaciones:</td><td style="padding: 8px;">${safeTerminaciones}</td></tr>
+            <tr><td style="padding: 8px; font-weight: bold;">Ubicación:</td><td style="padding: 8px;">${safeComuna}</td></tr>
+            <tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Estado DOM / Planos:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${safeAdminBadge}</td></tr>
+            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Rango UF:</td><td style="padding: 8px; color: #c05621; font-weight: bold;">${escapeHtml(minUF)} a ${escapeHtml(maxUF)} UF (sin IVA)</td></tr>
+            ${safeNotasHtml ? `<tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Observaciones Lead:</td><td style="padding: 8px; font-size: 13px; color: #1e293b;">${safeNotasHtml}</td></tr>` : ''}
+            ${notasAlcance && notasAlcance.length > 0 ? `
+            <tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Notas Alcance:</td><td style="padding: 8px; font-size: 12px; color: #4a5568;">${notasAlcance.map(n => escapeHtml(n)).join('<br><br>')}</td></tr>
+            ` : ''}
+        </table>
+
+        <!-- BOTÓN 1-TOUCH WHATSAPP PARA CONTACTO RÁPIDO DESDE EL CELULAR -->
+        <div style="text-align: center; margin: 24px 0;">
+            <a href="${escapeHtml(adminReplyWaUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff; padding: 14px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
+                ESCRIBIR A ${safeFirstName} POR WHATSAPP
+            </a>
+            <p style="font-size: 12px; color: #718096; margin-top: 8px;">Abre WhatsApp con mensaje de saludo e invitación a reunión técnica pre-redactado</p>
+        </div>
+    </div>
+    `;
+
+    return { subject, html };
+}
+
 const quoteHandler = async (req, res) => {
 
 
@@ -877,11 +1015,37 @@ const quoteHandler = async (req, res) => {
             return res.status(200).json({ success: true, message: 'Cotización generada y enviada correctamente' });
         }
 
-        const { tipo, sistema, area, pisos, terminaciones, comuna, permisos, nombre, email, telefono, espacios_remodelar } = req.body;
+        const {
+            tipo,
+            sistema,
+            area,
+            pisos,
+            terminaciones,
+            comuna,
+            permisos,
+            nombre,
+            email,
+            telefono,
+            espacios_remodelar,
+            notas: rawNotas,
+            solicitaVisita: rawSolicitaVisita,
+            attachmentsMeta
+        } = req.body;
 
         // 2. Validación de campos obligatorios
         if (!tipo || !sistema || area === undefined || pisos === undefined || !terminaciones || !comuna || !nombre || !email || !telefono) {
             return res.status(400).json({ error: 'Faltan campos obligatorios en el formulario.' });
+        }
+
+        const solicitaVisita = rawSolicitaVisita === true || rawSolicitaVisita === 'true' || rawSolicitaVisita === 'si';
+        const notas = sanitizeLeadNotes(rawNotas, 1000);
+        let declaredAttachments = [];
+        if (solicitaVisita && Array.isArray(attachmentsMeta) && attachmentsMeta.length > 0) {
+            const attachmentCheck = validateAttachmentMetadata(attachmentsMeta);
+            if (!attachmentCheck.valid) {
+                return res.status(400).json({ error: attachmentCheck.error });
+            }
+            declaredAttachments = attachmentCheck.files.map(f => ({ name: f.name, size: f.size, ext: f.ext }));
         }
 
         // 3. Saneamiento y Límites Estrictos
@@ -907,6 +1071,15 @@ const quoteHandler = async (req, res) => {
             return res.status(400).json({ error: 'El formato de correo electrónico no es válido.' });
         }
 
+        const user = process.env.ZOHO_USER || 'contacto@cuatropuntas.com';
+        const pass = process.env.ZOHO_PASS;
+
+        if (!pass) {
+            console.error("ERROR: Variable de entorno ZOHO_PASS no configurada.");
+            return res.status(500).json({ error: 'Error en el servidor de correo. Por favor escríbenos a contacto@cuatropuntas.com o intenta nuevamente más tarde.' });
+        }
+
+        const startTimeMs = Date.now();
         const firstName = (nombre || '').trim().split(' ')[0] || 'Cliente';
         const calendarUrl = "https://cal.com/cuatropuntas.com/visita-tecnica";
 
@@ -950,24 +1123,7 @@ const quoteHandler = async (req, res) => {
         const adminWaText = encodeURIComponent(`Hola ${firstName}, te escribo de Constructora Cuatropuntas respecto a tu solicitud de cotización para ${commercial.proyectoResumen}. ¿Te parece si coordinamos una visita técnica a terreno para revisar los detalles de tu propiedad y afinar la propuesta?`);
         const adminReplyWaUrl = `https://wa.me/${formattedClientPhone}?text=${adminWaText}`;
 
-        // --- PERSISTENCIA FAIL-SAFE EN GOOGLE SHEETS (Antes de SMTP) ---
-        await persistLeadToGoogleSheets({
-            nombre,
-            email,
-            telefono: formattedClientPhone,
-            tipo: commercial.tipoComercial,
-            sistema: commercial.sistemaComercial,
-            areaNum,
-            pisosNum: commercial.noPisos ? 1 : pisosNum,
-            terminaciones,
-            comunaHuman,
-            permisosData,
-            minUF,
-            maxUF,
-            totalEstimado,
-            espacios_remodelar: (espacios_remodelar || '').trim()
-        });
-        // --- GENERACIÓN DE PDF PROFESIONAL EN MEMORIA (PDFKit con QR Vectorial) ---
+        // --- GENERACIÓN DE PDF Y CORREO AL CLIENTE ---
         const pdfBuffer = await generatePdfBuffer({
             nombre,
             email,
@@ -989,7 +1145,6 @@ const quoteHandler = async (req, res) => {
             commercial
         });
 
-        // --- PREPARACIÓN DE CORREO HIGH-TICKET AL CLIENTE ---
         const emailData = generateEmailData({
             nombre,
             email,
@@ -1007,17 +1162,10 @@ const quoteHandler = async (req, res) => {
             maxUF,
             espacios_remodelar,
             notasAlcance,
-            commercial
+            commercial,
+            notas,
+            solicitaVisita
         });
-
-        // --- ENVÍO DE CORREOS TRANSACCIONALES VÍA NODEMAILER ---
-        const user = process.env.ZOHO_USER || 'contacto@cuatropuntas.com';
-        const pass = process.env.ZOHO_PASS;
-
-        if (!pass) {
-            console.error("ERROR: Variable de entorno ZOHO_PASS no configurada.");
-            return res.status(500).json({ error: 'Error en el servidor de correo. Por favor escríbenos a contacto@cuatropuntas.com o intenta nuevamente más tarde.' });
-        }
 
         const transporter = nodemailer.createTransport({
             host: 'smtp.zoho.com',
@@ -1029,7 +1177,6 @@ const quoteHandler = async (req, res) => {
             }
         });
 
-        // 1. Enviar correo al CLIENTE con PDF adjunto y Copy High-Ticket
         const mailToClient = {
             from: `"Constructora Cuatropuntas" <${user}>`,
             to: email,
@@ -1044,40 +1191,91 @@ const quoteHandler = async (req, res) => {
             ]
         };
 
-        // 2. Enviar correo interno de AVISO PRIORITARIO a CUATROPUNTAS (Con Botón 1-Touch WhatsApp)
+        // --- RATE LIMIT DRIVE CUANDO SOLICITA VISITA TÉCNICA ---
+        const normalizedEmail = normalizeEmail(email);
+        let driveRateLimited = false;
+        let uploadTicket = '';
+        if (solicitaVisita) {
+            const rawIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+            const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
+            const leadKey = formattedClientPhone || normalizedEmail || 'anon';
+            const leadRate = await checkAndIncrementRateLimit(`rl:drive:lead:${leadKey}`, 3, 3600);
+            if (!ipRate.allowed || !leadRate.allowed) {
+                driveRateLimited = true;
+                console.warn(`⚠️ [DRIVE RATE LIMIT] Límite alcanzado para IP=${rawIp} lead=${leadKey}`);
+            } else if (declaredAttachments.length > 0) {
+                uploadTicket = crypto.randomBytes(16).toString('hex');
+            }
+        }
+
+        // --- ETAPA 1 CONCURRENTE (Sheets + Drive Init/PDF + SMTP Cliente) bajo presupuesto Vercel < 10s ---
+        const stage1Results = await Promise.allSettled([
+            persistLeadToGoogleSheets({
+                nombre,
+                email,
+                telefono: formattedClientPhone,
+                tipo: commercial.tipoComercial,
+                sistema: commercial.sistemaComercial,
+                areaNum,
+                pisosNum: commercial.noPisos ? 1 : pisosNum,
+                terminaciones,
+                comunaHuman,
+                permisosData,
+                minUF,
+                maxUF,
+                totalEstimado,
+                espacios_remodelar: (espacios_remodelar || '').trim()
+            }),
+            solicitaVisita
+                ? (driveRateLimited
+                    ? Promise.resolve({ enabled: false, status: 'rate_limited', folderId: null, folderUrl: null, scriptUrl: null })
+                    : initDriveFolderAndPdf({
+                        nombre,
+                        comuna,
+                        pdfBuffer,
+                        pdfFileName: buildQuotePdfFileName(nombre, comuna),
+                        uploadTicket,
+                        expectsUploads: declaredAttachments.length > 0,
+                        timeoutMs: 4000,
+                        budgetDeadlineMs: startTimeMs + 5500
+                    }))
+                : Promise.resolve({ enabled: false, status: 'not_requested', folderId: null, folderUrl: null, scriptUrl: null }),
+            transporter.sendMail(mailToClient)
+        ]);
+
+        const driveResult = stage1Results[1].status === 'fulfilled'
+            ? stage1Results[1].value
+            : { enabled: false, status: 'exception', detail: stage1Results[1].reason?.message || 'drive_error' };
+
+        if (stage1Results[2].status === 'rejected') {
+            throw stage1Results[2].reason;
+        }
+
+        const adminEmailData = generateAdminEmailData({
+            nombre,
+            firstName,
+            email,
+            telefono,
+            commercial,
+            espacios_remodelar,
+            terminaciones,
+            comunaHuman,
+            permisosData,
+            minUF,
+            maxUF,
+            notasAlcance,
+            adminReplyWaUrl,
+            solicitaVisita,
+            notas,
+            driveResult,
+            declaredAttachments
+        });
+
         const mailToAdmin = {
             from: `"Sitio Web Cuatropuntas" <${user}>`,
             to: 'contacto@cuatropuntas.com',
-            subject: `NUEVA COTIZACIÓN WEB: ${nombre} (${commercial.proyectoResumen} - ${minUF}-${maxUF} UF) [${permisosData.badgeShort}] - ${comunaHuman.split(',')[0].trim()}`,
-            html: `
-            <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #ffffff; border: 2px solid #c05621; border-radius: 8px; max-width: 600px;">
-                <h2 style="color: #c05621; margin-top: 0;">NUEVO CLIENTE HA COTIZADO EN LA WEB</h2>
-                <p>El sistema automático ha emitido y enviado una estimación referencial de <strong>${minUF} a ${maxUF} UF</strong> al siguiente prospecto:</p>
-                
-                <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
-                    <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold; width: 30%;">Nombre:</td><td style="padding: 8px;">${nombre}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${email}">${email}</a></td></tr>
-                    <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="tel:${telefono}">${telefono}</a></td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Proyecto:</td><td style="padding: 8px;"><strong>${commercial.proyectoResumen}</strong></td></tr>
-                    ${espacios_remodelar ? `<tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Recintos Remodelar:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${espacios_remodelar}</td></tr>` : ''}
-                    <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Terminaciones:</td><td style="padding: 8px;">${terminaciones}</td></tr>
-                    <tr><td style="padding: 8px; font-weight: bold;">Ubicación:</td><td style="padding: 8px;">${comunaHuman}</td></tr>
-                    <tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Estado DOM / Planos:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${permisosData.adminBadge}</td></tr>
-                    <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Rango UF:</td><td style="padding: 8px; color: #c05621; font-weight: bold;">${minUF} a ${maxUF} UF (sin IVA)</td></tr>
-                    ${notasAlcance && notasAlcance.length > 0 ? `
-                    <tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Notas Alcance:</td><td style="padding: 8px; font-size: 12px; color: #4a5568;">${notasAlcance.join('<br><br>')}</td></tr>
-                    ` : ''}
-                </table>
-
-                <!-- BOTÓN 1-TOUCH WHATSAPP PARA CONTACTO RÁPIDO DESDE EL CELULAR -->
-                <div style="text-align: center; margin: 24px 0;">
-                    <a href="${adminReplyWaUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff; padding: 14px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
-                        ESCRIBIR A ${firstName.toUpperCase()} POR WHATSAPP
-                    </a>
-                    <p style="font-size: 12px; color: #718096; margin-top: 8px;">Abre WhatsApp con mensaje de saludo e invitación a reunión técnica pre-redactado</p>
-                </div>
-            </div>
-            `,
+            subject: adminEmailData.subject,
+            html: adminEmailData.html,
             attachments: [
                 {
                     filename: `Copia_Cotizacion_${nombre}.pdf`,
@@ -1087,77 +1285,108 @@ const quoteHandler = async (req, res) => {
             ]
         };
 
-        // 3. Envío de correos concurrentes
-        await Promise.all([
-            transporter.sendMail(mailToClient),
-            transporter.sendMail(mailToAdmin)
+        const safeDriveUrlForWa = driveResult && driveResult.enabled && isSafeDriveUrl(driveResult.folderUrl)
+            ? driveResult.folderUrl
+            : '';
+
+        const stage2Results = await Promise.allSettled([
+            transporter.sendMail(mailToAdmin),
+            (async () => {
+                try {
+                    const existingPhoneLead = await hydrateLeadState(formattedClientPhone, { bypassCache: true });
+                    const nowTs = Date.now();
+                    const preservedEstado = existingPhoneLead?.estado === 'VISITA_AGENDADA' ? 'VISITA_AGENDADA' : 'COTIZADO';
+
+                    setLeadState(formattedClientPhone, {
+                        name: nombre,
+                        email: normalizedEmail,
+                        estado: preservedEstado,
+                        hasQuoted: true,
+                        quotedAt: nowTs,
+                        initialEmailSent: true,
+                        tipo: tipo,
+                        areaNum: areaNum,
+                        comunaHuman: comunaHuman,
+                        sistema: sistema,
+                        sistemaComercial: commercial.sistemaComercial,
+                        proyectoResumen: commercial.proyectoResumen,
+                        minUF: minUF,
+                        maxUF: maxUF,
+                        permisos: permisosData ? permisosData.adminBadge : '',
+                        permisosKey: permisos || 'Idea',
+                        solicitaVisita: solicitaVisita,
+                        notas: notas,
+                        driveFolderId: driveResult && driveResult.enabled ? driveResult.folderId : undefined,
+                        driveFolderUrl: safeDriveUrlForWa || undefined,
+                        declaredAttachments: solicitaVisita ? declaredAttachments : undefined
+                    });
+                    await flushLeadState(formattedClientPhone);
+
+                    if (normalizedEmail) {
+                        await syncEmailLeadByEmail(normalizedEmail, {
+                            hasQuoted: true,
+                            quotedAt: nowTs,
+                            tipo: tipo,
+                            permisosKey: permisos || 'Idea',
+                            solicitaVisita: solicitaVisita,
+                            notas: notas
+                        });
+                    }
+                } catch (stateErr) {
+                    console.warn('⚠️ No se pudo registrar estado en leads-state:', stateErr.message);
+                }
+            })(),
+            (async () => {
+                const token = process.env.WHATSAPP_TOKEN;
+                const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || "1243578125508024";
+                if (!token) return;
+                const waController = new AbortController();
+                const waTimer = setTimeout(() => waController.abort(), 2000);
+                try {
+                    const adminPhone = "56979092027";
+                    const waNombre = neutralizeWhatsAppText(nombre, 80);
+                    const waNotas = notas ? `\n*Notas*: ${neutralizeWhatsAppText(notas, 350)}` : '';
+                    const waVisita = solicitaVisita
+                        ? `\n*Visita Técnica*: SOLICITADA (${declaredAttachments.length} adjuntos)${safeDriveUrlForWa ? `\n*Carpeta Drive*: ${safeDriveUrlForWa}` : ''}`
+                        : '';
+                    const adminMsg = `*NUEVA COTIZACIÓN WEB CUATROPUNTAS*${solicitaVisita ? ' [VISITA TÉCNICA]' : ''}\n\n*Cliente*: ${waNombre}\n*Teléfono*: ${telefono}\n*Email*: ${email}\n*Proyecto*: ${commercial.proyectoResumen}\n*Sector*: ${comunaHuman.split(',')[0].trim()}\n*Estado DOM*: ${permisosData.adminBadge}\n*Rango*: ${minUF} a ${maxUF} UF${waVisita}${waNotas}\n\n*Contactar*: https://wa.me/${formattedClientPhone}`;
+
+                    await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            messaging_product: "whatsapp",
+                            recipient_type: "individual",
+                            to: adminPhone,
+                            type: "text",
+                            text: { body: adminMsg }
+                        }),
+                        signal: waController.signal
+                    });
+                } catch (waErr) {
+                    console.log("Aviso WhatsApp opcional no despachado:", waErr.message);
+                } finally {
+                    clearTimeout(waTimer);
+                }
+            })()
         ]);
 
-        // 4. Siembra en Máquina de Estados (Spec 023 & Spec 038: hidratación previa, quotedAt y permisosKey)
-        try {
-            const existingPhoneLead = await hydrateLeadState(formattedClientPhone, { bypassCache: true });
-            const normalizedEmail = normalizeEmail(email);
-            const nowTs = Date.now();
-            const preservedEstado = existingPhoneLead?.estado === 'VISITA_AGENDADA' ? 'VISITA_AGENDADA' : 'COTIZADO';
-
-            setLeadState(formattedClientPhone, {
-                name: nombre,
-                email: normalizedEmail,
-                estado: preservedEstado,
-                hasQuoted: true,
-                quotedAt: nowTs,
-                initialEmailSent: true,
-                tipo: tipo,
-                areaNum: areaNum,
-                comunaHuman: comunaHuman,
-                sistema: sistema,
-                sistemaComercial: commercial.sistemaComercial,
-                proyectoResumen: commercial.proyectoResumen,
-                minUF: minUF,
-                maxUF: maxUF,
-                permisos: permisosData ? permisosData.adminBadge : '',
-                permisosKey: permisos || 'Idea'
-            });
-            await flushLeadState(formattedClientPhone);
-
-            if (normalizedEmail) {
-                await syncEmailLeadByEmail(normalizedEmail, {
-                    hasQuoted: true,
-                    quotedAt: nowTs,
-                    tipo: tipo,
-                    permisosKey: permisos || 'Idea'
-                });
-            }
-        } catch (stateErr) {
-            console.warn('⚠️ No se pudo registrar estado en leads-state:', stateErr.message);
+        if (stage2Results[0].status === 'rejected') {
+            throw stage2Results[0].reason;
         }
 
-        // 5. Intentar alerta WhatsApp al Administrador (+56 9 7909 2027) vía Meta Graph API (si token está disponible)
-        try {
-            const token = process.env.WHATSAPP_TOKEN;
-            const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || "1243578125508024";
-            if (token) {
-                const adminPhone = "56979092027";
-                const adminMsg = `*NUEVA COTIZACIÓN WEB CUATROPUNTAS*\n\n*Cliente*: ${nombre}\n*Teléfono*: ${telefono}\n*Email*: ${email}\n*Proyecto*: ${commercial.proyectoResumen}\n*Sector*: ${comunaHuman.split(',')[0].trim()}\n*Estado DOM*: ${permisosData.adminBadge}\n*Rango*: ${minUF} a ${maxUF} UF\n\n*Contactar*: https://wa.me/${formattedClientPhone}`;
-                
-                await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        messaging_product: "whatsapp",
-                        recipient_type: "individual",
-                        to: adminPhone,
-                        type: "text",
-                        text: { body: adminMsg }
-                    })
-                });
-            }
-        } catch (waErr) {
-            console.log("Aviso WhatsApp opcional no despachado:", waErr.message);
-        }
+        const canClientUpload = Boolean(
+            solicitaVisita &&
+            declaredAttachments.length > 0 &&
+            driveResult &&
+            driveResult.enabled &&
+            driveResult.folderId &&
+            driveResult.scriptUrl &&
+            uploadTicket
+        );
 
         res.status(200).json({ 
             success: true, 
@@ -1168,7 +1397,16 @@ const quoteHandler = async (req, res) => {
             maxUF,
             isHumedoPuro: !!isHumedoPuro,
             tipoHumedo: tipoHumedo || null,
-            notasAlcance: notasAlcance || []
+            notasAlcance: notasAlcance || [],
+            solicitaVisita,
+            driveUpload: canClientUpload
+                ? {
+                    enabled: true,
+                    scriptUrl: driveResult.scriptUrl,
+                    folderId: driveResult.folderId,
+                    uploadTicket
+                }
+                : { enabled: false }
         });
 
     } catch (error) {
@@ -1188,5 +1426,6 @@ module.exports.getFactorComuna = getFactorComuna;
 module.exports.persistLeadToGoogleSheets = persistLeadToGoogleSheets;
 module.exports.generatePdfBuffer = generatePdfBuffer;
 module.exports.generateEmailData = generateEmailData;
+module.exports.generateAdminEmailData = generateAdminEmailData;
 
 

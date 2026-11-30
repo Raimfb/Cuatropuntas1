@@ -158,6 +158,39 @@
     ];
 
     let _renderedAt = Date.now();
+    const MAX_UPLOAD_FILES = 10;
+    const MAX_SINGLE_FILE_BYTES = 10 * 1024 * 1024;
+    const MAX_TOTAL_UPLOAD_BYTES = 50 * 1024 * 1024;
+    const ALLOWED_UPLOAD_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.dwg', '.dxf', '.doc', '.docx', '.zip'];
+
+    let _selectedFiles = [];
+    let _pendingDriveSession = null;
+
+    function getFileExtension(name) {
+        const str = String(name || '').trim();
+        const idx = str.lastIndexOf('.');
+        return idx > 0 ? str.slice(idx).toLowerCase() : '';
+    }
+
+    function formatUploadBytes(bytes) {
+        const n = Number(bytes) || 0;
+        if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+        if (n >= 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+        return `${n} B`;
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const res = String(reader.result || '');
+                const commaIdx = res.indexOf(',');
+                resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+            };
+            reader.onerror = () => reject(new Error('No se pudo leer uno de los archivos seleccionados.'));
+            reader.readAsDataURL(file);
+        });
+    }
 
     /**
      * Formatea un número al estándar móvil chileno (+56 9 XXXX XXXX)
@@ -435,7 +468,57 @@
                         <div>
                             <label for="qTelefono" class="block text-sm font-medium text-gray-700 mb-1">Teléfono Móvil (+56 9)</label>
                             <input type="tel" id="qTelefono" class="w-full px-4 py-3 rounded-md border border-gray-300 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition" placeholder="+56 9 1234 5678" required>
-                            <span class="text-xs text-gray-500 mt-1 block">Ingresa tu número móvil chileno (+56 9) para coordinar la visita técnica a terreno.</span>
+                            <span class="text-xs text-gray-500 mt-1 block">Ingresa tu número móvil chileno (+56 9) para coordinar tu presupuesto y eventual visita técnica.</span>
+                        </div>
+                        <div id="qNotasContainer">
+                            <label for="qNotas" class="block text-sm font-medium text-gray-700 mb-1">Observaciones o detalles del proyecto <span class="text-gray-400 font-normal">(opcional)</span></label>
+                            <textarea id="qNotas" rows="2" maxlength="1000" class="w-full px-4 py-2.5 rounded-md border border-gray-300 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition text-sm" placeholder="Ej: Casa 2D/2B entre 65 y 75 m², parcela con pendiente suave, fosa séptica o detalles de acceso."></textarea>
+                        </div>
+                        <div id="solicitaVisitaContainer" class="pt-1">
+                            <style>
+                                #solicitaVisitaContainer .visit-choice-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+                                @media (min-width: 640px) { #solicitaVisitaContainer .visit-choice-grid { grid-template-columns: 1fr 1fr; } }
+                                #solicitaVisitaContainer .visit-choice-card { cursor: pointer; display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.375rem; background: #ffffff; }
+                                #solicitaVisitaContainer .visit-choice-card:hover { border-color: #c05621; }
+                                #visitAttachmentsContainer { border: 1.5px dashed #cbd5e1; padding: 1rem; border-radius: 0.5rem; background: #f9fafb; }
+                                #visitAttachmentsContainer .visit-upload-trigger { cursor: pointer; }
+                                #visitAttachmentsList .visit-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+                            </style>
+                            <span class="block text-sm font-semibold text-gray-800 mb-2">¿Deseas solicitar una Visita Técnica en Terreno?</span>
+                            <div class="visit-choice-grid">
+                                <label class="visit-choice-card">
+                                    <input type="radio" id="qVisitaNo" name="qSolicitaVisita" value="no" class="mt-1 text-secondary focus:ring-secondary" checked>
+                                    <span class="text-xs sm:text-sm text-gray-700 leading-snug">
+                                        <strong class="block text-gray-900">No, por ahora solo la cotización</strong>
+                                        Recibe el rango referencial en PDF en tu correo.
+                                    </span>
+                                </label>
+                                <label class="visit-choice-card">
+                                    <input type="radio" id="qVisitaSi" name="qSolicitaVisita" value="si" class="mt-1 text-secondary focus:ring-secondary">
+                                    <span class="text-xs sm:text-sm text-gray-700 leading-snug">
+                                        <strong class="block text-gray-900">Sí, quiero Visita Técnica</strong>
+                                        Adjunta fotos o planos y escoge horario en terreno.
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <div id="visitAttachmentsContainer" class="hidden" style="display: none;">
+                            <label for="visitAttachmentsInput" class="block text-sm font-medium text-gray-800 mb-1">
+                                Fotos del terreno, documentos o planos <span class="text-gray-400 font-normal">(opcional)</span>
+                            </label>
+                            <p class="text-xs text-gray-500 mb-3">
+                                Formatos permitidos: JPG, PNG, WEBP, PDF, DWG, DXF, DOC/DOCX o ZIP · Máx. 10 archivos (10 MB c/u, hasta 50 MB en total).
+                            </p>
+                            <div id="visitDropzone" class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white border border-gray-200 rounded-md">
+                                <span class="text-xs text-gray-600">Puedes arrastrar tus archivos aquí o seleccionarlos desde tu equipo.</span>
+                                <label for="visitAttachmentsInput" class="visit-upload-trigger px-3 py-2 bg-primary text-white text-xs font-bold rounded hover:bg-gray-700 transition whitespace-nowrap">
+                                    Seleccionar archivos
+                                </label>
+                                <input type="file" id="visitAttachmentsInput" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.dwg,.dxf,.doc,.docx,.zip" class="hidden">
+                            </div>
+                            <ul id="visitAttachmentsList" class="hidden mt-3 space-y-2 text-xs"></ul>
+                            <p id="visitAttachmentsMetaText" class="text-xs text-gray-500 mt-2"></p>
+                            <p id="visitAttachmentsError" class="hidden text-xs text-red-600 font-semibold mt-2"></p>
                         </div>
                     </div>
                     <p class="text-xs text-gray-500 mt-4 leading-relaxed">
@@ -448,6 +531,14 @@
                         </button>
                     </div>
                     <p id="quoteStatus" class="hidden text-sm text-center font-bold mt-4"></p>
+                    <div id="quoteUploadRetryBox" class="hidden mt-3 flex flex-col sm:flex-row gap-2 justify-center" style="display: none;">
+                        <button type="button" id="retryUploadsBtn" class="px-4 py-2 bg-secondary text-white text-xs font-bold rounded hover:bg-orange-700 transition">
+                            Reintentar adjuntos pendientes
+                        </button>
+                        <button type="button" id="continueWithoutUploadsBtn" class="px-4 py-2 border border-gray-300 text-gray-700 text-xs font-bold rounded hover:bg-gray-100 transition">
+                            Continuar sin adjuntos pendientes
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Success State (CTA Agendamiento) -->
@@ -912,11 +1003,327 @@
         }
     }
 
+    function showVisitAttachmentError(msg) {
+        const errEl = document.getElementById('visitAttachmentsError');
+        if (!errEl) return;
+        if (!msg) {
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+            return;
+        }
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+    }
+
+    function renderSelectedAttachments() {
+        const listEl = document.getElementById('visitAttachmentsList');
+        const metaEl = document.getElementById('visitAttachmentsMetaText');
+        if (!listEl || !metaEl) return;
+
+        listEl.innerHTML = '';
+        if (_selectedFiles.length === 0) {
+            listEl.classList.add('hidden');
+            metaEl.textContent = '';
+            return;
+        }
+
+        let totalBytes = 0;
+        listEl.classList.remove('hidden');
+        _selectedFiles.forEach((file, idx) => {
+            totalBytes += file.size || 0;
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded border border-gray-200';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'text-gray-800 visit-file-name';
+            nameSpan.textContent = `${file.name} (${formatUploadBytes(file.size)})`;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'text-red-600 font-bold px-2 py-0.5 hover:bg-red-50 rounded';
+            removeBtn.setAttribute('aria-label', `Quitar ${file.name}`);
+            removeBtn.textContent = '×';
+            removeBtn.addEventListener('click', () => {
+                _selectedFiles.splice(idx, 1);
+                showVisitAttachmentError('');
+                renderSelectedAttachments();
+            });
+
+            li.appendChild(nameSpan);
+            li.appendChild(removeBtn);
+            listEl.appendChild(li);
+        });
+
+        metaEl.textContent = `${_selectedFiles.length} de ${MAX_UPLOAD_FILES} archivos · ${formatUploadBytes(totalBytes)} de 50 MB máximo`;
+    }
+
+    function addSelectedFiles(fileList) {
+        showVisitAttachmentError('');
+        const incoming = Array.from(fileList || []);
+        if (!incoming.length) return;
+
+        let totalBytes = _selectedFiles.reduce((acc, f) => acc + (f.size || 0), 0);
+        const errors = [];
+
+        for (const file of incoming) {
+            if (_selectedFiles.length >= MAX_UPLOAD_FILES) {
+                errors.push(`Máximo ${MAX_UPLOAD_FILES} archivos por solicitud.`);
+                break;
+            }
+            const ext = getFileExtension(file.name);
+            if (!ALLOWED_UPLOAD_EXTENSIONS.includes(ext)) {
+                errors.push(`"${file.name}": formato no permitido.`);
+                continue;
+            }
+            if (!file.size || file.size <= 0) {
+                errors.push(`"${file.name}": el archivo está vacío.`);
+                continue;
+            }
+            if (file.size > MAX_SINGLE_FILE_BYTES) {
+                errors.push(`"${file.name}": supera el máximo individual de 10 MB.`);
+                continue;
+            }
+            if ((totalBytes + file.size) > MAX_TOTAL_UPLOAD_BYTES) {
+                errors.push(`"${file.name}": supera el máximo total acumulado de 50 MB.`);
+                continue;
+            }
+            const duplicate = _selectedFiles.some(
+                f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
+            );
+            if (duplicate) continue;
+
+            _selectedFiles.push(file);
+            totalBytes += file.size;
+        }
+
+        renderSelectedAttachments();
+        if (errors.length > 0) {
+            showVisitAttachmentError(errors.join(' '));
+        }
+    }
+
+    function syncVisitToggleVisibility() {
+        const siRadio = document.getElementById('qVisitaSi');
+        const box = document.getElementById('visitAttachmentsContainer');
+        if (!box) return;
+        const show = Boolean(siRadio && siRadio.checked);
+        if (show) {
+            box.classList.remove('hidden');
+            box.style.display = '';
+        } else {
+            box.classList.add('hidden');
+            box.style.display = 'none';
+        }
+    }
+
+    function resetVisitAttachmentState(form) {
+        _selectedFiles = [];
+        _pendingDriveSession = null;
+        showVisitAttachmentError('');
+        const input = document.getElementById('visitAttachmentsInput');
+        if (input) input.value = '';
+        const noRadio = document.getElementById('qVisitaNo');
+        const siRadio = document.getElementById('qVisitaSi');
+        if (noRadio) noRadio.checked = true;
+        if (siRadio) siRadio.checked = false;
+        const retryBox = document.getElementById('quoteUploadRetryBox');
+        if (retryBox) {
+            retryBox.classList.add('hidden');
+            retryBox.style.display = 'none';
+        }
+        renderSelectedAttachments();
+        syncVisitToggleVisibility();
+        if (form) {
+            const btn = document.getElementById('quoteSubmitBtn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerText = 'Obtener Cotización \u2192';
+            }
+        }
+    }
+
+    function finishQuoteSuccess(form, calendarUrl, solicitaVisita, nombre, email) {
+        document.querySelectorAll('.step-container').forEach(el => {
+            el.classList.add('hidden', 'opacity-0');
+            el.style.display = 'none';
+        });
+        const pBarWrap = document.getElementById('progressBar')?.parentElement?.parentElement;
+        if (pBarWrap) pBarWrap.classList.add('hidden');
+
+        const successStep = document.getElementById('stepSuccess');
+        if (successStep) {
+            successStep.classList.remove('hidden');
+            successStep.style.display = '';
+            setTimeout(() => successStep.classList.remove('opacity-0'), 10);
+        }
+
+        const calContainer = document.getElementById('calendarCTAContainer');
+        const fallbackContainer = document.getElementById('fallbackCTAContainer');
+        const calLink = document.getElementById('calendarBtnLink');
+
+        if (calendarUrl && String(calendarUrl).trim() !== '') {
+            if (calLink) {
+                let targetHref = String(calendarUrl).trim();
+                if (solicitaVisita) {
+                    try {
+                        const parsed = new URL(targetHref);
+                        if (nombre && nombre.trim()) parsed.searchParams.set('name', nombre.trim());
+                        if (email && email.trim()) parsed.searchParams.set('email', email.trim());
+                        targetHref = parsed.toString();
+                    } catch (_) {}
+                }
+                calLink.href = targetHref;
+            }
+            if (calContainer) calContainer.classList.remove('hidden');
+            if (fallbackContainer) fallbackContainer.classList.add('hidden');
+        } else {
+            if (calContainer) calContainer.classList.add('hidden');
+            if (fallbackContainer) fallbackContainer.classList.remove('hidden');
+        }
+
+        form.reset();
+        resetVisitAttachmentState(form);
+    }
+
+    async function uploadSingleFileDirect(driveUpload, file) {
+        const base64Data = await fileToBase64(file);
+        const resp = await fetch(driveUpload.scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            credentials: 'omit',
+            body: JSON.stringify({
+                action: 'upload_file',
+                uploadTicket: driveUpload.uploadTicket,
+                folderId: driveUpload.folderId,
+                fileName: file.name,
+                mimeType: file.type || '',
+                base64Data
+            })
+        });
+        const rawText = await resp.text();
+        let parsed = null;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (_) {
+            throw new Error('No se pudo procesar la respuesta al enviar un adjunto.');
+        }
+        if (!resp.ok || !parsed || parsed.ok !== true) {
+            throw new Error((parsed && parsed.error) || 'Error al cargar uno de los archivos adjuntos.');
+        }
+        return parsed;
+    }
+
+    async function runPendingUploads(form, status, btn) {
+        if (!_pendingDriveSession) return true;
+        const { driveUpload, pendingFiles, calendarUrl, solicitaVisita, nombre, email } = _pendingDriveSession;
+        const retryBox = document.getElementById('quoteUploadRetryBox');
+        const retryBtn = document.getElementById('retryUploadsBtn');
+        const contBtn = document.getElementById('continueWithoutUploadsBtn');
+
+        if (retryBox) {
+            retryBox.classList.add('hidden');
+            retryBox.style.display = 'none';
+        }
+        if (retryBtn) retryBtn.disabled = true;
+        if (contBtn) contBtn.disabled = true;
+
+        const remaining = [...pendingFiles];
+        let uploadedCount = 0;
+        const total = remaining.length;
+
+        while (remaining.length > 0) {
+            const currentFile = remaining[0];
+            uploadedCount += 1;
+            status.innerText = `Enviando adjunto ${uploadedCount} de ${total}: ${currentFile.name}...`;
+            status.classList.remove('hidden', 'text-red-600');
+            status.classList.add('text-gray-700');
+
+            try {
+                await uploadSingleFileDirect(driveUpload, currentFile);
+                remaining.shift();
+            } catch (uploadErr) {
+                _pendingDriveSession.pendingFiles = remaining;
+                status.innerText = 'Tu cotización ya fue enviada, pero algunos adjuntos no pudieron cargarse. Puedes reintentar o continuar.';
+                status.classList.remove('hidden', 'text-gray-700', 'text-green-600');
+                status.classList.add('text-red-600');
+                if (btn) btn.classList.add('hidden');
+                if (retryBox) {
+                    retryBox.classList.remove('hidden');
+                    retryBox.style.display = '';
+                }
+                if (retryBtn) retryBtn.disabled = false;
+                if (contBtn) contBtn.disabled = false;
+                return false;
+            }
+        }
+
+        _pendingDriveSession = null;
+        finishQuoteSuccess(form, calendarUrl, solicitaVisita, nombre, email);
+        return true;
+    }
+
+    function bindVisitAttachmentsUI(form) {
+        const noRadio = document.getElementById('qVisitaNo');
+        const siRadio = document.getElementById('qVisitaSi');
+        const input = document.getElementById('visitAttachmentsInput');
+        const dropzone = document.getElementById('visitDropzone');
+        const retryBtn = document.getElementById('retryUploadsBtn');
+        const contBtn = document.getElementById('continueWithoutUploadsBtn');
+        const status = document.getElementById('quoteStatus');
+        const btn = document.getElementById('quoteSubmitBtn');
+
+        if (noRadio) noRadio.addEventListener('change', syncVisitToggleVisibility);
+        if (siRadio) siRadio.addEventListener('change', syncVisitToggleVisibility);
+        syncVisitToggleVisibility();
+
+        if (input) {
+            input.addEventListener('change', function() {
+                addSelectedFiles(this.files);
+                this.value = '';
+            });
+        }
+
+        if (dropzone) {
+            dropzone.addEventListener('dragover', function(ev) {
+                ev.preventDefault();
+                this.classList.add('border-secondary', 'bg-orange-50');
+            });
+            dropzone.addEventListener('dragleave', function(ev) {
+                ev.preventDefault();
+                this.classList.remove('border-secondary', 'bg-orange-50');
+            });
+            dropzone.addEventListener('drop', function(ev) {
+                ev.preventDefault();
+                this.classList.remove('border-secondary', 'bg-orange-50');
+                if (ev.dataTransfer && ev.dataTransfer.files) {
+                    addSelectedFiles(ev.dataTransfer.files);
+                }
+            });
+        }
+
+        if (retryBtn) {
+            retryBtn.addEventListener('click', () => runPendingUploads(form, status, btn));
+        }
+        if (contBtn) {
+            contBtn.addEventListener('click', () => {
+                if (_pendingDriveSession) {
+                    const { calendarUrl, solicitaVisita, nombre, email } = _pendingDriveSession;
+                    _pendingDriveSession = null;
+                    finishQuoteSuccess(form, calendarUrl, solicitaVisita, nombre, email);
+                }
+            });
+        }
+    }
+
     /**
      * Configuración del envío de formulario
      */
     function bindSubmitHandler(form) {
         if (!form) return;
+
+        bindVisitAttachmentsUI(form);
 
         // Formateo dinámico del input de teléfono
         const telInput = document.getElementById('qTelefono');
@@ -957,8 +1364,14 @@
 
             const btn = document.getElementById('quoteSubmitBtn');
             const status = document.getElementById('quoteStatus');
+            const solicitaVisita = Boolean(document.getElementById('qVisitaSi')?.checked);
+            const notas = (document.getElementById('qNotas')?.value || '').trim().slice(0, 1000);
+            const attachmentsMeta = solicitaVisita
+                ? _selectedFiles.map(f => ({ name: f.name, size: f.size, type: f.type || '' }))
+                : [];
+
             btn.disabled = true;
-            btn.innerText = 'Generando Cotización...';
+            btn.innerText = 'Enviando tu solicitud...';
             status.classList.add('hidden');
             status.innerText = '';
 
@@ -977,6 +1390,9 @@
                 nombre: document.getElementById('qNombre')?.value || '',
                 email: document.getElementById('qEmail')?.value || '',
                 telefono: document.getElementById('qTelefono')?.value || '',
+                notas,
+                solicitaVisita,
+                attachmentsMeta,
                 website_url: document.getElementById('website_url')?.value || '',
                 _hp_check: document.getElementById('_hp_check')?.value || '',
                 _ts: _renderedAt,
@@ -1002,7 +1418,9 @@
                             json: async () => ({
                                 success: true,
                                 message: 'Cotización enviada',
-                                calendarUrl: 'https://cal.com/cuatropuntas.com/visita-tecnica'
+                                calendarUrl: 'https://cal.com/cuatropuntas.com/visita-tecnica',
+                                solicitaVisita,
+                                driveUpload: { enabled: false }
                             })
                         };
                     } else {
@@ -1013,34 +1431,19 @@
                 if (response.ok) {
                     const data = await response.json();
 
-                    document.querySelectorAll('.step-container').forEach(el => {
-                        el.classList.add('hidden', 'opacity-0');
-                        el.style.display = 'none';
-                    });
-                    const pBarWrap = document.getElementById('progressBar')?.parentElement?.parentElement;
-                    if (pBarWrap) pBarWrap.classList.add('hidden');
-
-                    const successStep = document.getElementById('stepSuccess');
-                    if (successStep) {
-                        successStep.classList.remove('hidden');
-                        successStep.style.display = '';
-                        setTimeout(() => successStep.classList.remove('opacity-0'), 10);
-                    }
-
-                    const calContainer = document.getElementById('calendarCTAContainer');
-                    const fallbackContainer = document.getElementById('fallbackCTAContainer');
-                    const calLink = document.getElementById('calendarBtnLink');
-
-                    if (data && data.calendarUrl && data.calendarUrl.trim() !== "") {
-                        if (calLink) calLink.href = data.calendarUrl;
-                        if (calContainer) calContainer.classList.remove('hidden');
-                        if (fallbackContainer) fallbackContainer.classList.add('hidden');
+                    if (solicitaVisita && _selectedFiles.length > 0 && data && data.driveUpload && data.driveUpload.enabled && data.driveUpload.scriptUrl) {
+                        _pendingDriveSession = {
+                            driveUpload: data.driveUpload,
+                            pendingFiles: [..._selectedFiles],
+                            calendarUrl: data.calendarUrl,
+                            solicitaVisita,
+                            nombre: payload.nombre,
+                            email: payload.email
+                        };
+                        await runPendingUploads(form, status, btn);
                     } else {
-                        if (calContainer) calContainer.classList.add('hidden');
-                        if (fallbackContainer) fallbackContainer.classList.remove('hidden');
+                        finishQuoteSuccess(form, data ? data.calendarUrl : null, solicitaVisita, payload.nombre, payload.email);
                     }
-
-                    form.reset();
                 } else {
                     let errMessage = 'Error al enviar la solicitud';
                     try {
@@ -1052,14 +1455,14 @@
             } catch (error) {
                 const msg = error.message || 'Error al generar la cotización.';
                 status.innerText = msg.includes('Error') ? msg : 'Error: ' + msg;
-                status.classList.remove('hidden', 'text-green-600');
+                status.classList.remove('hidden', 'text-green-600', 'text-gray-700');
                 status.classList.add('text-red-600');
                 btn.disabled = false;
                 btn.innerText = 'Obtener Cotización \u2192';
                 console.error('Quote submission error:', error);
             } finally {
-                if (!status.classList.contains('text-green-600') && !document.getElementById('stepSuccess')?.classList.contains('hidden')) {
-                    // Si hubo éxito, se deja el botón como estaba
+                if (_pendingDriveSession || (!status.classList.contains('text-green-600') && !document.getElementById('stepSuccess')?.classList.contains('hidden'))) {
+                    // Se mantiene bloqueado en éxito o en modo reintento de adjuntos
                 } else {
                     btn.disabled = false;
                     btn.innerText = 'Obtener Cotización \u2192';

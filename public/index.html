@@ -169,7 +169,7 @@
               "name": "¿Cuánto demora la construcción de mi proyecto?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Los plazos referenciales son: casa nueva de 50 a 80 m² entre 3 y 5 meses, segundo piso o ampliación entre 2 y 4 meses, y quincho completo entre 1 y 2 meses. Son rangos orientativos y pueden cambiar por permisos, ajustes de proyecto, clima, disponibilidad de materiales y condiciones encontradas en obra."
+                "text": "Diferenciamos dos etapas: primero, el diseño arquitectónico e ingeniería (aprox. 2 a 4 semanas) y la revisión municipal DOM sujeta a los tiempos propios de cada municipalidad (sin plazos de aprobación garantizados). Segundo, la ejecución material en obra toma como referencia: casa nueva de 50 a 80 m² entre 3 y 5 meses, segundo piso o ampliación entre 2 y 4 meses, y quincho completo entre 1 y 2 meses."
               }
             },
             {
@@ -177,15 +177,31 @@
               "name": "¿Puedo construir con subsidio MINVU?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Trabajamos con proyectos de Construcción en Sitio Propio (DS1 y DS49). Si ya cuentas con un subsidio, revisamos sus condiciones, el terreno y el alcance técnico que puede financiarse. Si todavía estás evaluando la postulación, podemos orientarte sobre los antecedentes que conviene revisar."
+                "text": "Ejecutamos proyectos elegibles de Construcción en Sitio Propio (DS1 y DS49) únicamente cuando el beneficiario ya cuenta con subsidio adjudicado vigente y terreno propio inscrito (no gestionamos postulaciones iniciales ni adquisición de terreno)."
               }
             },
             {
               "@type": "Question",
-              "name": "¿Qué incluye el servicio llave en mano?",
+              "name": "¿Qué incluye el servicio llave en mano y qué se evalúa aparte en parcelas?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "El servicio llave en mano contempla las partidas y terminaciones definidas en la cotización, que pueden incluir estructura completa, puertas y ventanas estándar, terminaciones exteriores, pisos, baño, pintura interior y gestión del Permiso de Edificación y la Recepción Final cuando corresponda."
+                "text": "El servicio llave en mano contempla la obra gruesa, estructura, instalaciones interiores, puertas y ventanas estándar, terminaciones exteriores e interiores, pisos, baños, pintura y gestión DOM hasta Certificado de Recepción Final Definitiva exclusivamente sobre lo ejecutado por Cuatropuntas (excluye obras anexas no contratadas o preexistencias sin regularizar). En parcelas rurales, partidas externas como fosa séptica, empalmes exteriores de luz y agua, movimiento de tierras o fundaciones especiales por pendiente, mobiliario especial a medida y climatización se cubican aparte tras la visita técnica."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Construyen casas prefabricadas o cuentan con casa piloto?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No fabricamos ni trasladamos casas prefabricadas modulares con grúa ni tenemos casa piloto o showroom de catálogo cerrado. Construimos viviendas tradicionales 100% in situ directamente en tu terreno y diseñadas a medida en Metalcom estructural, Panel SIP o Albañilería Armada."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cuáles son las formas de pago y medios de financiamiento aceptados?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Trabajamos mediante Contrato a Suma Alzada con Estados de Pago por avance de obra verificable (anticipo inicial para instalación de faenas y compra de materiales estructurales, más pagos contra hitos ejecutados). Aceptamos recursos propios, crédito bancario de autoconstrucción o fines generales/consumo, y subsidio habitacional MINVU (DS1/DS49) ya adjudicado con terreno propio. No otorgamos crédito directo en cuotas propias."
               }
             }
           ]
@@ -360,7 +376,7 @@
                         Constructora en Santiago: Casas, Ampliaciones y Segundos Pisos
                     </h1>
                     <p class="mt-4 text-base sm:text-lg md:text-xl text-gray-200 max-w-2xl font-light mb-4 mx-auto lg:mx-0">
-                        Casas nuevas, segundos pisos y quinchos con un alcance definido para cada proyecto. Coordinamos diseño, permisos y ejecución hasta la entrega.
+                        Construcción tradicional 100% <em>in situ</em> y a medida (no casas prefabricadas modulares): casas nuevas, segundos pisos y quinchos con diseño, permisos DOM y ejecución hasta la entrega.
                     </p>
                     <p class="text-sm sm:text-base text-orange-200 font-semibold mb-8">
                         Precios desde <span class="font-bold">19 UF/m² +IVA</span> · Construcción Llave en Mano · Trámites DOM Incluidos
@@ -756,20 +772,22 @@
                 <!-- FAQ 2: Plazos -->
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                     <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition">
-                        <span class="font-semibold text-primary text-sm">¿Cuánto demora la construcción de mi proyecto?</span>
+                        <span class="font-semibold text-primary text-sm">¿Cuánto demora la construcción de mi proyecto (diseño, DOM y obra)?</span>
                         <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
                     <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
                         <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
-                            <p>Los plazos dependen del tamaño, sistema, permisos y condiciones del terreno. Como referencia inicial:</p>
+                            <p class="mb-2">Separamos el proceso en <strong>etapas previas</strong> y <strong>ejecución en terreno</strong>:</p>
                             <ul class="mt-2 space-y-1.5">
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🏠</span> <strong>Casa nueva (50-80 m²)</strong>: entre 3 y 5 meses</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">📐</span> <strong>Segundo piso o ampliación</strong>: entre 2 y 4 meses</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🔥</span> <strong>Quincho completo</strong>: entre 1 y 2 meses</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">📐</span> <strong>Diseño arquitectónico e ingeniería:</strong> aprox. 2 a 4 semanas desde la firma inicial.</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🏛️</span> <strong>Revisión municipal (DOM):</strong> depende de los plazos propios de cada municipalidad (sin tiempos de aprobación garantizados).</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🏠</span> <strong>Obra — Casa nueva (50-80 m²):</strong> entre 3 y 5 meses.</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🏗️</span> <strong>Obra — Segundo piso o ampliación:</strong> entre 2 y 4 meses.</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">🔥</span> <strong>Obra — Quincho completo:</strong> entre 1 y 2 meses.</li>
                             </ul>
-                            <p class="mt-3">Son rangos orientativos para la ejecución y pueden cambiar por permisos, ajustes de proyecto, clima, disponibilidad de materiales y condiciones encontradas en obra.</p>
+                            <p class="mt-3">Son rangos orientativos sujetos a permisos, ajustes de proyecto, clima, disponibilidad de materiales y condiciones encontradas en terreno.</p>
                         </div>
                     </div>
                 </div>
@@ -784,55 +802,68 @@
                     </button>
                     <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
                         <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
-                            <p>Trabajamos con proyectos de <strong>Construcción en Sitio Propio (DS1 y DS49)</strong>. Si ya cuentas con un subsidio, revisamos sus condiciones, el terreno y el alcance técnico que puede financiarse.</p>
-                            <p class="mt-2">Si todavía estás evaluando la postulación, podemos orientarte sobre los antecedentes que conviene revisar. <a href="/subsidio-minvu-sitio-propio" class="text-secondary font-semibold hover:underline">Conversemos →</a></p>
+                            <p>Ejecutamos obras de <strong>Construcción en Sitio Propio (DS1 y DS49)</strong> únicamente cuando ya cuentas con <strong>subsidio adjudicado vigente y terreno propio inscrito</strong> (no realizamos postulaciones iniciales ni gestión para obtener subsidio o terreno).</p>
+                            <p class="mt-2"><a href="/subsidio-minvu-sitio-propio" class="text-secondary font-semibold hover:underline">Ver requisitos de Sitio Propio &rarr;</a></p>
                         </div>
                     </div>
                 </div>
 
-                <!-- FAQ 4: Llave en mano -->
+                <!-- FAQ 4: Llave en mano y alcance rural -->
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                     <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition">
-                        <span class="font-semibold text-primary text-sm">¿Qué incluye el servicio llave en mano?</span>
+                        <span class="font-semibold text-primary text-sm">¿Qué incluye el servicio llave en mano y qué se evalúa aparte en parcelas?</span>
                         <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
                     <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
                         <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
-                            <p class="mb-3">El servicio llave en mano contempla las partidas y terminaciones definidas en la cotización. Como base, puede incluir:</p>
+                            <p class="mb-3">El servicio llave en mano contempla la construcción completa de la vivienda en terreno estándar:</p>
                             <ul class="space-y-1.5 mb-3">
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Estructura completa lista para habitar</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Puertas y ventanas estándar instaladas</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Terminaciones exteriores con pintura</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Piso cerámico neutro (gris o blanco) en todos los ambientes</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Baño completamente terminado con revestimientos</li>
-                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Pintura blanca interior con guardapolvos en todos los espacios</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Estructura completa, fundaciones estándar y techumbre listos para habitar</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Puertas, ventanas estándar, terminaciones exteriores con pintura e instalaciones interiores</li>
+                                <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Piso cerámico neutro (gris o blanco) en todos los ambientes, baño terminado y pintura blanca interior</li>
                                 <li class="flex items-start"><span class="text-secondary mr-2 mt-0.5">✓</span> Gestión DOM completa (etapas <code>Idea</code> o <code>Planos</code>) desde Permiso de Edificación hasta Certificado de Recepción Final Definitiva sobre lo construido por Cuatropuntas (derechos 1,5% MINVU y empalmes aparte al costo real; excluye obras anexas no contratadas o preexistencias sin regularizar)</li>
                             </ul>
-                            <p class="text-gray-500">Pisos de madera, revestimientos especiales y otras terminaciones se evalúan según factibilidad y presupuesto. Si se aprueban, quedan detallados en la cotización personalizada.</p>
+                            <p class="text-gray-700 font-semibold mb-1">Qué se cubica aparte en visita técnica (especialmente en parcelas rurales):</p>
+                            <p class="text-gray-600">Fosa séptica o solución sanitaria particular, empalmes exteriores de electricidad y agua potable/pozo, movimientos de tierra o fundaciones especiales por pendiente, mobiliario especial a medida y equipos de climatización.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 5: In situ vs prefabricadas / casa piloto -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition">
+                        <span class="font-semibold text-primary text-sm">¿Construyen casas prefabricadas o cuentan con casa piloto?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p><strong>No fabricamos ni trasladamos casas prefabricadas modulares con grúa</strong> ni contamos con casa piloto o showroom de catálogo cerrado. Desarrollamos <strong>construcción tradicional 100% <em>in situ</em> y diseñada a medida</strong> directamente sobre tu terreno o parcela (Metalcom estructural, Panel SIP o Albañilería Armada), adaptando orientación solar, accesos y normativa municipal a tu propiedad.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 6: Formas de pago y financiamiento 2026 -->
+                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition">
+                        <span class="font-semibold text-primary text-sm">¿Cuáles son las formas de pago y medios de financiamiento aceptados?</span>
+                        <svg class="w-5 h-5 text-gray-400 transition-transform duration-300 faq-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="faq-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="px-6 pb-5 text-sm text-gray-600 leading-relaxed">
+                            <p class="mb-2">Operamos mediante <strong>Contrato a Suma Alzada con Estados de Pago por avance de obra verificable</strong> (anticipo inicial para instalación de faenas y compra de materiales estructurales, más pagos contra hitos ejecutados).</p>
+                            <p>Aceptamos <strong>recursos propios</strong>, <strong>crédito bancario de autoconstrucción o fines generales/consumo</strong> (con desembolsos contra estados de pago o liquidez directa del cliente) y proyectos elegibles con <strong>subsidio habitacional MINVU/SERVIU (DS1 / DS49) con subsidio ya adjudicado y terreno propio</strong>. Aclaramos explícitamente que <strong>no otorgamos crédito directo</strong> en cuotas propias de la constructora.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-
-    <script>
-        function toggleFaq(button) {
-            const content = button.nextElementSibling;
-            const arrow = button.querySelector('.faq-arrow');
-            const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
-
-            document.querySelectorAll('.faq-content').forEach(el => { el.style.maxHeight = '0px'; });
-            document.querySelectorAll('.faq-arrow').forEach(el => { el.style.transform = 'rotate(0deg)'; });
-
-            if (!isOpen) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-                arrow.style.transform = 'rotate(180deg)';
-            }
-        }
-    </script>
 
     <!-- ===== Cobertura de Visitas a Terreno por Comunas (SEO Local & GEO) ===== -->
     <section id="cobertura" class="py-20 bg-gray-50 border-t border-b border-gray-200">
@@ -1135,7 +1166,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
                 <h2 class="text-3xl font-serif font-bold text-primary">Solicita una estimación referencial</h2>
-                <p class="mt-2 text-gray-500">Responde 6 preguntas y recibe una referencia inicial por correo para conversar sobre tu proyecto.</p>
+                <p class="mt-2 text-gray-500">Completa tu proyecto, agrega observaciones o adjuntos si solicitas visita técnica, y recibe tu estimación por correo.</p>
             </div>
 
             <!-- Contenedor Cotizador Modular -->
@@ -1194,7 +1225,7 @@
         </div>
     </footer>
 
-    <script src="./quote-wizard.js?v=20261112_v3" defer></script>
+    <script src="./quote-wizard.js?v=20261129_v4" defer></script>
     <script src="./lead-magnet-modal.js?v=20261114_v1" defer></script>
 
 
@@ -1305,7 +1336,7 @@
         }
       })();
     </script>
-    <script src="/navigation.js"></script>
+    <script src="./navigation.js"></script>
 </body>
 
 </html>
