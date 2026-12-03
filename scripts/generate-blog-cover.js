@@ -348,11 +348,11 @@ async function generateBlogCover(topicData = {}, slug = '', options = {}) {
 
             // Intentar modelos compatibles de imagen (Nano Banana / Imagen multimodales)
             const modelCandidates = [
-                'nano-banana-pro-preview',
-                'gemini-2.5-flash-image',
+                'gemini-nano-banana-2.1',
+                'gemini-3.1-flash-lite-image',
                 'gemini-3.1-flash-image',
                 'gemini-3-pro-image',
-                'gemini-3.1-flash-lite-image'
+                'nano-banana-pro-preview'
             ];
             for (const modelName of modelCandidates) {
                 try {

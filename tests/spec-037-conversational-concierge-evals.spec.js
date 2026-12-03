@@ -221,7 +221,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
     test('T037.6 (Capa 6 - Caché y Cero Doble Fetch): LRU cache y ausencia de /v1beta/models en chat.js/whatsapp.js', async () => {
         const { getCachedReply, setCachedReply, resolveGeminiModelName } = require('../lib/agent-guardrails');
 
-        expect(resolveGeminiModelName()).toBe('gemini-2.5-flash');
+        expect(resolveGeminiModelName()).toBe('gemini-3.5-flash-lite');
         setCachedReply('web', 'ROUTE_2', '¿Cuánto sale el m2?', 'Respuesta cacheada test');
         expect(getCachedReply('web', 'ROUTE_2', '¿Cuánto sale el m2?')).toBe('Respuesta cacheada test');
 

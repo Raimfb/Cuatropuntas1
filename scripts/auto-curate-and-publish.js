@@ -539,7 +539,7 @@ Explicación detallada del proyecto según la normativa chilena vigente.
     }
 
     // Reintento con modelos alternativos ante 503/429
-    const candidateModels = [modelName, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.5-flash'].filter((v, i, a) => a.indexOf(v) === i);
+    const candidateModels = [modelName, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'].filter((v, i, a) => a.indexOf(v) === i);
     let result = null;
     let lastError = null;
 
