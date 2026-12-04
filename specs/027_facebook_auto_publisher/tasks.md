@@ -1,6 +1,7 @@
 # Tareas Técnicas 027: Publicador Automatizado en Facebook con Tarjetas Visuales (Estilo Radio Bío Bío)
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Fecha:** 2026-11-03  
+**Estado:** COMPLETED  
 
 ---
 

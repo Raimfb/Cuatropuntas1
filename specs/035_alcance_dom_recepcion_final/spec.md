@@ -1,7 +1,8 @@
 # Spec 035: Clarificación Explícita del Alcance DOM hasta Recepción Final Definitiva y Cláusula de Exclusión por Obras Anexas del Mandante
 
-**Estado:** IMPLEMENTED (2026-11-15) — T035 5/5 · suite completa 205/205  
+**Estado:** IMPLEMENTED  
 **Fecha:** 2026-11-15  
+**Última consolidación:** 2026-12-04 (`T035 5/5` · suite completa en verde a la fecha de consolidación)  
 **Alcance:** Alineación SSOT integral (web pública, cotizador, contratos/políticas, PDFs de cotización y Lead Magnets, superficies IA/agentes y `AGENTS.md`). Bloques `<script type="application/ld+json">` se preservan intactos sin cambios.
 
 ---

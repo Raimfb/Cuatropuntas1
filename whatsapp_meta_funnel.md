@@ -1,6 +1,10 @@
 # BLUEPRINT DE META WHATSAPP BOT — FUNNEL DE FILTRADO HIGH TICKET CUATROPUNTAS
 
-Este documento define la arquitectura conversacional, reglas de descarte automático y configuración de webhooks para el Bot Oficial de Meta WhatsApp de **Constructora Cuatropuntas SpA** (`+56979092027`).
+Este documento define la arquitectura conversacional, reglas de descarte automático y configuración de webhooks para el Bot Oficial de Meta WhatsApp de **Constructora Cuatropuntas SpA** (`+56 9 2738 4075` / `56927384075`).
+
+> **Specs que gobiernan esta implementación:** `Spec 037` (ecosistema SDR/concierge y blindaje en 8 capas), `Spec 038` (nurturing por email), `Spec 033` (Lead Magnets DOM en PDF) y `Spec 039` (cotizador *quote-first* y visita técnica). Ante cualquier divergencia, prevalecen esas specs y [`AGENTS.md`](AGENTS.md) §2–§3.
+>
+> **Canales (SSOT):** Captura y funnel automatizado `+56 9 2738 4075`; cierre humano y alertas comerciales `+56 9 7909 2027` (solo recepción interna, nunca publicado como canal de captura).
 
 ---
 
@@ -95,7 +99,7 @@ flowchart TD
 
 #### Paso 2.1: Filtro de Terreno y Localización
 > **Bot Meta**:
-> "Excelente. En Cuatropuntas desarrollamos proyectos de casas nuevas, segundos pisos y remodelaciones desde **19 UF/m² (llave en mano)** en Metalcom, SIP y Albañilería.
+> "Excelente. En Cuatropuntas desarrollamos proyectos de casas nuevas, segundos pisos y remodelaciones desde **19 UF/m² (llave en mano en Metalcom)**, **21 UF/m² en Panel SIP** y **25 UF/m² en Albañilería**, valores netos +IVA.
 > 
 > Para evaluar la factibilidad de tu proyecto, indícanos:
 > 1. **¿En qué comuna de la RM se construirá la obra?**
@@ -146,10 +150,14 @@ Al recibir los 3 datos, el Bot de Meta despacha una solicitud `POST` al endpoint
   "subsidio_adjudicado": "Sí",
   "area_estimada": 80,
   "sistema_preferido": "Metalcom / SIP / Albañilería",
-  "lead_magnet_url": "https://cuatropuntas.com/video-recurso-educativo"
+  "lead_magnet_url": "https://www.cuatropuntas.com/#guias-dom"
 }
 ```
 
-El endpoint `/api/notify`:
-1. Envía un correo automático desde `contacto@cuatropuntas.com` al cliente dándole la bienvenida y adjuntando el **Lead Magnet en Video**.
-2. Envía una alerta de alta prioridad a la bandeja ejecutiva con los datos listos para el agendamiento humano de la visita técnica.
+El endpoint `/api/notify` (despacho secundario del funnel Meta):
+1. Envía un correo automático desde `contacto@cuatropuntas.com` al cliente dándole la bienvenida y entregando las **guías DOM en PDF** (Permiso de Edificación y Checklist de Recepción Final, `Spec 033`) mediante el ancla `#guias-dom`.
+2. Envía una alerta de alta prioridad a la bandeja ejecutiva (`ADMIN_EMAIL`) con los datos listos para el agendamiento humano de la visita técnica.
+
+> **Persistencia (Principio IV de la Constitución):** el flujo productivo persiste primero el lead en `lib/leads-state.js` desde `api/webhooks/whatsapp.js` y solo después despacha correos o alertas. `/api/notify` es un despacho secundario para el bot externo de Meta y no reemplaza esa persistencia.
+>
+> **Lead Magnets vigentes:** Guía Práctica del Permiso de Edificación en la RM y Checklist de Recepción Final DOM (`/guias/guia-permiso-edificacion-rm.pdf` y `/guias/checklist-recepcion-final-dom.pdf`, 2 páginas cada uno). No existe un "lead magnet en video"; cualquier referencia previa quedó derogada por `Spec 033`.

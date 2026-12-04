@@ -1,5 +1,7 @@
 # Tasks 039 (Post-EGM): Cotizador Quote-First, Drive Apps Script y Claridad In Situ
 
+**Estado:** COMPLETED  
+
 ## Fase 1: Spec y Auditoría EGM
 - [x] Redactar `spec.md`, `plan.md`, `tasks.md` iniciales
 - [x] Ejecutar auditoría EGM paralela (`egm-design`, `egm-implementation-readiness`, `egm-zoom-out`)

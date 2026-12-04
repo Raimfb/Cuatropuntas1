@@ -87,3 +87,13 @@ Consolidar la capa de **Agent Readiness ("Agent-Native Level 5")** y descubrimie
 6. `/api/markdown` sirve dinámicamente el catálogo de `public/blog/posts.json`, artículos individuales con `x-markdown-tokens` y la matriz SSOT de `/precios` sin exponer `contacto@cuatropuntas.com`.
 7. Los digests `sha256:` en `public/.well-known/agent-skills/index.json` coinciden byte a byte con sus respectivos `SKILL.md`.
 8. La suite `npx playwright test tests/agent-readiness.spec.js` pasa al 100%.
+
+---
+
+## 4. Limitaciones Conocidas (metadatos declarativos)
+
+Para evitar falsas expectativas en agentes que consuman `/.well-known/oauth-authorization-server` y `auth.md`:
+
+* El acceso real al servicio es **público y anónimo** (sin registro ni credenciales); no existe emisión de tokens. Los endpoints `authorization_endpoint`, `token_endpoint` y `revocation_endpoint` (`/api/auth/*`) y `/.well-known/jwks.json` se publican como **metadatos de descubrimiento declarativos**, requeridos por los escáneres de Agent Readiness, y no están implementados como funciones serverless (el proyecto opera en el límite **10/12** de Vercel Hobby).
+* `http-message-signatures-directory` publica `{ "keys": [] }`: no hay firmas HTTP verificables, sólo el documento de descubrimiento.
+* **Host canónico:** todas las URLs de servicio de `.well-known/*` usan `https://www.cuatropuntas.com` (el ápice `https://cuatropuntas.com` responde `307` hacia `www`). Los identificadores `did:web:cuatropuntas.com` y `poppy_domains: ["cuatropuntas.com"]` conservan el dominio raíz por convención del protocolo, no son URLs navegables.

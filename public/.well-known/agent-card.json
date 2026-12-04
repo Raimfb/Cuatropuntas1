@@ -5,11 +5,11 @@
   "description": "Agente autónomo de Constructora Cuatro Puntas especializado en cotizaciones inteligentes de construcción, ampliaciones y asesoría técnica de proyectos habitacionales en Chile.",
   "supportedInterfaces": [
     {
-      "url": "https://cuatropuntas.com/api/chat",
+      "url": "https://www.cuatropuntas.com/api/chat",
       "protocol": "https"
     },
     {
-      "url": "https://cuatropuntas.com/api/mcp",
+      "url": "https://www.cuatropuntas.com/api/mcp",
       "protocol": "mcp-http"
     }
   ],

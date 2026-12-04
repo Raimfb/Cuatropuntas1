@@ -17,6 +17,10 @@ scan_result.json
 scratch/
 test-results/
 
+# Artefactos que generan las suites de prueba (blog-automation / multi-source-curation)
+content/temp-test-evergreen.json
+public/blog/images/test-*.webp
+
 # Datos personales de leads históricos y respaldos privados (NUNCA subir al repositorio)
 scripts/historical-leads*.json
 !scripts/historical-leads.example.json

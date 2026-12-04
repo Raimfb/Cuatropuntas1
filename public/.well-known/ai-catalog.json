@@ -9,7 +9,7 @@
       "identifier": "urn:air:cuatropuntas.com:mcp:server",
       "displayName": "Cuatro Puntas Construction MCP Server",
       "type": "application/mcp-server-card+json",
-      "url": "https://cuatropuntas.com/.well-known/mcp/server-card.json",
+      "url": "https://www.cuatropuntas.com/.well-known/mcp/server-card.json",
       "representativeQueries": [
         "cuanto cuesta construir una casa de 100 m2 en Santiago",
         "precio por metro cuadrado construccion metalcom chile",
@@ -20,7 +20,7 @@
       "identifier": "urn:air:cuatropuntas.com:agent:advisor",
       "displayName": "Cuatro Puntas Residential Construction Agent",
       "type": "application/agent-card+json",
-      "url": "https://cuatropuntas.com/.well-known/agent-card.json",
+      "url": "https://www.cuatropuntas.com/.well-known/agent-card.json",
       "representativeQueries": [
         "cotizar ampliacion segundo piso en metalcom",
         "construir quincho solido en santiago",

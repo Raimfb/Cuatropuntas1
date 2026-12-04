@@ -2,6 +2,7 @@
 **Feature ID:** `021_calcom_booking_limits_automation`  
 **Metodología:** Spec-Driven Development (SDD) / EARS  
 **Estado:** IMPLEMENTED  
+**Última consolidación:** 2026-12-04  
 
 ---
 

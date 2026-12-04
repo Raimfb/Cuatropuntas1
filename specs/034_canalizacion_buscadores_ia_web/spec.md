@@ -1,7 +1,8 @@
 ﻿# Spec 034: Priorización de Enlace Web en Buscadores y Motores de IA (Sin Alterar el Pie de Página)
 
-**Estado:** IMPLEMENTED (2026-11-15) — T034 5/5 · suite completa 200/200  
+**Estado:** IMPLEMENTED  
 **Fecha:** 2026-11-14  
+**Última consolidación:** 2026-12-04 (`T034 5/5` · suite completa en verde a la fecha de consolidación)  
 **Alcance:** Superficies máquina-legibles (JSON-LD, `llms*.txt`, `api/markdown.js`, `auth.md`). El `<footer>` visual y las páginas legales NO se tocan.
 
 ## 1. Contexto y Objetivo

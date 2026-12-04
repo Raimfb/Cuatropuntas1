@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
             subsidio_adjudicado = 'N/A',
             area_estimada = 'No especificado',
             sistema_preferido = 'Metalcom / SIP / Albañilería',
-            lead_magnet_url = 'https://www.cuatropuntas.com/subsidio-minvu-sitio-propio.html'
+            lead_magnet_url = 'https://www.cuatropuntas.com/#guias-dom'
         } = req.body || {};
 
         // Validaciones mínimas
@@ -80,7 +80,7 @@ DATOS DEL LEAD (Meta WhatsApp Funnel)
                 }
             });
 
-            // 1. Email automático formal al CLIENTE con Lead Magnet en Video
+            // 1. Email automático formal al CLIENTE con Lead Magnets DOM (Spec 033)
             const mailToClient = {
                 from: `"Constructora Cuatropuntas" <${user}>`,
                 to: email,
@@ -109,9 +109,9 @@ DATOS DEL LEAD (Meta WhatsApp Funnel)
                     </div>
 
                     <div style="text-align: center; margin: 32px 0;">
-                        <p style="font-size: 15px; color: #2d3748; font-weight: bold; margin-bottom: 12px;">Recurso Educativo Exclusivo:</p>
+                        <p style="font-size: 15px; color: #2d3748; font-weight: bold; margin-bottom: 12px;">Recursos Técnicos DOM Exclusivos:</p>
                         <a href="${lead_magnet_url}" target="_blank" rel="noopener noreferrer" style="background-color: #c05621; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                            Ver Guía en Video: Factibilidad & Precios Llave en Mano
+                            Descargar Guías DOM en PDF
                         </a>
                     </div>
 

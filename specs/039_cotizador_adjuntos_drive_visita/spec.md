@@ -2,6 +2,7 @@
 
 **Estado:** IMPLEMENTED  
 **Fecha:** 2026-11-29  
+**Última consolidación:** 2026-12-04  
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Alcance:** `scripts/apps-script-drive-cotizaciones.gs`, `lib/drive-storage.js`, `lib/leads-state.js`, `api/quote.js`, `api/_emailNurturing.js`, `public/quote-wizard.js`, `public/navigation.js`, `public/index.html`, `public/servicios/casas-nuevas.html`, `public/precios.html`, `tailwind.config.js`, `public/tailwind.min.css`, `.env.example`, y `tests/spec-039-cotizador-drive-visita.spec.js`.
 

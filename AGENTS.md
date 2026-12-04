@@ -41,13 +41,17 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
    - Metalcom Estructural: desde **19 UF/m²**
    - Panel SIP / Covintec: desde **21 UF/m²**
    - Albañilería Armada / Mixto: desde **25 UF/m²**
+   - *Nota de motor (`Spec 001`):* `api/quote.js` conserva una rama interna `Mixto = 23 UF/m²` para esta tipología (no ofrecida en el cotizador web). La matriz pública y los JSON-LD publican **19 / 21 / 25**.
 2. **Segundos Pisos y Ampliaciones:**
    - Metalcom: desde **22 UF/m²**
    - Panel SIP: desde **24 UF/m²**
    - Albañilería: desde **27 UF/m²**
+   - *Nota de motor (`Spec 001`):* rama interna `Mixto = 25 UF/m²` (no ofrecida en el cotizador web). Matriz pública y JSON-LD: **22 / 24 / 27**.
 3. **Quinchos y Terrazas de Alto Estándar:**
    - Metalcom: desde **12 UF/m²**
+   - Panel SIP / Covintec: desde **14 UF/m²**
    - Albañilería en obra: desde **15 UF/m²**
+   - *Nota de despliegue (`Spec 031`):* el rango **12–15 UF/m²** es el SSOT completo (motor, WebMCP `quincho: { metalcom: 12, sip: 14, albanileria: 15 }` y MCP). La tabla visible de `/precios` y la landing de quinchos publican los anclajes Metalcom 12 y Albañilería 15.
    - **Alcance Base Incluido (Tarifa Paramétrica):** Cobertizo o techumbre estructural (madera o acero según diseño), piso de hormigón / radier afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico (madera estructural o albañilería afinada).
    - **Exclusiones Taxativas (A cubicar y presupuestar en terreno tras visita técnica):** Redes sanitarias (empalmes de agua potable, grifería, lavacopas y canalización de desagües a cámara de alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa adicional, muebles cerrados bajo mesón (puertas de madera, cajoneras o herrajes), cubiertas en piedra natural (granito, mármol o cuarzo) y spiedos motorizados u otros accesorios.
 4. **Remodelaciones Integrales (>25 m²):**
@@ -118,3 +122,25 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
   - **WABA ID:** `910870268041946` (`Cuatropuntas SPA`)
   - **Phone Number ID Activo (`+56 9 2738 4075`):** `1243578125508024`
 
+---
+
+## 6. Índice Documental, Anclas Canónicas y Verificación
+
+### 6.1. Índice Canónico de Specs
+* **Fuente única de trazabilidad:** [`specs/README.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/specs/README.md) — 21 specs vigentes, mapa de absorción de las 41 carpetas originales (`010`–`019`, `022`–`025`, `028`, `029`, `032`, `036`, `040`) y suites de prueba asociadas.
+* **Regla de Spec Única:** No se crea una spec nueva para una funcionalidad ya gobernada; se **fusiona** en la spec canónica y se deja constancia en su tabla de *Trazabilidad de Fusión*. Toda spec consolidada declara `Estado`, `Última consolidación`, `Specs absorbidas`, `Archivos gobernados` y `Suites de pruebas`.
+
+### 6.2. Anclas Canónicas de Conversión (no intercambiables)
+Ambos anclajes existen en `public/index.html` y están validados por pruebas; cada uno tiene un uso normativo:
+* `https://www.cuatropuntas.com/#cotizador` → CTA de asistentes conversacionales, cuerpo de artículos del blog y protocolo *Graceful Pivot* (`Spec 037`).
+* `https://www.cuatropuntas.com/#contacto` → CTA de cintillos de vigencia del blog, Lead Magnets PDF (`Spec 033`) y superficies agénticas `llms*.txt` / `auth.md` (`Spec 034`, `Spec 006`).
+* Prohibido inventar anclas nuevas (`#cotizar`, `#presupuesto`, `#agenda`) o dejar enlaces sin ancla en CTAs de conversión.
+
+### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
+```bash
+node -c api/quote.js          # sintaxis de cada archivo .js intervenido
+npx playwright test           # suite completa (233 tests, 35 archivos)
+node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
+```
+* **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan.
+* **Mutación de pruebas:** `tests/blog-automation.spec.js` e `tests/blog-image-generation.spec.js` escriben en `public/blog/*` y `public/sitemap.xml`, y restauran al finalizar. Si una corrida se interrumpe, restaurar con `git checkout -- public/blog public/sitemap.xml content/` antes de comitear.

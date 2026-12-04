@@ -8,7 +8,7 @@
 - **Specs absorbidas:** Ninguna (spec independiente sincronizada con implementación productiva)
 - **Integraciones transversales:** `Spec 003` (inyección canónica en `scripts/publish-blog.js`), `Spec 009` (enlace a `/privacidad` en consentimiento de comunicaciones)
 - **Suites de pruebas:** [`tests/blog-comments.spec.js`](../../tests/blog-comments.spec.js)
-- **Archivos gobernados:** [`api/blog-comments.js`](../../api/blog-comments.js), [`public/blog-comments.js`](../../public/blog-comments.js), `data/blog-comments.json`, [`scripts/publish-blog.js`](../../scripts/publish-blog.js)
+- **Archivos gobernados:** [`api/blog-comments.js`](../../api/blog-comments.js), [`public/blog-comments.js`](../../public/blog-comments.js), `data/blog-comments.json` (creado en runtime con `mkdirSync` en el primer POST), [`scripts/publish-blog.js`](../../scripts/publish-blog.js)
 
 ---
 
