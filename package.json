@@ -15,6 +15,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "express": "^4.21.2"
+    "adm-zip": "^0.6.1",
+    "express": "^4.21.2",
+    "imapflow": "^2.12.1",
+    "mailparser": "^3.14.5"
   }
 }

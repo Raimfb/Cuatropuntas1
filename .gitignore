@@ -17,3 +17,11 @@ scan_result.json
 scratch/
 test-results/
 
+# Datos personales de leads históricos y respaldos privados (NUNCA subir al repositorio)
+scripts/historical-leads*.json
+!scripts/historical-leads.example.json
+Cotizaciones correo/
+
+# Configuración local de IDE
+.cursor/
+

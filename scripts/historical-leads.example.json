@@ -1,0 +1,58 @@
+[
+  {
+    "email": "camila.ejemplo1@ejemplo.cl",
+    "nombre": "Camila Rojas",
+    "telefono": "+56 9 0000 0001",
+    "origen": "COTIZADO",
+    "comuna": "Puente Alto",
+    "tipo": "Casa Nueva",
+    "areaNum": 115,
+    "minUF": 2380,
+    "maxUF": 2600,
+    "permisosKey": "Planos",
+    "adminBadge": "PLANOS LISTOS (Falta cálculo y trámite DOM)",
+    "modoInicio": "dia3_manana"
+  },
+  {
+    "email": "matias.ejemplo2@ejemplo.cl",
+    "nombre": "",
+    "telefono": "9 0000 0002",
+    "origen": "COTIZADO",
+    "comuna": "Ñuñoa",
+    "tipo": "Segundo Piso / Ampliación",
+    "areaNum": 68,
+    "minUF": 1350,
+    "maxUF": 1480,
+    "permisosKey": "PermisoAprobado",
+    "adminBadge": "PERMISO DOM APROBADO (Listo para inicio inmediato)",
+    "modoInicio": "hoy"
+  },
+  {
+    "email": "felipe.ejemplo3@ejemplo.cl",
+    "nombre": "Felipe Soto",
+    "origen": "COTIZADO",
+    "comuna": "Las Condes",
+    "tipo": "Quincho",
+    "areaNum": 34,
+    "minUF": 480,
+    "maxUF": 530,
+    "permisosKey": "Idea",
+    "adminBadge": "Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)",
+    "modoInicio": "dia3_manana"
+  },
+  {
+    "email": "paula.ejemplo4@ejemplo.cl",
+    "nombre": "Paula Contreras",
+    "origen": "LEAD_GUIA_DOM",
+    "guia": "permiso-edificacion",
+    "modoInicio": "dia3_manana"
+  },
+  {
+    "email": "diego.ejemplo5@ejemplo.cl",
+    "nombre": "Diego Muñoz",
+    "telefono": "56900000005",
+    "origen": "LEAD_GUIA_DOM",
+    "guia": "recepcion-final",
+    "modoInicio": "hoy"
+  }
+]
