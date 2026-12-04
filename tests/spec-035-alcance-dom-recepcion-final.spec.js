@@ -126,7 +126,7 @@ test.describe('Spec 035: Alcance DOM hasta Recepción Final Definitiva y Exclusi
   });
 
   test('T035-C: Prompts SDR y consultor reflejan ciclo completo, solo ejecución -6% y exclusión (WhatsApp single *)', () => {
-    const wa = read('api/whatsapp.js');
+    const wa = read('lib/whatsapp-ai.js');
     expect(wa).toContain('Certificado de Recepción Final Definitiva');
     expect(wa).toMatch(/solo ejecuci[oó]n de obra/i);
     expect(wa).toMatch(/obras anexas no contratadas/i);

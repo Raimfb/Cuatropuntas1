@@ -3,13 +3,13 @@ const path = require('path');
 const fs = require('fs');
 
 const rootDir = path.resolve(__dirname, '..');
-const whatsappPath = path.join(rootDir, 'api', 'whatsapp.js');
+const whatsappPath = path.join(rootDir, 'lib', 'whatsapp-ai.js');
 const chatPath = path.join(rootDir, 'api', 'chat.js');
 const indexPath = path.join(rootDir, 'public', 'index.html');
 
 test.describe('Spec 015: Asistente Conversacional como SDR de Embudo y Derivación al Cotizador', () => {
 
-    test('T01.1: api/whatsapp.js incorpora la regla SDR de 3 pasos, Graceful Pivot y mapa de URLs canónicas', async () => {
+    test('T01.1: lib/whatsapp-ai.js incorpora la regla SDR de 3 pasos, Graceful Pivot y mapa de URLs canónicas', async () => {
         const content = fs.readFileSync(whatsappPath, 'utf8');
 
         // 1. Regla de 3 pasos de SDR

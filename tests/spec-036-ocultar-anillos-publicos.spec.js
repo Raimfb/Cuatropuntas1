@@ -144,7 +144,7 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
 
     test('T036.2: Prompts conversacionales IA y curador ocultan anillos/porcentajes e instruyen reserva interna', () => {
         const prompts = [
-            { rel: 'api/whatsapp.js', checkSingleStar: true },
+            { rel: 'lib/whatsapp-ai.js', checkSingleStar: true },
             { rel: 'api/chat.js', checkSingleStar: false },
             { rel: 'lib/agent-consultor.js', checkSingleStar: false },
             { rel: 'scripts/auto-curate-and-publish.js', checkSingleStar: false }

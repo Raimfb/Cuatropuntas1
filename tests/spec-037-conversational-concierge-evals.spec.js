@@ -26,7 +26,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
     });
 
     test('T037.1 (Capa 1 - Prompt): Prompts sincronizados con #guias-dom, matriz SSOT, cláusula DOM y cero fugas', () => {
-        const waSrc = fs.readFileSync(path.join(ROOT, 'api/whatsapp.js'), 'utf8');
+        const waSrc = fs.readFileSync(path.join(ROOT, 'lib/whatsapp-ai.js'), 'utf8');
         const chatSrc = fs.readFileSync(path.join(ROOT, 'api/chat.js'), 'utf8');
         const consultorSrc = fs.readFileSync(path.join(ROOT, 'lib/agent-consultor.js'), 'utf8');
 
@@ -39,7 +39,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
             expect(src, `${name} no debe filtrar anillos ni % territoriales`).not.toMatch(/Anillo\s*[1-5]|5\s*[Aa]nillos|\+22%|\+18%|63482439/i);
         }
 
-        // particularLink en api/whatsapp.js debe apuntar al cotizador, no a /precios
+        // particularLink en lib/whatsapp-ai.js debe apuntar al cotizador, no a /precios
         expect(waSrc).toContain('const particularLink = "https://www.cuatropuntas.com/#cotizador"');
         expect(waSrc).not.toContain('https://www.cuatropuntas.com/precios${nameQuery}');
 
@@ -225,7 +225,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
         setCachedReply('web', 'ROUTE_2', '¿Cuánto sale el m2?', 'Respuesta cacheada test');
         expect(getCachedReply('web', 'ROUTE_2', '¿Cuánto sale el m2?')).toBe('Respuesta cacheada test');
 
-        const waSrc = fs.readFileSync(path.join(ROOT, 'api/whatsapp.js'), 'utf8');
+        const waSrc = fs.readFileSync(path.join(ROOT, 'lib/whatsapp-ai.js'), 'utf8');
         const chatSrc = fs.readFileSync(path.join(ROOT, 'api/chat.js'), 'utf8');
         expect(waSrc).not.toContain('v1beta/models');
         expect(chatSrc).not.toContain('v1beta/models');

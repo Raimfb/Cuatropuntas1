@@ -70,7 +70,7 @@ function createMetaPayload({
 
 // Ejecutor de prueba local en memoria (in-process)
 async function runLocalScenario(scenarioName, payloadOptions = {}) {
-    const whatsappHandler = require('../api/whatsapp.js');
+    const whatsappHandler = require('../api/webhooks/whatsapp.js');
     console.log(`\n======================================================`);
     console.log(`🧪 EJECUTANDO ESCENARIO LOCAL: ${scenarioName.toUpperCase()}`);
     console.log(`======================================================`);
@@ -181,7 +181,7 @@ function sendHttpRequest(targetUrl, method, data, queryParams = {}) {
 async function main() {
     const args = process.argv.slice(2);
     const mode = args.find(a => a.startsWith('--mode='))?.split('=')[1] || 'local';
-    const targetUrl = args.find(a => a.startsWith('--url='))?.split('=')[1] || 'http://localhost:3000/api/whatsapp';
+    const targetUrl = args.find(a => a.startsWith('--url='))?.split('=')[1] || 'http://localhost:3000/api/webhooks/whatsapp';
 
     console.log(`🚀 Iniciando Suite de Pruebas de Webhook de Meta (Modo: ${mode})`);
 

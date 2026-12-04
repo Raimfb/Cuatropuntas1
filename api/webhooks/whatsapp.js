@@ -15,7 +15,7 @@ const leadsState = require('../../lib/leads-state');
 const metaClient = require('../../lib/meta-client');
 const agentConsultor = require('../../lib/agent-consultor');
 const { classifyIntent, routeAndGenerateReply } = require('../../lib/intent-router');
-const { generateAIWhatsAppResponse } = require('../whatsapp');
+const { generateAIWhatsAppResponse, formatWhatsAppMarkdown, particularLink } = require('../../lib/whatsapp-ai');
 
 module.exports = async (req, res) => {
     // 1. HANDSHAKE DE VERIFICACIÓN DE META (GET)
@@ -144,7 +144,12 @@ Al cotizar, recibirás de inmediato tu estimación en UF con Ficha Técnica en P
                                             leadData: currentLead
                                         })
                                 });
-                                replyText = routed.reply;
+                                replyText = routed.reply || `Para orientarte con un presupuesto preliminar exacto para tu proyecto, te invito a usar nuestro cotizador oficial: ${particularLink}`;
+                                leadsState.appendConversationTurn(from, 'user', userText, { intent: routed.intent });
+                                leadsState.appendConversationTurn(from, 'assistant', replyText, { intent: routed.intent });
+                                await leadsState.flushLeadState(from);
+                                await metaClient.sendWhatsAppMessage(from, replyText, incomingPhoneId);
+                                continue;
                             }
 
                             leadsState.appendConversationTurn(from, 'user', userText);
@@ -170,3 +175,7 @@ Al cotizar, recibirás de inmediato tu estimación en UF con Ficha Técnica en P
 
     return res.status(405).send('Method Not Allowed');
 };
+
+module.exports.classifyIntent = classifyIntent;
+module.exports.formatWhatsAppMarkdown = formatWhatsAppMarkdown;
+module.exports.generateAIWhatsAppResponse = generateAIWhatsAppResponse;

@@ -154,7 +154,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(politicasHtml).toContain('+8% en proyectos desde cero');
     });
 
-    test('T031.4: api/markdown.js, api/whatsapp.js, api/chat.js y lib/agent-consultor.js ocultan anillos RM y preservan +8% DOM', async () => {
+    test('T031.4: api/markdown.js, lib/whatsapp-ai.js, api/chat.js y lib/agent-consultor.js ocultan anillos RM y preservan +8% DOM', async () => {
         const markdownHandler = require(path.join(baseDir, 'api', 'markdown.js'));
         const fetchMd = (query) => {
             let body = '';
@@ -181,7 +181,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(defaultMd).not.toContain('5 Anillos Logísticos RM');
         expect(defaultMd).toContain('**+8%** por etapa desde cero');
 
-        const whatsappSrc = fs.readFileSync(path.join(baseDir, 'api', 'whatsapp.js'), 'utf8');
+        const whatsappSrc = fs.readFileSync(path.join(baseDir, 'lib', 'whatsapp-ai.js'), 'utf8');
         expect(whatsappSrc).toContain('PROHIBIDO mencionar anillos logísticos, porcentajes territoriales internos');
         expect(whatsappSrc).not.toContain('x1.22');
         expect(whatsappSrc).toContain('suma +8% (x1.08)');

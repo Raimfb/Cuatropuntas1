@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const whatsappHandler = require('../api/whatsapp.js');
+const whatsappHandler = require('../api/webhooks/whatsapp.js');
 const { createMetaPayload } = require('../scripts/meta-webhook-tester.js');
 
 test.describe('Automated Meta WhatsApp Webhook Integration Suite', () => {

@@ -42,5 +42,5 @@ Este documento establece los **5 Principios Innegociables de Ingeniería** que r
 ## 📐 Principio V: Tipado Estricto y Alineación Omnicanal de Datos (Strict Schema & Omni-Consistency)
 1. **Contratos Estrictos de Entrada/Salida:** Todo endpoint debe validar exhaustivamente sus parámetros de entrada (tipos de datos, rangos numéricos de m², formatos de email y teléfonos válidos en Chile) antes de procesar cálculos o persistir información.
 2. **Consistencia de Información Absoluta:**
-   - No pueden existir divergencias en precios, materialidades, teléfonos o políticas entre lo publicado en la web visual (`index.html`, `precios.html`), la capa de agentes (`api/markdown.js`, `api/mcp.js`), los prompts de IA (`api/chat.js`, `api/whatsapp.js`) y la documentación (`llms.txt`, `llms-full.txt`, `AGENTS.md`).
+   - No pueden existir divergencias en precios, materialidades, teléfonos o políticas entre lo publicado en la web visual (`index.html`, `precios.html`), la capa de agentes (`api/markdown.js`, `api/mcp.js`), los prompts de IA (`api/chat.js`, `lib/whatsapp-ai.js`) y la documentación (`llms.txt`, `llms-full.txt`, `AGENTS.md`).
    - Toda actualización en la matriz de precios o canales comerciales debe aplicarse de manera integral en todo el ecosistema.

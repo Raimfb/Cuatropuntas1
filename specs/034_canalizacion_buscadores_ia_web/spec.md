@@ -23,7 +23,7 @@ Los buscadores (Schema.org/JSON-LD) y motores generativos (ChatGPT, Perplexity, 
 | `api/markdown.js` | 151, 289, 366 | `- **Email:** contacto@...` → **REEMPLAZAR** |
 | `api/markdown.js` | 317 | `Contacto: contacto@... / WhatsApp: ...` → **REEMPLAZAR** |
 | `public/auth.md` | 48 | `- **Support Email:** contacto@...` (hallazgo adicional, superficie para agentes) → **REEMPLAZAR** |
-| `api/whatsapp.js`, `api/chat.js`, `lib/agent-consultor.js`, `public/.well-known/**` | — | Sin menciones (OK) |
+| `lib/whatsapp-ai.js`, `api/chat.js`, `lib/agent-consultor.js`, `public/.well-known/**` | — | Sin menciones (OK) |
 
 ### 2.3 Fuera de alcance (se preservan intencionalmente)
 - Footers visuales: `index.html:1184`, `precios.html:658`, `servicios/*.html`, `subsidio-minvu-sitio-propio.html:473`, `blog/index.html:685`.

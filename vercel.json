@@ -9,6 +9,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/whatsapp",
+      "destination": "/api/webhooks/whatsapp"
+    },
+    {
+      "source": "/api/cal-webhook",
+      "destination": "/api/webhooks/calcom"
+    },
+    {
       "source": "/api/lead-magnet",
       "destination": "/api/contact?action=lead-magnet"
     },
