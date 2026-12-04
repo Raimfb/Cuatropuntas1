@@ -327,7 +327,8 @@ async function repairDraftWithGemini(rawContent, draftPath, errorMsg) {
         console.log(`🤖 [SENTINEL GEMINI] Intentando reparación cognitiva con Gemini...`);
         const { GoogleGenerativeAI } = require('@google/generative-ai');
         const genAI = new GoogleGenerativeAI(apiKey);
-        const model = genAI.getGenerativeModel({ model: 'gemini-flash-lite-latest' });
+        const sentinelModelName = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim().replace(/^models\//, '');
+        const model = genAI.getGenerativeModel({ model: sentinelModelName });
 
         const prompt = `Eres el Agente Centinela de Cuatropuntas SpA.
 El siguiente borrador de artículo de blog falló al compilarse con el error: "${errorMsg}".

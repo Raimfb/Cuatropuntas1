@@ -2,25 +2,25 @@
   "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
   "serverInfo": {
     "name": "cuatropuntas-mcp-server",
-    "version": "1.0.0",
-    "description": "Servidor MCP oficial de Constructora Cuatro Puntas para cotizaciones de construcción residencial, consulta de precios por m2 y asesoría en subsidios MINVU en Chile."
+    "version": "1.1.0",
+    "description": "Servidor MCP oficial de Constructora Cuatro Puntas para cotizaciones paramétricas SSOT en la Región Metropolitana (valores netos +IVA) y asesoría en subsidios MINVU DS1/DS49 en Chile."
   },
-  "endpoint": "https://cuatropuntas.com/api/mcp",
+  "endpoint": "https://www.cuatropuntas.com/api/mcp",
   "transport": {
     "type": "http",
-    "url": "https://cuatropuntas.com/api/mcp"
+    "url": "https://www.cuatropuntas.com/api/mcp"
   },
   "capabilities": {
     "tools": [
       {
         "name": "cotizar_construccion",
-        "description": "Calcula el presupuesto estimado de construcción o ampliación según m2, comuna y materialidad (Metalcom, SIP, Albañilería).",
+        "description": "Calcula presupuesto estimado neto (+IVA) según matriz de precios, características de la obra/comuna RM y etapa de arquitectura/DOM.",
         "inputSchema": {
           "type": "object",
           "properties": {
             "metros_cuadrados": {
               "type": "number",
-              "description": "Metros cuadrados del proyecto"
+              "description": "Superficie estimada en m² (obras <40 m² aplican +8% por escala)."
             },
             "materialidad": {
               "type": "string",
@@ -31,30 +31,40 @@
               ],
               "description": "Sistema constructivo deseado"
             },
-            "comuna": {
-              "type": "string",
-              "description": "Comuna de la Región Metropolitana"
-            },
             "tipo_proyecto": {
               "type": "string",
               "enum": [
                 "casa_nueva",
                 "segundo_piso",
-                "ampliacion",
-                "quincho"
-              ]
+                "quincho",
+                "remodelacion"
+              ],
+              "description": "Tipo de obra (por defecto casa_nueva)."
+            },
+            "comuna": {
+              "type": "string",
+              "description": "Comuna de la Región Metropolitana donde se ejecutará la obra."
+            },
+            "permisos": {
+              "type": "string",
+              "enum": [
+                "Idea",
+                "Planos",
+                "PermisoAprobado",
+                "ArquitectoPropio"
+              ],
+              "description": "Estado de planimetría/DOM: Idea (+8% diseño, cálculo y DOM en casas/ampliaciones), Planos (-3%), PermisoAprobado o ArquitectoPropio (-6%)."
             }
           },
           "required": [
             "metros_cuadrados",
-            "materialidad",
-            "tipo_proyecto"
+            "materialidad"
           ]
         }
       },
       {
         "name": "consultar_subsidio_minvu",
-        "description": "Verifica los requisitos y tramos del Subsidio DS1 para construcción en sitio propio.",
+        "description": "Requisitos y tramos de ejecución para Subsidio DS1 / DS49 en Sitio Propio ya adjudicado (no tramita postulaciones).",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -63,16 +73,15 @@
               "enum": [
                 "tramo1",
                 "tramo2",
-                "tramo3"
-              ]
+                "tramo3",
+                "ds49"
+              ],
+              "description": "Tramo del Subsidio DS1 o DS49 Construcción en Sitio Propio ya adjudicado."
             },
             "tiene_terreno_inscrito": {
               "type": "boolean"
             }
-          },
-          "required": [
-            "tiene_terreno_inscrito"
-          ]
+          }
         }
       }
     ],

@@ -53,6 +53,31 @@ function resolveCategoryImage(category) {
 }
 
 /**
+ * Resuelve la URL absoluta canónica de la imagen destacada del artículo
+ */
+function resolveAbsoluteImageUrl(postData) {
+    const img = (postData && postData.image) || resolveCategoryImage(postData && postData.category);
+    if (/^https?:\/\//i.test(img)) return img;
+    return `https://www.cuatropuntas.com${img.startsWith('/') ? img : '/' + img}`;
+}
+
+/**
+ * Calcula dinámicamente el tiempo estimado de lectura (200 palabras por minuto)
+ */
+function calculateReadTime(content) {
+    if (!content) return '1 min de lectura';
+    const plainText = String(content)
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/[#>*_`|[\]()!-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const wordCount = plainText ? plainText.split(' ').length : 0;
+    const minutes = Math.max(1, Math.ceil(wordCount / 200));
+    return `${minutes} min de lectura`;
+}
+
+/**
  * Formatea fechas YYYY-MM-DD a formato legible "8 Sep 2026"
  */
 function formatDateSpanish(dateStr) {
@@ -437,6 +462,7 @@ function buildSchemaJsonLd(postData) {
             "@id": `https://www.cuatropuntas.com/blog/posts/${postData.slug}#article`,
             "headline": postData.title,
             "description": postData.excerpt,
+            "image": resolveAbsoluteImageUrl(postData),
             "author": {
                 "@type": "Organization",
                 "name": "Constructora Cuatropuntas SpA",
@@ -488,6 +514,8 @@ function generatePostHtml(postData, bodyHtml) {
     const schemaJson = buildSchemaJsonLd(postData);
     const faqHtml = renderFaqSection(postData.faq);
     const keywordsStr = (postData.tags && Array.isArray(postData.tags)) ? postData.tags.join(', ') : 'construccion chile, cuatropuntas';
+    const absoluteImageUrl = resolveAbsoluteImageUrl(postData);
+    const readTime = (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content || bodyHtml);
 
     return `<!DOCTYPE html>
 <html lang="es-CL" class="scroll-smooth">
@@ -515,7 +543,13 @@ function generatePostHtml(postData, bodyHtml) {
     <meta property="og:url" content="https://www.cuatropuntas.com/blog/posts/${postData.slug}">
     <meta property="og:title" content="${postData.title}">
     <meta property="og:description" content="${postData.excerpt}">
-    <meta property="og:image" content="https://www.cuatropuntas.com${postData.image.startsWith('/') ? postData.image : '/' + postData.image}">
+    <meta property="og:image" content="${absoluteImageUrl}">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${postData.title}">
+    <meta name="twitter:description" content="${postData.excerpt}">
+    <meta name="twitter:image" content="${absoluteImageUrl}">
 
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -637,7 +671,7 @@ ${schemaJson}
             <div class="flex items-center space-x-3 text-sm font-semibold text-secondary mb-4">
                 <span class="bg-orange-100 px-3 py-1 rounded-full">${postData.category}</span>
                 <span class="text-gray-400">• ${dateFormattedFull}</span>
-                <span class="text-gray-400">• ${postData.readTime || '6 min de lectura'}</span>
+                <span class="text-gray-400">• ${readTime}</span>
             </div>
             <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-primary tracking-tight leading-tight mb-6">
                 ${postData.title}
@@ -783,7 +817,7 @@ function updatePostsJson(postData) {
         excerpt: postData.excerpt,
         category: postData.category,
         date: postData.date,
-        readTime: postData.readTime || '6 min de lectura',
+        readTime: (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content),
         image: postData.image,
         author: postData.author || 'Equipo Técnico Cuatropuntas',
         tags: postData.tags || []
@@ -873,6 +907,7 @@ function compileAndPublishPost(inputData, options = {}) {
     postData.category = postData.category || 'Materiales & Sistemas';
     postData.date = postData.date || new Date().toISOString().split('T')[0];
     postData.author = postData.author || 'Equipo Técnico Cuatropuntas';
+    postData.readTime = (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content);
 
     // Asignación de imagen por defecto según categoría si no viene provista
     if (!postData.image) {
@@ -960,6 +995,8 @@ module.exports = {
     parseMarkdownWithFrontmatter,
     convertMarkdownToHtml,
     resolveCategoryImage,
+    resolveAbsoluteImageUrl,
+    calculateReadTime,
     formatDateSpanish,
     formatDateFullSpanish,
     sanitizeContent

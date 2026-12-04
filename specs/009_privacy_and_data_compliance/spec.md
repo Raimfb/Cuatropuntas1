@@ -58,7 +58,7 @@ Actualmente, no existe una página canónica dedicada e independiente en `/priva
   ```
 
 #### Navegación y Footers
-* **REQ-EVT-03 [Footer de Portada]:** CUANDO se renderice el pie de página de `public/index.html`, la sección de enlaces legales DEBE incluir el enlace canónico a `/privacidad`.
+* **REQ-EVT-03 [Footer de Portada y Landings Comerciales]:** CUANDO se renderice el pie de página de `public/index.html`, `public/precios.html`, `public/subsidio-minvu-sitio-propio.html` y las fichas `public/servicios/*.html`, el enlace `"Política de Privacidad"` / `"Políticas de Privacidad"` DEBE apuntar canónicamente a `/privacidad` (reservando `/politicas` para Términos y Condiciones y Política de Cookies).
 * **REQ-EVT-04 [Plantilla de Publicación de Blog]:** CUANDO `scripts/publish-blog.js` compile un nuevo artículo de blog, el pie de página generado DEBE incluir un enlace operativo a `/privacidad`.
 
 ### 2.3. Unwanted Behavior Requirements (Comportamientos Prohibidos)

@@ -61,21 +61,8 @@ jobs:
       - name: Ejecutar Pruebas Automatizadas de Calidad
         run: npx playwright test tests/blog-automation.spec.js tests/blog-image-generation.spec.js
 
-      - name: Publicar Artículo Nuevo en Facebook (Meta Graph API)
-        if: success()
-        env:
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || '386393411716633' }}
-          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
-        run: |
-          if [ -n "$FB_PAGE_ACCESS_TOKEN" ]; then
-            echo "🚀 Publicando nuevo artículo semanal en Facebook..."
-            node scripts/publish-facebook.js --mode=friday-new
-          else
-            echo "ERROR: FB_PAGE_ACCESS_TOKEN no configurado en Secrets."
-            exit 1
-          fi
-
       - name: Commit y Push de los Cambios Compilados a Main
+        if: success()
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -91,7 +78,28 @@ jobs:
 
       - name: Notificar Indexación Instantánea (IndexNow)
         if: success()
+        continue-on-error: true
         run: node scripts/indexnow-notify.js
+
+      - name: Publicar Artículo Nuevo en Facebook (Meta Graph API)
+        if: success()
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || '386393411716633' }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$FB_PAGE_ACCESS_TOKEN" ]; then
+            echo "🚀 Publicando nuevo artículo semanal en Facebook..."
+            node scripts/publish-facebook.js --mode=friday-new
+            git add content/social/ public/blog/social/
+            if ! git diff --staged --quiet; then
+              git commit -m "chore(social): sync weekly facebook post history [skip ci]"
+              git pull --rebase --autostash origin main
+              git push origin main
+            fi
+          else
+            echo "⚠️ FB_PAGE_ACCESS_TOKEN no configurado en Secrets; omitiendo publicación en Facebook."
+          fi
 
       - name: Agente Centinela de Auto-Reparación (Self-Healing)
         if: failure()

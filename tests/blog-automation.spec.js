@@ -108,9 +108,13 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
         const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
         expect(canonical).toBe(`https://www.cuatropuntas.com/blog/posts/${testSlug}`);
 
-        // 2. OpenGraph
+        // 2. OpenGraph y Twitter Cards
         const ogTitle = await page.locator('meta[property="og:title"]').getAttribute('content');
         expect(ogTitle).toContain('Guía de Construcción en Metalcom');
+        const twitterCard = await page.locator('meta[name="twitter:card"]').getAttribute('content');
+        expect(twitterCard).toBe('summary_large_image');
+        const twitterImage = await page.locator('meta[name="twitter:image"]').getAttribute('content');
+        expect(twitterImage).toBe('https://www.cuatropuntas.com/blog_comparativa_sistemas.jpg');
 
         // 3. Schema.org JSON-LD
         const jsonLdContent = await page.locator('script[type="application/ld+json"]').textContent();
@@ -121,6 +125,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
         const articleNode = graph.find(n => n['@type'] === 'TechArticle' || n['@type'] === 'Article');
         expect(articleNode, 'Debe incluir nodo TechArticle o Article').toBeDefined();
         expect(articleNode.headline).toContain('Guía de Construcción en Metalcom');
+        expect(articleNode.image).toBe('https://www.cuatropuntas.com/blog_comparativa_sistemas.jpg');
 
         const faqNode = graph.find(n => n['@type'] === 'FAQPage');
         expect(faqNode, 'Debe incluir nodo FAQPage si hay faqs').toBeDefined();
@@ -187,6 +192,10 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
 
         expect(result.postData.image).toBeDefined();
         expect(result.postData.image).toMatch(/\/(blog_precios_construccion\.jpg|casa_solida_moderna)/);
+        expect(result.postData.readTime).toBe('1 min de lectura');
+
+        const longWords = Array.from({ length: 450 }, (_, idx) => `palabra${idx}`).join(' ');
+        expect(compiler.calculateReadTime(longWords)).toBe('3 min de lectura');
     });
 
     test('T01.6: Seguridad del endpoint Serverless api/blog-publish.js (401 y 400)', async () => {
