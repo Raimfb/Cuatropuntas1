@@ -24,4 +24,5 @@ Cotizaciones correo/
 
 # Configuración local de IDE
 .cursor/
+.agents/mcp_config.json
 
