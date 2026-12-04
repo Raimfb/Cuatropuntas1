@@ -1,108 +1,123 @@
-# Feature Specification: 007 - Homepage Commercial Hierarchy & Service Decoupling
+# Feature Specification: 007 - Jerarquía Comercial Web, Estándar Térmico OGUC, Copywriting de Ventas y Saneamiento de Landings
+
 **Feature ID:** `007_homepage_commercial_hierarchy`  
-**Estado:** DRAFT / PENDING REVIEW  
-**Autor:** Antigravity (Lead AI Solutions Architect)  
-**Metodología:** SDD (EARS Notation - Easy Approach to Requirements Syntax)  
-**Documento Fuente:** [`AGENTS.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/AGENTS.md)
+**Estado:** IMPLEMENTED  
+**Última consolidación:** 2026-12-03  
+**Specs absorbidas:** `007_homepage_commercial_hierarchy`, `010_oguc_thermal_compliance_and_blog`, `011_commercial_copy_simplification`, y alcance web comercial/SEO de `014_quincho_technical_scope` (`EARS-014-01`, `EARS-014-02`, `EARS-014-07`)  
+**Suites de pruebas:** `tests/verify.spec.js`, `tests/normative-compliance.spec.js`, `tests/quincho-scope.spec.js` (`T01.5`, capa landing)  
+**Archivos gobernados:** `public/index.html`, `public/precios.html`, `public/servicios/casas-nuevas.html`, `public/servicios/segundos-pisos.html`, `public/servicios/remodelaciones.html`, `public/servicios/quinchos.html`, `public/blog/posts/normativa-aislacion-termica-oguc-santiago-precios.html`, `AGENTS.md` (§3.3, §3.7, §3.8)  
+**Metodología:** SDD (Notación EARS — Easy Approach to Requirements Syntax)
+
+---
+
+## Trazabilidad de Fusión y Reglas Derogadas
+
+| Spec Fuente | Estado de Absorción | Requisitos Vigentes Preservados | Reglas Obsoletas Purgadas / Derogadas |
+| :--- | :--- | :--- | :--- |
+| **`007_homepage_commercial_hierarchy`** | Base consolidada (100%) | Hero limpio de subsidios, eliminación tarjeta azul L450, 4 tarjetas independientes en `#servicios`, pilar `03` en `#garantia`, banner secundario MINVU y preservación SSOT/LCP/CLS (`REQ-UBI-01..04`, `REQ-EVT-01..06`, `REQ-ERR-01..03`). | • **Derogada promesa de `REQ-EVT-04` (Tarjeta 2):** *"manteniendo la habitabilidad continua de la vivienda durante la obra"* → reemplazada por copy anti-sobrepromesas (`AGENTS.md §3.8`): *"Montaje rápido en seco planificado para minimizar los tiempos de obra e impacto en tu rutina diaria, con protocolos de faena limpia y coordinación por etapas"*.<br>• **Derogados trailing slashes `/servicios/*/`:** sustituidos por rutas canónicas limpias (`/servicios/casas-nuevas`, `/servicios/segundos-pisos`, `/servicios/remodelaciones`, `/servicios/quinchos`). |
+| **`010_oguc_thermal_compliance_and_blog`** | Absorbida (100%) | Blindaje base `19`/`22 UF/m² +IVA` y 3 Niveles de Confort Térmico (`EARS-010-01`), artículo técnico SEO en el blog (`EARS-010-04`), parámetros térmicos Zona 3 RM en `AGENTS.md §3.7` (`EARS-010-05`) y suite `tests/normative-compliance.spec.js` (`EARS-010-06`). | • **Derogado `EARS-010-02` por `011`:** prohibido mostrar fórmulas matemáticas de laboratorio ($U \le 0.38\ \text{W/m}^2\text{K}$, $R_{100} \ge 260$) en tarjetas de venta de `index.html` y `precios.html`.<br>• **Derogado `EARS-010-03` por `011`:** prohibido citar artículos legales numéricos (`Art. 4.1.10`, `Art. 5.1.6` OGUC) en páginas de venta (`index.html`, `precios.html`, `servicios/casas-nuevas.html`, `servicios/segundos-pisos.html`). Rigor reservado exclusivamente al blog técnico y `AGENTS.md`. |
+| **`011_commercial_copy_simplification`** | Absorbida (100%) | Desescalada comercial a beneficios de habitabilidad, ahorro energético y recepción municipal en páginas de venta (`EARS-011-01..03`), preservación intacta del rigor matemático en el blog (`EARS-011-04`), coexistencia en `AGENTS.md §3.7` (`EARS-011-05`) y suite `normative-compliance.spec.js` (`EARS-011-06`). | Ninguna (prevalece integralmente sobre `EARS-010-02` y `EARS-010-03`). |
+| **`014_quincho_technical_scope`** *(capa landing comercial/SEO)* | Absorbida parcialmente (capa web/SEO) | Definición pública de Alcance Base vs. Exclusiones Taxativas de Quinchos (`EARS-014-01`, `EARS-014-02`) y saneamiento comercial/SEO de `public/servicios/quinchos.html` (`EARS-014-07`, `T01.5`). *(La lógica del motor `api/quote.js`, PDF y wizard `#step3QuinchoResumen` pertenece al dominio del cotizador).* | • **Purgadas sobrepromesas en `public/servicios/quinchos.html`:** eliminadas menciones en `<meta description>`, Open Graph, JSON-LD y tarjetas que afirmaban que redes sanitarias, eléctricas, de gas o cubiertas de granito/cuarzo vienen incluidas en la tarifa base (`12`/`15 UF/m² +IVA`). |
+
+### Evoluciones Vigentes Complementarias en `public/index.html` (Otras Specs Activas)
+* **`Spec 035` (`specs/035_alcance_dom_recepcion_final/spec.md`):** Evoluciona los pilares `01` (*Permiso de Edificación y Recepción Final Definitiva*) y `02` (*Exclusión por Obras Anexas o Preexistencias*) en `#garantia`, precisando el ciclo DOM completo en `Idea`/`Planos`, modalidad solo ejecución (`-6%`) y exclusión por obras no contratadas o preexistencias sin regularizar, preservando el pilar `03` (*Presupuesto Cerrado y Plazos de Entrega*) y respaldo Art. 18 LGUC.
+* **`Spec 039` (`specs/039_cotizador_adjuntos_drive_visita/spec.md`):** Incorpora en el subtítulo del Hero (`#inicio`) la diferenciación explícita de construcción **100% *in situ* y a medida (no casas prefabricadas modulares)**, además de bloques FAQ de alcance rural, plazos desglosados y formas de pago/financiamiento 2026.
+* **`Spec 031` (`specs/031_coherencia_precios_sitio_global/spec.md`, incluye `ex-036`):** Gobierna la transparencia global de tarifas netas `+IVA`, el ajuste DOM y la reserva interna territorial (cero exposición pública de anillos logísticos).
 
 ---
 
 ## 1. Resumen Ejecutivo y Alcance
-Esta especificación define la reestructuración de la jerarquía visual y comercial en la portada ([`public/index.html`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/public/index.html)) de Constructora Cuatropuntas SpA. 
 
-### Problema Comercial
-La auditoría técnica reveló que menciones prominentes a subsidios MINVU (10 impactos, incluyendo badge superior en el Hero, tarjeta azul gigante a ancho completo y pilar 03 institucional de garantía) provocan una percepción errónea en los prospectos privados: asumen que la constructora opera exclusivamente como entidad social o EGIS/EP. Al mismo tiempo, servicios clave de alto margen como "Segundos Pisos y Ampliaciones" se encontraban fusionados y canibalizados dentro de "Casas Nuevas".
+Esta especificación consolidada gobierna la arquitectura comercial, visual, normativa y de copywriting del sitio web de ventas de Constructora Cuatropuntas SpA (`public/index.html`, `public/precios.html` y fichas en `public/servicios/*`) junto con el artículo técnico de autoridad sobre acondicionamiento térmico OGUC en el blog:
 
-### Objetivo
-1. Desacoplar y jerarquizar los 4 servicios privados troncales de la empresa en una cuadrícula simétrica de alto impacto visual.
-2. Limpiar el Hero Section de cualquier referencia a subsidios, reforzando la propuesta de valor llave en mano y gestión municipal.
-3. Reemplazar el pilar 03 de Garantía Técnica institucional por un atributo privado de transparencia contractual y cumplimiento de plazos.
-4. Confinar la mención de subsidios a un sello de acreditación técnico y secundario con filtro estricto de calificación previa (subsidio adjudicado + terreno propio) antes de la conversión final.
+1. **Posicionamiento Privado de Alto Valor (`007`):** Posiciona a Cuatropuntas como constructora integral llave en mano con 4 servicios privados independientes en `#servicios`, Hero despejado de menciones a subsidios, pilar `03` contractual en `#garantia` y acreditación MINVU confinada a un banner secundario de precalificación estricta.
+2. **Estándar Térmico y 3 Niveles de Confort (`010` + `011`):** Blinda la tarifa base de **19 UF/m² +IVA** como vivienda habitable con aislación reglamentaria lista para recepción municipal DOM, ofreciendo 3 niveles transparentes (`19`, `22 a 24`, `26 a 29 UF/m² +IVA`) comunicados en beneficios humanos en páginas de venta y respaldados con rigor técnico completo (`Art. 4.1.10`, $U \le 0.38$, $R_{100} \ge 260$, `TechArticle`) en el blog y `AGENTS.md §3.7`.
+3. **Realismo Comercial y Saneamiento de Quinchos (`007` + `014` + `AGENTS.md §3.8`):** Erradica sobrepromesas (como habitabilidad ininterrumpida en segundos pisos o inclusión de redes sanitarias/eléctricas y granito en tarifa base de quinchos), alineando copys, metadatos y JSON-LD con la realidad contractual.
 
 ---
 
 ## 2. Requisitos del Sistema (Notación EARS)
 
-### 2.1. Ubiquitous Requirements (Requisitos Generales del Sistema)
-* **REQ-UBI-01 [Integridad Sintáctica]:** Todo archivo HTML y JS modificado DEBE compilar o validar sin errores sintácticos (`node -c` en scripts asociados y sintaxis HTML5 válida en `public/index.html`).
-* **REQ-UBI-02 [Preservación de SSOT de Precios]:** Todo precio referencial expuesto en la portada DEBE concordar estrictamente con la matriz oficial de [`AGENTS.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/AGENTS.md):
-  - Casas Nuevas: desde **19 UF/m² +IVA**
-  - Segundos Pisos / Ampliaciones: desde **22 UF/m² +IVA**
-  - Quinchos y Terrazas: desde **12 UF/m² +IVA**
-  - Remodelaciones Integrales: desde **11 UF/m² +IVA** (Baños: 65 a 95 UF, Cocinas: 90 a 160 UF).
-* **REQ-UBI-03 [Preservación de Telefonía y Canales]:** Queda terminantemente PROHIBIDO alterar o reintroducir números obsoletos. Los CTAs de contacto deben preservar el WhatsApp oficial `+56 9 2738 4075` y el enlace Cal.com oficial `https://cal.com/cuatropuntas.com/visita-tecnica`.
-* **REQ-UBI-04 [Imágenes y Rendimiento LCP/CLS]:** Todas las imágenes de las tarjetas de servicios DEBEN servirse con etiquetas `<picture>` que incluyan formato `.webp` optimizado, dimensiones explícitas (`width`, `height`) y atributo `loading="lazy"` para prevenir desplazamientos de diseño acumulado (CLS).
+### 2.1. Requisitos Generales del Sistema (Ubiquitous Requirements)
 
-### 2.2. Event-Driven & State-Driven Requirements (Comportamiento Específico por Sección)
+* **REQ-UBI-01 [Integridad Sintáctica]:** Todo archivo HTML y JS modificado **DEBE** compilar o validar sin errores sintácticos (`node -c` en scripts asociados y sintaxis HTML5 válida en `public/index.html`, `public/precios.html` y `public/servicios/*`).
+* **REQ-UBI-02 [Preservación de SSOT de Precios]:** Todo precio referencial expuesto en la portada y fichas de servicio **DEBE** concordar estrictamente con la matriz oficial neta `+IVA` de [`AGENTS.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/AGENTS.md):
+  - Casas Nuevas (1 Piso): desde **19 UF/m² +IVA** (Metalcom `19`, SIP `21`, Albañilería `25`).
+  - Segundos Pisos y Ampliaciones: desde **22 UF/m² +IVA** (Metalcom `22`, SIP `24`, Albañilería `27`).
+  - Quinchos y Terrazas: desde **12 UF/m² +IVA** (Metalcom `12`, Albañilería `15`).
+  - Remodelaciones Integrales (`>25 m²`): desde **11 UF/m² +IVA** (Metalcom `11`, Albañilería `13`); Baño Completo **65 a 95 UF**, Cocina Integral **90 a 160 UF**.
+* **REQ-UBI-03 [Preservación de Telefonía y Canales]:** Queda terminantemente **PROHIBIDO** alterar o reintroducir el número purgado `63482439`. Los CTAs de contacto **DEBEN** preservar el WhatsApp oficial de captura `+56 9 2738 4075` (`56927384075`), el número comercial de cierre/alertas `+56 9 7909 2027` (`56979092027`) donde corresponda y el enlace oficial de agendamiento `https://cal.com/cuatropuntas.com/visita-tecnica`.
+* **REQ-UBI-04 [Imágenes y Rendimiento LCP/CLS]:** Todas las imágenes de las tarjetas de servicios **DEBEN** servirse con etiquetas `<picture>` que incluyan formato `.webp` optimizado, dimensiones explícitas (`width`, `height`) y atributo `loading="lazy"` para prevenir desplazamientos de diseño acumulado (CLS).
+* **EARS-010-01 / EARS-011-01 [Blindaje Base y 3 Niveles Térmicos]:** El sistema **DEBE** mantener inalterados los valores base oficiales (**19 UF/m² +IVA** Casas Nuevas y **22 UF/m² +IVA** Segundos Pisos) y la estructura de **3 Niveles de Confort y Desempeño Térmico** en `public/index.html` y `public/precios.html`:
+  - *Nivel Base Normativo (`Desde 19 UF/m² +IVA`)*: vivienda habitable llave en mano con aislación térmica reglamentaria completa en techumbre y muros lista para recepción municipal DOM.
+  - *Confort & Eficiencia (`22 a 24 UF/m² +IVA`)*: incorpora ventanas termopanel (DVH) en recintos habitables, mayor densidad aislante y ahorro de hasta 40% en climatización.
+  - *Premium / EIFS (`26 a 29 UF/m² +IVA`)*: envolvente térmica exterior continua (EIFS) o Panel SIP de alta densidad, eliminación de pérdidas de calor y estándar apto para Calificación Energética de Viviendas (CEV).
 
-#### Hero Section (`#inicio`)
-* **REQ-EVT-01 [Hero Value Proposition]:** CUANDO el visitante visualice el Hero Section sobre el pliegue inicial (*above the fold*), la línea de valor destacada bajo el subtítulo DEBE mostrar textualmente:
+### 2.2. Jerarquía Comercial de Portada (`public/index.html` — `007`)
+
+* **REQ-EVT-01 [Hero Value Proposition (`#inicio`)]:** **CUANDO** el visitante visualice el Hero Section sobre el pliegue inicial (*above the fold*), la línea de valor destacada (`header#inicio p.text-orange-200`) **DEBE** contener textualmente:
   ```text
   Precios desde 19 UF/m² +IVA · Construcción Llave en Mano · Trámites DOM Incluidos
   ```
-  y NO DEBE contener la frase `"Trabajamos con subsidios MINVU"`.
-
-#### Sección Autoridad / "¿Por qué elegirnos?"
-* **REQ-EVT-02 [Eliminación de Tarjeta Azul L450]:** CUANDO se renderice la sección de autoridad, el bloque destacado de ancho completo correspondiente a la tarjeta azul de subsidios (`bg-blue-50 border-blue-100`) NO DEBE existir en el DOM.
-* **REQ-EVT-03 [Badge Superior de Autoridad]:** CUANDO se rendericen los badges superiores bajo el título "¿Por qué elegirnos?", el badge secundario DEBE sustituir `"Trabajamos con Subsidios MINVU"` por `"Construcción Llave en Mano"` o `"Garantía y Plazos Cerrados"`.
-
-#### Grilla de Servicios (`#servicios`)
-* **REQ-EVT-04 [Desacoplamiento a 4 Tarjetas Sólidas]:** CUANDO se renderice la sección `#servicios`, el contenedor principal DEBE exhibir exactamente cuatro (4) tarjetas de servicios independientes, presentadas en alternancia visual o cuadrícula simétrica:
-  1. **Tarjeta 1 - Casas Nuevas Llave en Mano:**
-     - Título: `Casas Nuevas Llave en Mano`
-     - Sistemas: Metalcom, SIP y Albañilería Armada.
-     - Destacado: Desde 19 UF/m² +IVA. Gestión DOM completa hasta entrega.
-     - Imagen: `/casa_solida_moderna_1770071499659.webp`.
-     - Enlace: `/servicios/casas-nuevas/`.
-  2. **Tarjeta 2 - Segundos Pisos y Ampliaciones:**
-     - Título: `Segundos Pisos y Ampliaciones`
-     - Propuesta: Estructuras livianas (Metalcom y SIP) sin sobrecarga estructural en el 1er piso, manteniendo la habitabilidad continua de la vivienda durante la obra.
-     - Destacado: Desde 22 UF/m² +IVA.
-     - Imagen: `/ampliacion_antes_despues_realista.webp` (o `/material_semi_ligero_sip_1770072450181.webp`).
-     - Enlace: `/servicios/segundos-pisos/`.
-  3. **Tarjeta 3 - Remodelaciones Integrales:**
-     - Título: `Remodelaciones Integrales`
-     - Propuesta: Transformación de baños (65-95 UF), cocinas de alto estándar (90-160 UF) y renovaciones completas de recintos residenciales (>25 m² desde 11 UF/m²).
-     - Imagen: `/ampliacion_antes_despues_etiquetada.webp`.
-     - Enlace: `/servicios/remodelaciones/`.
-  4. **Tarjeta 4 - Quinchos y Terrazas de Alto Estándar:**
-     - Título: `Quinchos y Terrazas de Alto Estándar`
-     - Propuesta: Parrillas en obra con tiraje dimensionado, hornos empotrados, cubiertas, iluminación LED y estructuras para exterior.
-     - Destacado: Desde 12 UF/m² +IVA.
-     - Imagen: `/quincho_premium_chile_1770071485791.webp`.
-     - Enlace: `/servicios/quinchos/`.
-
-#### Sección Garantía Técnica (`#garantia`)
-* **REQ-EVT-05 [Pilar 03 de Garantía]:** CUANDO se renderice la lista de garantías ("Partidas que pueden formar parte del proyecto"), el ítem `03` DEBE sustituir `"Subsidios MINVU"` por:
+  y **NO DEBE** contener `"Trabajamos con subsidios MINVU"` ni `"subsidios MINVU"`. El subtítulo superior coexiste con la diferenciación *100% in situ y a medida (no casas prefabricadas modulares)* definida en `Spec 039`.
+* **REQ-EVT-02 [Eliminación de Tarjeta Azul L450]:** **CUANDO** se renderice la sección de autoridad (`"¿Por qué elegirnos?"`), el bloque destacado azul de subsidios (`div.bg-blue-50`) **NO DEBE** existir en el DOM.
+* **REQ-EVT-03 [Badge Superior de Autoridad]:** **CUANDO** se rendericen los badges superiores bajo `"¿Por qué elegirnos?"`, el badge secundario **DEBE** exhibir `"Construcción Llave en Mano"` en sustitución de `"Trabajamos con Subsidios MINVU"`.
+* **REQ-EVT-04 [Desacoplamiento a 4 Tarjetas Sólidas (`#servicios`)]:** **CUANDO** se renderice la sección `#servicios`, el contenedor principal **DEBE** exhibir exactamente cuatro (4) tarjetas de servicios independientes con encabezados `<h3>` exactos, imágenes `.webp` válidas y enlaces canónicos limpios sin trailing slash:
+  1. **Tarjeta 1 — `Casas Nuevas Llave en Mano`:** Metalcom, Panel SIP y Albañilería Armada; desde `19 UF/m² +IVA`; imagen `/casa_solida_moderna_1770071499659.webp`; enlace `/servicios/casas-nuevas`.
+  2. **Tarjeta 2 — `Segundos Pisos y Ampliaciones`:** Estructuras ultralivianas (Metalcom y SIP) sin sobrecargar fundaciones; copy realista conforme a `AGENTS.md §3.8` (*"Montaje rápido en seco planificado para minimizar los tiempos de obra e impacto en tu rutina diaria, con protocolos de faena limpia y coordinación por etapas"* — prohibido prometer habitabilidad continua ininterrumpida); desde `22 UF/m² +IVA`; imagen `/ampliacion_antes_despues_realista.webp`; enlace `/servicios/segundos-pisos`.
+  3. **Tarjeta 3 — `Remodelaciones Integrales`:** Baños completos (`65 a 95 UF`), cocinas a medida (`90 a 160 UF`) y renovaciones integrales (`>25 m²` desde `11 UF/m² +IVA`); imagen `/ampliacion_antes_despues_etiquetada.webp`; enlace `/servicios/remodelaciones`.
+  4. **Tarjeta 4 — `Quinchos y Terrazas de Alto Estándar`:** Parrillas en obra con tiraje calculado y estructuras exteriores; desde `12 UF/m² +IVA`; imagen `/quincho_premium_chile_1770071485791.webp`; enlace `/servicios/quinchos`.
+* **REQ-EVT-05 [Pilar 03 de Garantía Técnica (`#garantia`)]:** **CUANDO** se renderice el bloque de garantías en `#garantia`, el ítem `03` **DEBE** sustituir `"Subsidios MINVU"` por:
   - Título: `Presupuesto Cerrado y Plazos de Entrega`
-  - Descripción: `Cronograma y partidas garantizadas por contrato, sin costos imprevistos.`
-  - Iconografía/Estilo: Coherente con los ítems 01 y 02 (acento cálido o neutro institucional).
+  - Descripción: Contrato a suma alzada con cronograma de avance y partidas claramente especificadas, sin cobros imprevistos fuera de contrato.
+  *(Los pilares `01` y `02` y el respaldo Art. 18 LGUC se mantienen sincronizados con `Spec 035`.)*
+* **REQ-EVT-06 [Banner Secundario de Acreditación MINVU]:** **CUANDO** el visitante recorra la portada previo al cierre/cotizador, **DEBE** presentarse un bloque sobrio de acreditación y filtro de prospección con:
+  - Encabezado/Badge: `Sello de Acreditación Técnica` (MINVU).
+  - Copy de calificación estricta: `"Acreditados ante el MINVU para Construcción en Sitio Propio (DS1 y DS49)"` y `"Requisito estricto: Terreno propio y subsidio adjudicado en mano"`.
+  - Enlace canónico discreto hacia `/subsidio-minvu-sitio-propio`.
 
-#### Sello de Acreditación Secundaria MINVU
-* **REQ-EVT-06 [Banner Secundario de Calificación]:** CUANDO el visitante recorra la página previo al cotizador (`#contacto`), DEBE presentarse un bloque sobrio y secundario que funcione como sello de acreditación y filtro de prospección:
-  - Título/Badge: `Acreditación Técnica MINVU`
-  - Copy estricto: `"Acreditados ante el MINVU para Construcción en Sitio Propio (DS1 y DS49). Requisito: Terreno propio y subsidio adjudicado en mano."`
-  - CTA/Enlace: Botón o enlace discreto hacia `/subsidio-minvu-sitio-propio` (`Conoce los requisitos →`).
+### 2.3. Desescalada Comercial Térmica y Rigor Técnico en Blog (`010` + `011`)
 
-### 2.3. Unwanted Behavior Requirements (Comportamientos No Permitidos)
-* **REQ-ERR-01:** NO SE DEBE eliminar la página `/subsidio-minvu-sitio-propio.html` ni romper su ruta canónica.
-* **REQ-ERR-02:** NO SE DEBE alterar el funcionamiento ni los identificadores de campo del cotizador `#quote-wizard-container`.
-* **REQ-ERR-03:** NO SE DEBE desbalancear la jerarquía visual de la grilla en dispositivos móviles (`viewport < 768px`).
+* **EARS-011-02 [Lenguaje de Beneficios en Portada y `/precios` — Sustituye `EARS-010-02`]:** **MIENTRAS** el usuario visualiza la sección *"Estándares de Confort y Desempeño Térmico"* en `public/index.html` y `public/precios.html`, el sistema **DEBE** comunicar los 3 niveles (`Nivel Base Normativo`, `Confort & Eficiencia`, `Premium / EIFS`) a través de beneficios tangibles de confort interior, ahorro energético (hasta 40% en climatización) y carpeta lista para recepción municipal DOM, **PROHIBIENDO** citas a decretos numéricos (`Art. 4.1.10`, `Art. 5.1.6`) y fórmulas/unidades de laboratorio (`W/m²K`, `U <= 0.38`, `R100`).
+* **EARS-011-03 [Humanización de Fichas de Servicios — Sustituye `EARS-010-03`]:** **MIENTRAS** el usuario consulta `public/servicios/casas-nuevas.html` y `public/servicios/segundos-pisos.html`, el sistema **DEBE** comunicar los atributos técnicos en lenguaje claro orientado al cliente:
+  - `casas-nuevas.html`: aislación integral adaptada al *clima de Santiago*, *barrera de vapor/humedad* contra condensaciones y gestión *DOM* hasta *Recepción Final*, sin `Art. 4.1.10` ni `Art. 5.1.6`.
+  - `segundos-pisos.html`: montaje liviano en seco sin sobrecargar cimientos, *aislación* y *confort* termoacústico y gestión *DOM*, sin `Art. 4.1.10` ni `Art. 5.1.6`.
+* **EARS-010-04 / EARS-011-04 [Preservación de Rigor Técnico en Artículo del Blog]:** El sistema **DEBE** mantener publicado e íntegro el artículo de autoridad `public/blog/posts/normativa-aislacion-termica-oguc-santiago-precios.html` (registrado en `public/blog/posts.json`, `public/blog/index.html` y `public/sitemap.xml`) conservando:
+  - Explicaciones técnicas completas del **Art. 4.1.10 OGUC**, transmitancia máxima **$U \le 0.38\ \text{W/m}^2\text{K}$**, resistencia **$R_{100} \ge 260$**, comparativa Metalcom/SIP/EIFS y rangos `19`, `22–24` y `26–29 UF/m²`.
+  - Marcado Schema.org `TechArticle` con entidad `FAQPage`, metadatos Open Graph y Twitter Cards.
+  - Contenedor reactivo `#blog-comments-container` con `data-slug="normativa-aislacion-termica-oguc-santiago-precios"`.
+  - Enlace al cotizador oficial y WhatsApp oficial `56927384075` (`+56 9 2738 4075`), con ausencia total del número purgado `63482439`.
+* **EARS-010-05 / EARS-011-05 [Sincronización del SSOT en `AGENTS.md §3.7`]:** El archivo `AGENTS.md` **DEBE** mantener documentados los parámetros normativos de ingeniería (Zona 3 RM, `Art. 4.1.10 OGUC`, `Ley 21.305`, $U \le 0.38$, $R_{100} \ge 260$, 3 niveles `Base Normativo`, `Confort & Eficiencia`, `Premium / EIFS`) junto con la pauta comercial de desescalada para páginas de venta.
+
+### 2.4. Saneamiento Comercial y SEO de Quinchos (`014`, capa landing)
+
+* **EARS-014-01 / EARS-014-02 [Delimitación Comercial de Quinchos]:** La documentación comercial y `public/servicios/quinchos.html` **DEBEN** reflejar fielmente la matriz oficial (`AGENTS.md §3.3`):
+  - *Alcance Base Incluido (`12` Metalcom / `15 UF/m² +IVA` Albañilería):* cobertizo o techumbre estructural, radier afinado, parrilla en obra con ladrillos refractarios y mecanismo elevable con manivela frontal, campana con ducto de tiraje y mesón de apoyo lateral básico.
+  - *Exclusiones Taxativas (a cubicar y presupuestar en terreno tras visita técnica):* redes sanitarias (agua potable, grifería, lavacopas, desagües), canalización eléctrica desde tablero/iluminación decorativa, muebles cerrados bajo mesón, cubiertas en piedra natural (granito, mármol, cuarzo) y spiedos motorizados u otros accesorios.
+* **EARS-014-07 [Saneamiento de Metadatos y Copys en `public/servicios/quinchos.html`]:** La landing `public/servicios/quinchos.html` **NO DEBE** afirmar en `<meta description>`, Open Graph, JSON-LD ni tarjetas de equipamiento que instalaciones sanitarias/de gas, conexiones eléctricas o cubiertas de granito/cuarzo vienen incluidas en la tarifa base (`"Incluye parrillas, hornos y conexiones hidráulicas y eléctricas"`, `"barras en granito o hormigón, y redes de agua y luz"`, `"Instalaciones sanitarias y de gas integradas"`). En su lugar **DEBE** explicitar el equipamiento base y las partidas adicionales a presupuestar en visita técnica en terreno.
+
+### 2.5. Comportamientos No Permitidos (Unwanted Behavior Requirements)
+
+* **REQ-ERR-01:** **NO SE DEBE** eliminar `public/subsidio-minvu-sitio-propio.html` ni romper su ruta canónica `/subsidio-minvu-sitio-propio`.
+* **REQ-ERR-02:** **NO SE DEBE** alterar el funcionamiento ni los identificadores de campo del cotizador `#quote-wizard-container`.
+* **REQ-ERR-03:** **NO SE DEBE** desbalancear la jerarquía visual de la grilla en dispositivos móviles (`viewport < 768px`).
+* **REQ-ERR-04:** **NO SE DEBE** reintroducir la frase derogada de habitabilidad continua en segundos pisos ni jerga térmica de laboratorio (`Art. 4.1.10`, `Art. 5.1.6`, `W/m²K`) en páginas de venta.
 
 ---
 
-## 3. Criterios de Aceptación Técnicos
-1. **Verificación Automatizada (`tests/verify.spec.js`):**
-   - Comprueba que la línea de valor del Hero contiene `Precios desde 19 UF/m² +IVA · Construcción Llave en Mano · Trámites DOM Incluidos`.
-   - Comprueba que no existe el texto `Trabajamos con subsidios MINVU` en el Hero.
-   - Comprueba la existencia de los 4 encabezados H3 en `#servicios`:
-     1. `Casas Nuevas Llave en Mano`
-     2. `Segundos Pisos y Ampliaciones`
-     3. `Remodelaciones Integrales`
-     4. `Quinchos y Terrazas de Alto Estándar`
-   - Comprueba que el pilar `03` de `#garantia` contiene `Presupuesto Cerrado y Plazos de Entrega`.
-   - Comprueba la presencia del banner de acreditación técnica con el texto estricto de terreno propio y subsidio en mano.
-2. **Pruebas de Regresión:**
-   - La suite completa de Playwright (`tests/verify.spec.js`, `tests/quote-engine.spec.js`, `tests/agent-readiness.spec.js`, `tests/quote-wizard.spec.js`) debe pasar con 100% de éxito.
-3. **Validación de Enlaces e Imágenes:**
-   - Todas las 4 imágenes de servicios existen en disco y cargan sin errores 404.
+## 3. Criterios de Aceptación Verificables
+
+1. **Suite `tests/verify.spec.js` (Rebalanceo Comercial `Spec 007`):**
+   - `header#inicio p.text-orange-200` contiene `Precios desde 19 UF/m² +IVA · Construcción Llave en Mano · Trámites DOM Incluidos` y excluye `subsidios MINVU`.
+   - `#servicios h3` cuenta exactamente 4 encabezados: `Casas Nuevas Llave en Mano`, `Segundos Pisos y Ampliaciones`, `Remodelaciones Integrales`, `Quinchos y Terrazas de Alto Estándar`, con enlaces limpios sin trailing slash y sus 4 imágenes `.webp` existentes sin 404.
+   - Cero bloques `div.bg-blue-50` en la sección `"¿Por qué elegirnos?"`.
+   - En `#garantia`, existe el pilar `03` (`Presupuesto Cerrado y Plazos de Entrega`) y cero ocurrencias de `Subsidios MINVU` como pilar de garantía.
+   - Existe el banner `"Sello de Acreditación Técnica"` con el texto estricto de DS1/DS49 + terreno propio/subsidio en mano y enlace `a[href="/subsidio-minvu-sitio-propio"]`.
+2. **Suite `tests/normative-compliance.spec.js` (`T01.1–T01.4`, `EARS-010-06` / `EARS-011-06`):**
+   - `T01.1`: `index.html` y `precios.html` exhiben `19 UF`, `22 a 24 UF`, `26 a 29 UF`, los 3 niveles (`Base Normativo`, `Confort & Eficiencia`, `Premium / EIFS`), `"Estándares de Confort y Desempeño Térmico"` y `"recepción municipal"`, excluyendo `Art. 4.1.10` y `W/m²K`.
+   - `T01.2`: `casas-nuevas.html` y `segundos-pisos.html` comunican clima de Santiago, barrera de vapor/humedad, aislación, confort y DOM/Recepción Final sin `Art. 4.1.10` ni `Art. 5.1.6`.
+   - `T01.3`: `public/blog/posts/normativa-aislacion-termica-oguc-santiago-precios.html` existe con `TechArticle`, `#blog-comments-container` + `data-slug`, WhatsApp `56927384075`, ausencia del número purgado `63482439` y rigor térmico (`4.1.10`, `0.38`, `260`).
+   - `T01.4`: `AGENTS.md` contiene `4.1.10`, `Zona 3 RM`, `0.38`, `260`, `21.305` y los 3 niveles térmicos.
+3. **Suite `tests/quincho-scope.spec.js` (`T01.5`, capa landing):**
+   - `public/servicios/quinchos.html` no contiene afirmaciones falsas de redes sanitarias/eléctricas/gas o granito incluidos en tarifa base y explicita equipamiento base vs. partidas adicionales a presupuestar en visita técnica.
+4. **Regresión Global:** `npx playwright test` pasa al 100% con 0 fallos.

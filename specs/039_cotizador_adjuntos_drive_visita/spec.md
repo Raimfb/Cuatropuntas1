@@ -33,7 +33,7 @@
 
 - **EARS-039-02 (Campo de Observaciones / Notas Sanitizado):**  
   `THE` Paso 3 de `public/quote-wizard.js` `SHALL` incluir `<textarea id="qNotas" maxlength="1000">` opcional (*"Observaciones o detalles de tu proyecto (opcional)"*).  
-  - Para garantizar estrictamente **1 sola página Letter** en `generatePdfBuffer` (`Spec 036`), las notas **NO se inyectarán** con extensión libre en el PDF; su contenido completo (sanitizado y escapado vía `escapeHtml`) se entregará en `mailToAdmin`, `mailToClient` (resumen del requerimiento enviado por el propio cliente), `leads-state.js` y truncado/neutralizado contra markdown en la alerta WhatsApp al `56979092027`.
+  - Para garantizar estrictamente **1 sola página Letter** en `generatePdfBuffer` (`Spec 020` / `Spec 031 (ex-036)`), las notas **NO se inyectarán** con extensión libre en el PDF; su contenido completo (sanitizado y escapado vía `escapeHtml`) se entregará en `mailToAdmin`, `mailToClient` (resumen del requerimiento enviado por el propio cliente), `leads-state.js` y truncado/neutralizado contra markdown en la alerta WhatsApp al `56979092027`.
 
 - **EARS-039-03 (Validación de Adjuntos, Carga Secuencial `Quote-First` y Reintento Sin Duplicados):**  
   `WHEN` el usuario agregue archivos en `#visitAttachmentsInput`:
@@ -81,4 +81,4 @@
   - Aclaración explícita de que **Cuatropuntas no otorga crédito directo** en cuotas propias.
 
 - **EARS-039-09 (Guardrails SSOT, SEO y Tailwind Build):**  
-  Cero mención a anillos logísticos (`Spec 036`), cero `Art. 4.1.10` / `W/m²K` en páginas de venta (`Spec 031`), precios netos `+IVA` vigentes (`19`/`21`/`25`, `22`/`24`/`27`, `12`/`15`, `11`/`13`, `65–95 UF`, `90–160 UF`), descripción SEO de `casas-nuevas.html` en `120–165` caracteres, inclusión de `./public/*.js` en `tailwind.config.js` con recompilación verificada de `public/tailwind.min.css`, y actualización de `?v=` de cache-busting para `quote-wizard.js`.
+  Cero mención a anillos logísticos (`Spec 031 (ex-036)`), cero `Art. 4.1.10` / `W/m²K` en páginas de venta (`Spec 007 (ex-011)` / `Spec 031`), precios netos `+IVA` vigentes (`19`/`21`/`25`, `22`/`24`/`27`, `12`/`15`, `11`/`13`, `65–95 UF`, `90–160 UF`), descripción SEO de `casas-nuevas.html` en `120–165` caracteres, inclusión de `./public/*.js` en `tailwind.config.js` con recompilación verificada de `public/tailwind.min.css`, y actualización de `?v=` de cache-busting para `quote-wizard.js`.

@@ -41,14 +41,14 @@ Los buscadores (Schema.org/JSON-LD) y motores generativos (ChatGPT, Perplexity, 
 - **R1 (Ubicuo):** El sistema SHALL mantener `contacto@cuatropuntas.com` visible en el `<footer>` de las páginas HTML públicas y en `politicas.html` / `privacidad.html`.
 - **R2 (Ubicuo):** Los bloques `<script type="application/ld+json">` de `public/**/*.html` y las plantillas de `scripts/publish-blog.js` SHALL NOT contener la propiedad `"email"` ni la cadena `contacto@cuatropuntas.com`.
 - **R3 (Ubicuo):** El esquema `GeneralContractor` SHALL conservar `"url": "https://www.cuatropuntas.com/"` y `"telephone": "+56927384075"` como vías de contacto.
-- **R4 (Evento):** WHEN un agente IA lee `public/llms.txt`, `public/llms-full.txt` o `public/auth.md`, el contenido SHALL NOT incluir `contacto@cuatropuntas.com` y SHALL incluir `https://www.cuatropuntas.com/`, `https://www.cuatropuntas.com/#guias-dom`, `https://www.cuatropuntas.com/#contacto` y WhatsApp `+56 9 2738 4075`.
+- **R4 (Evento):** WHEN un agente IA lee `public/llms.txt`, `public/llms-full.txt` o `public/auth.md`, el contenido SHALL NOT incluir `contacto@cuatropuntas.com` y SHALL incluir `https://www.cuatropuntas.com/#contacto` y WhatsApp `+56 9 2738 4075`; adicionalmente, `public/llms.txt` y `public/llms-full.txt` SHALL incluir `https://www.cuatropuntas.com/` y `https://www.cuatropuntas.com/#guias-dom` (mientras `public/auth.md` mantiene `#contacto` y `+56 9 2738 4075` sin correo electrónico, tal como valida `tests/spec-034-canalizacion-buscadores-ia.spec.js`).
 - **R5 (Evento):** WHEN se solicita `GET /api/markdown` (cualquier ruta), la respuesta SHALL NOT incluir `contacto@cuatropuntas.com` y SHALL incluir el enlace al sitio web oficial.
 - **R6 (No deseado):** IF se introduce un correo en una superficie máquina-legible, THEN la prueba `T034` SHALL fallar.
 
 ## 4. Prueba TDD `T034` (`tests/spec-034-canalizacion-buscadores-ia.spec.js`)
 1. **T034-A JSON-LD:** para cada `public/**/*.html`, parsear todos los `ld+json` y verificar recursivamente que no exista clave `email` ni la cadena del correo; `index.html` mantiene `url` y `telephone`.
 2. **T034-B publish-blog:** `scripts/publish-blog.js` no contiene `"email"` dentro de plantillas JSON-LD.
-3. **T034-C llms/auth:** `llms.txt`, `llms-full.txt`, `auth.md` sin correo y con `#guias-dom`, `#contacto` y `56927384075`.
+3. **T034-C llms/auth:** `llms.txt`, `llms-full.txt` y `auth.md` sin correo electrónico, con `#contacto` y `56927384075`; adicionalmente `llms.txt` y `llms-full.txt` incluyen `#guias-dom`.
 4. **T034-D markdown API:** invocar el handler de `api/markdown.js` con las rutas existentes (home, blog post, precios, subsidio, servicios) y verificar ausencia del correo + presencia de `https://www.cuatropuntas.com/`.
 5. **T034-E Footer intacto:** `index.html`, `precios.html`, `servicios/*.html`, `politicas.html`, `privacidad.html` siguen conteniendo `contacto@cuatropuntas.com` fuera de los `ld+json`.
 

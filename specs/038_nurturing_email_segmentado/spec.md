@@ -1,9 +1,11 @@
 # Spec 038: Secuencia Automatizada de Nurturing por Email (3 Correos Segmentados en 4 Perfiles)
 
 **Estado:** IMPLEMENTED  
-**Fecha:** 2026-11-17  
+**Última consolidación:** 2026-12-03  
+**Fecha original:** 2026-11-17  
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
-**Alcance Previsto (Fase de Implementación):** `lib/leads-state.js`, `api/_emailNurturing.js`, `api/contact.js`, `api/quote.js`, `api/webhooks/calcom.js`, `vercel.json` y `tests/spec-038-email-nurturing.spec.js`.
+**Suites de pruebas:** `tests/spec-038-email-nurturing.spec.js`, `tests/spec-038-historical-import.spec.js`  
+**Archivos gobernados:** `lib/leads-state.js`, `api/_emailNurturing.js`, `api/contact.js`, `api/quote.js`, `api/webhooks/calcom.js`, `vercel.json`, `scripts/import-historical-leads.js`, `scripts/parse-zoho-leads.js`, `scripts/historical-leads.example.json`  
 
 ---
 
@@ -72,4 +74,46 @@
   `THE` endpoint `api/contact.js` `SHALL` enrutar `/api/nurturing-cron` (`?action=nurturing-cron`) y `/api/unsubscribe` (`?action=unsubscribe`) hacia `api/_emailNurturing.js` **antes** del bloqueo de método `POST`, manteniendo `<= 12` Serverless Functions en `api/`. El cron exigirá `Authorization: Bearer <CRON_SECRET>` validado con digest SHA-256 + `crypto.timingSafeEqual` (HTTP `401` si falta secreto o no coincide) y respetará `NURTURING_ENABLED === 'false'` como kill-switch inmediato.
 
 - **EARS-038-10 (Cumplimiento Comercial, Escaping HTML y SSOT):**  
-  Todos los correos de Día 3 y Día 7 `SHALL` escapar HTML en datos dinámicos del lead (`nombre`, `comunaHuman`, `espacios_remodelar`, `proyectoResumen`, `email`), cumplir con tarifas netas `+IVA`, prohibición total de mencionar anillos logísticos o porcentajes territoriales (Spec 036), prohibición de sobrepromesas de habitabilidad o aprobaciones garantizadas (Spec 011 / Spec 035), uso exclusivo del WhatsApp `+56 9 2738 4075` (cero `63482439`, y sin exponer `79092027` antes de agendar en Cal.com) y enlaces canónicos (`https://www.cuatropuntas.com/#cotizador`, `https://cal.com/cuatropuntas.com/visita-tecnica`).
+  Todos los correos de Día 3 y Día 7 `SHALL` escapar HTML en datos dinámicos del lead (`nombre`, `comunaHuman`, `espacios_remodelar`, `proyectoResumen`, `email`), cumplir con tarifas netas `+IVA`, prohibición total de mencionar anillos logísticos o porcentajes territoriales (`Spec 031 (incl. ex-036)`), prohibición de sobrepromesas de habitabilidad o aprobaciones garantizadas (Spec 011 / Spec 035), uso exclusivo del WhatsApp `+56 9 2738 4075` (cero `63482439`, y sin exponer `79092027` antes de agendar en Cal.com) y enlaces canónicos (`https://www.cuatropuntas.com/#cotizador`, `https://cal.com/cuatropuntas.com/visita-tecnica`).
+
+> **Nota de Convivencia con el Anti-Loop de Día 0 (`Spec 020 (incl. ex-022)`):**  
+> Mientras el correo transaccional de **Día 0** (`api/quote.js`) omite el botón de WhatsApp para evitar el bucle hacia el bot SDR en prospectos recién cotizados, los correos de **Día 3 y Día 7** de esta secuencia **sí ofrecen WhatsApp consultivo (`+56 9 2738 4075`)** de forma segura. Esto es posible porque el ecosistema conversacional (`Spec 037`) hidrata el estado desde Redis/KV, reconoce explícitamente `hasQuoted === true` y deriva sin loop al **Agente Asesor Consultivo** con enlace directo a Cal.com (`https://cal.com/cuatropuntas.com/visita-tecnica`).
+
+---
+
+## 3. Anexo Formal: Importación Histórica de Leads (`scripts/import-historical-leads.js` y `scripts/parse-zoho-leads.js`)
+
+### 3.1. Propósito y Protección de Datos
+Permitir la incorporación controlada, idempotente y *fail-closed* de leads históricos hacia Upstash Redis respetando el esquema oficial de `lib/leads-state.js` y la segmentación exclusiva en 4 perfiles de `Spec 038`, sin exponer datos reales en Git:
+- `.gitignore` bloquea cualquier archivo de datos reales (`scripts/historical-leads*.json`) y preserva únicamente la plantilla de ejemplo (`!scripts/historical-leads.example.json`).
+
+### 3.2. Interfaz CLI y Banderas de `scripts/import-historical-leads.js`
+Uso: `node scripts/import-historical-leads.js [--dry-run] [--execute] [--limit N] [--file ruta.json]`
+- **`--dry-run` (activo por defecto):** Modo estrictamente de solo lectura. Valida el JSON, ejecuta consulta previa a Upstash sin emitir jamás `SET` ni `DEL`, imprime la tabla de clasificación `Spec 038` y finaliza con `Escritos en Redis: 0`. Si se combinan `--execute` y `--dry-run`, prevalece `--dry-run`.
+- **`--execute`:** Persiste en Upstash Redis los registros elegibles (`SET <redisKey> <json> EX <TTL_14_DAYS_SEC>`). Aborta de forma *fail-closed* si faltan credenciales completas (`KV_REST_API_*` o `UPSTASH_REDIS_REST_*`), si falla el pre-chequeo de Redis (ej. HTTP 401/403/500) o si existe cualquier error de validación en el JSON.
+- **`--limit <N>` / `--limit=<N>`:** Entero positivo (`>= 1`) que acota cuántos leads nuevos se importan en una ola semanal, aplicándose **después** de descontar los registros saltados por estado en Redis (los excedentes quedan marcados como `SALTAR: Diferido por límite de ola (--limit N)`).
+- **`--file <ruta>` / `--file=<ruta>`:** Ruta alternativa al archivo JSON de entrada (por defecto `scripts/historical-leads.json`).
+- **`-h` / `--help`:** Muestra ayuda CLI. Cualquier argumento desconocido o valor vacío/inválido lanza error inmediato.
+
+### 3.3. Formato de Entrada JSON y Validaciones Estrictas
+- Acepta un arreglo JSON `[]` o un objeto `{ "leads": [] }`, limpiando automáticamente el BOM UTF-8 (`\uFEFF`).
+- **Campos comunes:**
+  * `email` (obligatorio): normalizado en minúsculas y validado por regex.
+  * `nombre` / `name` (opcional): sanitizado eliminando `\r`, `\n`, `\t` (prevención de inyección de cabeceras) con fallback `'Estimado(a)'`.
+  * `telefono` / `phone` (opcional): normalizado como móvil chileno `+569XXXXXXXX` / `569XXXXXXXX` (`normalizeChileanMobile`), rechazando formatos inválidos.
+  * `origen` (obligatorio): `'COTIZADO'` o `'LEAD_GUIA_DOM'`.
+  * `modoInicio` (obligatorio): `'hoy'` (`originTs = nowTs`, Día 3 tras 72h) o `'dia3_manana'` (`originTs = nowTs - 73h`, elegible en la siguiente corrida diaria del cron).
+- **Origen `LEAD_GUIA_DOM`:** Exige `guia` válida en `GUIDE_ALIASES` (`'permiso-edificacion'` o `'recepcion-final'`). Se almacena bajo `lead:email:<email>` con `estado: 'LEAD_GUIA_DOM'`, `segmento: 'EMAIL_MARKETING_DOM'`, `hasQuoted: false`, `guiasDescargadas: [canonicalGuia]` e `importedFrom: 'historical-cli'`.
+- **Origen `COTIZADO`:** Exige `comuna` (`getComunaLabel`), `tipo` canónico (`'Casa Nueva'`, `'Segundo Piso / Ampliación'`, `'Quincho'`, `'Remodelación'`), `areaNum` en `[3, 5000]`, `minUF`/`maxUF` (`>= 15 UF`, `maxUF >= minUF`, con parseo seguro de separadores chilenos `2.380,50` y US/CSV `2,380`), y `permisosKey` (`'Idea'`, `'Planos'`, `'PermisoAprobado'`, `'ArquitectoPropio'`, rechazando frases negativas como `"Sin planos"` o `"No tengo arquitecto"`). Traduce `sistemaComercial` y `proyectoResumen` vía `resolveCommercialLabels()` (asignando `pisos = 2` por defecto cuando `tipo` indica `segundo`), marca `hasQuoted: true`, `quotedAt: originTs`, `initialEmailSent: true`, `importedFrom: 'historical-cli'` y usa clave `lead:<phoneDigits>` (o `lead:email:<email>` si no tiene teléfono).
+
+### 3.4. Idempotencia, Deduplicación y Protecciones Fail-Closed contra Upstash
+1. **Pre-chequeo Solo Lectura Obligatorio:** Ejecuta `PING` + `SCAN lead:* COUNT 100` (hasta `MAX_SCAN_ITERATIONS = 1000`, abortando si no completa el cursor `0`) + `MGET` en lotes de 100 para `lead:*`, `unsub:<email>` y `nurturing:<email>`. Nunca invoca `fetchRemoteKv()` para garantizar cero `DEL` implícitos sobre registros expirados durante `--dry-run`.
+2. **Deduplicación Intra-Lote (`deduplicateBatch`):** Consolida emails duplicados en el mismo JSON priorizando `COTIZADO` sobre `LEAD_GUIA_DOM` y reasigna a `lead:email:<email>` si dos emails distintos comparten teléfono.
+3. **Reglas de Salto (`SALTAR`) contra Redis:** Se omite el registro si existe `unsub:<email>` activo, `estado === 'VISITA_AGENDADA'` (por email o teléfono), cotización reciente (`hasQuoted` dentro de 14 días), cuarentena por bounce previo (`nurturing.failures > 0`), nurturing ya iniciado para el mismo perfil (`lastSentDay > 0`), o `LEAD_GUIA_DOM` ya activo con la misma guía.
+4. **Aislamiento Cross-Email y Merge Seguro:** Si `lead:<phone>` pertenece a otro email en Redis, el lead importado se aísla en `lead:email:<email>` sin sobrescribir ni copiar `conversationHistory`. Cuando coincide el mismo lead, preserva nombre real previo, `conversationHistory` (máx. 6 turnos), `guiasDescargadas`, `sourcePage` y `createdAt` original (en `LEAD_GUIA_DOM` con `modoInicio: 'hoy'`).
+5. **Control de Olas y Reintentos:** Cada escritura aplica `SET ... EX 1209600` (14 días) con hasta 2 reintentos ante 429/5xx y parada inmediata ante 401/403. Emite avisos operativos si hay más de `12` leads con `dia3_manana` (`CRON_DAILY_BATCH_LIMIT = 12`) o más de `80` leads en una misma corrida (recomendando `--limit 70` por ola semanal).
+
+### 3.5. Extractor Complementario desde Zoho Mail (`scripts/parse-zoho-leads.js`)
+- Soporta dos modos mutuamente excluyentes: `--zip <ruta.zip>` (lectura de `.eml` exportados de Zoho Mail) o `--imap` (conexión TLS a `imap.zoho.com:993` con `ZOHO_USER`/`ZOHO_PASS`), más `--out <ruta.json>`, `--modo-inicio <hoy|dia3_manana>` y `--folders <a,b,c>` (excluyendo Spam/Trash/Drafts por defecto).
+- Extrae leads `COTIZADO` y `LEAD_GUIA_DOM`, excluye automáticamente correos con reserva confirmada en Cal.com (incluyendo adjuntos `.ics`, respetando reservas posteriormente canceladas), deduplica priorizando `COTIZADO`, ordena descendente por fecha y genera un JSON 100% compatible con `scripts/import-historical-leads.js`.
+- **Verificación TDD:** Suite `tests/spec-038-historical-import.spec.js` (`T038H.1` a `T038H.6`).

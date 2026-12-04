@@ -1,6 +1,6 @@
 # Technical Plan: 008 - Hero Video Optimization & LCP Performance
 **Feature ID:** `008_hero_video_optimization`  
-**Estado:** DRAFT / PENDING REVIEW  
+**Estado:** IMPLEMENTED  
 **Ficheros Objetivo:**  
 - [`public/hero-timelapse.mp4`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/public/hero-timelapse.mp4) (Compresión de 21.2 MB a < 2.5 MB)
 - [`public/hero-poster.webp`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/public/hero-poster.webp) (Nuevo asset de fotograma clave < 80 KB)

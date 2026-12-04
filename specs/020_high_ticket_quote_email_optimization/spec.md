@@ -1,121 +1,120 @@
-# Especificación de Requerimientos: Spec 020 - Optimización High-Ticket de Presupuesto por Correo y Ficha Técnica PDF
-**Feature ID:** `020_high_ticket_quote_email_optimization`  
-**Metodología:** Spec-Driven Development (SDD) / EARS  
-**Estado:** IMPLEMENTED  
+# Feature Specification: 020 - Optimización High-Ticket de Entregables (PDF, Correo Cliente, Correo Admin y Alerta WhatsApp)
+
+- **Feature ID:** `020_high_ticket_quote_email_optimization`
+- **Estado:** `IMPLEMENTED`
+- **Última consolidación:** `2026-12-03`
+- **Metodología:** Spec-Driven Development (SDD) — Notación EARS
+- **Specs absorbidas:** `022_anti_loop_funnel_and_pdf_typography_fix`, y requisitos de salida en PDF / `mailToClient` / `mailToAdmin` / alerta WhatsApp admin de `013`, `014`, `029` (incl. `029.1`), `035`, `031 (ex-036)` y `039`
+- **Specs relacionadas (referencia cruzada):** `Spec 001` (motor matemático y orquestación), `Spec 002` (frontend wizard), `Spec 031 (incl. ex-036)` (ocultamiento público de anillos RM), `Spec 035` (alcance DOM y exclusiones), `Spec 037` (agente WhatsApp que reconoce `hasQuoted === true`), `Spec 038` (nurturing Día 3 y Día 7), `Spec 039` (visita técnica, Drive y sanitización de notas/adjuntos)
+- **Archivos gobernados:** `api/quote.js` (`generatePdfBuffer`, `generateEmailData`, `generateAdminEmailData`, construcción de `adminReplyWaUrl` y alerta WhatsApp admin), `api/_qrMatrix.js`
+- **Suites de pruebas:** `tests/quote-high-ticket-presentation.spec.js`, `tests/spec-029-traduccion-humana-coherencia-comercial.spec.js`, `tests/spec-039-cotizador-drive-visita.spec.js` (más cobertura transversal en `tests/remodeling-scope.spec.js`, `tests/quincho-scope.spec.js`, `tests/spec-035-alcance-dom-recepcion-final.spec.js`, `tests/spec-036-ocultar-anillos-publicos.spec.js`)
 
 ---
 
-## 1. Resumen Ejecutivo y Diagnóstico Comercial
+## Trazabilidad de Fusión
 
-El cotizador paramétrico y la lógica de cálculo del backend de Constructora Cuatropuntas SpA se encuentran totalmente validados y cubiertos por 115 tests automatizados. Sin embargo, el entregable transaccional que recibe el cliente tras completar el formulario web —compuesto por el correo electrónico de notificación y la Ficha Técnica PDF adjunta— opera actualmente como un comprobante pasivo/contable, desaprovechando el momento de mayor interés y temperatura comercial del lead.
-
-### Oportunidad de Optimización High-Ticket B2C:
-1. **Asunto del Correo:** Actualmente utiliza un formato plano (`Estimación para {tipo}: {min} a {max} UF | Constructora Cuatropuntas`). Debe evolucionar a un asunto dinámico, personalizado con emoji de precisión técnica, tipo de proyecto y comuna (`📐 Diagnóstico y Presupuesto Preliminar: {tipo} en {comuna} — Cuatropuntas`), elevando sustancialmente el Open Rate en clientes residenciales premium.
-2. **Copywriting de Conversión:** Reemplazar el lenguaje meramente descriptivo por una narrativa de ingeniería residencial que desactive los tres grandes temores del cliente autopromotor:
-   - **Miedo a sobrecostos imprevistos:** Explicar el blindaje de **Contrato a Suma Alzada** con itemizado cerrado.
-   - **Miedo a la informalidad constructiva:** Destacar el respaldo normativo y la **Garantía Legal del Art. 18 de la LGUC** (10 años en estructura, 5 años en instalaciones, 3 años en terminaciones).
-   - **Miedo a la improvisación en faena:** Reencuadrar la visita técnica no como un trámite comercial, sino como un **Diagnóstico Técnico de Factibilidad en Terreno** (revisión de deslindes, cotas, muros, empalmes y congelamiento de precio).
-   - **Capacidad Operativa Honesta:** Transmitir exclusividad técnica mediante cupos mensuales limitados de inicio de obra para garantizar supervisión estricta y control de calidad directo de directores de obra.
-3. **Ficha Técnica PDF en 1 Sola Página Carta (Letter):**
-   - Eliminar advertencias defensivas y sustituirlas por el bloque de "Garantía y Seguridad Contractual".
-   - Incorporar infografía compacta: **Metodología Cuatropuntas en 4 Pasos** (1. Diagnóstico de Terreno $\to$ 2. Presupuesto Definitivo $\to$ 3. Contrato Suma Alzada $\to$ 4. Recepción Conforme DOM).
-   - Incorporar un **Código QR Vectorial** de alta definición junto al botón clickable interactivo que apunte a la agenda oficial de Cal.com (`https://cal.com/cuatropuntas.com/visita-tecnica`), facilitando la conversión tanto en lectura digital en escritorio como en documentos impresos o reenviados por WhatsApp familiar.
-4. **Cero Regresiones Técnicas y Matemáticas:**
-   - La lógica del motor de cálculo `calculateQuote`, factores comunales, normalización de datos y persistencia en Google Sheets (`persistLeadToGoogleSheets`) se mantienen intactos.
-   - Mantener el 100% de la suite de 115 tests en verde.
-
----
-
-## 2. Requerimientos Funcionales en Notación EARS
-
-### 2.1. Optimización del Correo Transaccional al Cliente (`api/quote.js`)
-
-- **[EARS-020-01] Asunto Dinámico y Personalizado de Alta Apertura:**  
-  **Cuando** el sistema procese exitosamente una cotización web para un prospecto,  
-  el sistema **DEBE** generar el asunto del correo al cliente (`mailToClient.subject`) con el siguiente patrón dinámico exacto:  
-  `📐 Diagnóstico y Presupuesto Preliminar: {tipo} en {comuna} — Cuatropuntas`  
-  donde `{tipo}` corresponde al tipo de proyecto (ej. "Casa Nueva", "Ampliación", "Quincho / Terraza", "Remodelación") y `{comuna}` a la comuna seleccionada limpia (ej. "Las Condes", "Colina", "La Florida").
-
-- **[EARS-020-02] Narrativa High-Ticket y Bloque "Cero Sobrecostos":**  
-  **Cuando** se renderice el cuerpo HTML del correo al cliente,  
-  el sistema **DEBE** estructurar el contenido en los siguientes bloques de confianza técnica:
-  1. *Saludo y Diagnóstico:* Saludo personalizado con el primer nombre del prospecto (`${firstName}`) y validación de su proyecto de `${areaNum} m²` en `${comunaHuman}`.
-  2. *Presentación del Rango de Inversión:* Caja destacada con el rango en UF `${minUF} a ${maxUF} UF` (sin IVA) e indicación de que el documento PDF adjunto contiene el diagnóstico técnico formal.
-  3. *Bloque "Cero Sobrecostos y Garantía Legal":* Explicación taxativa del **Contrato a Suma Alzada** (precio cerrado sin partidas ocultas) y el respaldo del **Art. 18 de la Ley General de Urbanismo y Construcciones (LGUC)**:
-     - 10 años en estructura soportante.
-     - 5 años en elementos constructivos e instalaciones.
-     - 3 años en terminaciones y acabados.
-  4. *Reencuadre de la Visita Técnica:* Presentación de la visita como un **Diagnóstico Técnico de Factibilidad en Terreno**, donde ingenieros y arquitectos auditan deslindes, cotas, tipo de suelo o muros preexistentes, empalmes y viabilidad ante la DOM para emitir el presupuesto definitivo y congelar el valor de la obra.
-  5. *Cláusula Honesta de Capacidad Operativa:* Declaración transparente de cupos mensuales limitados de inicio de obra (máximo 3 a 4 inicios simultáneos por mes) para garantizar supervisión técnica permanente y cumplimiento riguroso de la carta Gantt.
-
-- **[EARS-020-03] Doble Llamado a la Acción Sincronizado (Cal.com + WhatsApp Oficial):**  
-  **Cuando** el usuario visualice la sección de llamado a la acción del correo,  
-  el sistema **DEBE** renderizar:
-  1. **Botón Principal:** Acción prioritaria orientada al agendamiento online con enlace directo a `https://cal.com/cuatropuntas.com/visita-tecnica` y texto destacado *"Agendar Diagnóstico Técnico en Terreno"*.
-  2. **Vía Secundaria:** Botón / enlace de contacto rápido vía WhatsApp al canal oficial de prospección `+56 9 2738 4075` (`https://wa.me/56927384075?text=...`) con texto prellenado contextualizado al proyecto del cliente.
-  3. **Horario de Atención:** Mensaje informativo de coordinación de visitas de Lunes a Viernes de 09:00 a 18:30 hrs.
-
----
-
-### 2.2. Reingeniería y Maquetación de la Ficha Técnica PDF
-
-- **[EARS-020-04] Restricción Estricta de 1 Sola Página Carta (Letter):**  
-  **Mientras** se genere el documento PDF en memoria mediante `pdfkit`,  
-  el sistema **DEBE** confinar todos los elementos gráficos, cajas de datos, textos e infografías dentro de los límites verticales de una única página Letter ($612 \times 792\ \text{pt}$, márgenes de $45\ \text{pt}$, altura útil máxima de $702\ \text{pt}$).  
-  Queda terminantemente prohibido que el documento desborde a una segunda página bajo cualquier combinación de parámetros (incluso en proyectos con notas de alcance de quinchos o recintos múltiples de remodelación).
-
-- **[EARS-020-05] Bloque "Garantía y Seguridad Contractual" en Reemplazo de Disclaimers Pasivos:**  
-  **En lugar de** advertencias legales defensivas o ambiguas,  
-  el sistema **DEBE** maquetar en el PDF un bloque institucional de alta confianza titulado **"3. Garantía y Seguridad Contractual"** con tres directrices técnicas:
-  1. *Contrato a Suma Alzada:* Presupuesto cerrado e inalterable para el 100% de las partidas y planos aprobados en el contrato de construcción.
-  2. *Garantías Legales Art. 18 LGUC:* Respaldo contractual con 10 años en estructura, 5 años en instalaciones y 3 años en terminaciones.
-  3. *Protocolo Transparente ante Preexistencias:* Procedimiento técnico formal ante vicios ocultos no visibles preliminarmente (informe técnico pericial y presupuesto complementario previo con aprobación del mandante antes de intervenir).
-
-- **[EARS-020-06] Infografía Compacta "Metodología Cuatropuntas en 4 Pasos":**  
-  **En el cuerpo del PDF**, el sistema **DEBE** incluir un bloque visual horizontal o modular titulado **"4. Metodología de Ejecución en 4 Pasos"** que sintetice el recorrido de la obra:
-  1. *Paso 1: Diagnóstico en Terreno* (Levantamiento de cotas, deslindes, suelo y factibilidad DOM).
-  2. *Paso 2: Presupuesto Definitivo* (Itemizado detallado a suma alzada con cubicaciones exactas).
-  3. *Paso 3: Contrato y Garantía Legal* (Firma notarial con plazos garantizados y respaldo Art. 18 LGUC).
-  4. *Paso 4: Recepción Conforme DOM* (Entrega llave en mano de carpeta municipal y obra terminada).
-
-- **[EARS-020-07] Botón Interactivo y Código QR Vectorial para Agendamiento Cal.com:**  
-  **En la sección final de conversión del PDF**, el sistema **DEBE** renderizar:
-  1. **Botón Clickable Nativo:** Rectángulo institucional terracota `#c05621` con anotación PDF `doc.link(...)` apuntando a `https://cal.com/cuatropuntas.com/visita-tecnica`.
-  2. **Código QR Vectorial:** Matriz QR generada directamente en vectores (módulos rectangulares precisos sin compresión raster ni artefactos pixelados) que codifique la URL oficial de agendamiento `https://cal.com/cuatropuntas.com/visita-tecnica`, permitiendo el escaneo instantáneo con la cámara del celular desde la hoja impresa o en pantalla.
-  3. **Instrucción de Acción:** Texto explicativo invitando a escanear el código QR con el smartphone o hacer clic en el botón.
-
----
-
-### 2.3. Preservación y Cero Regresiones
-
-- **[EARS-020-08] Invariabilidad del Motor de Cálculo y Reglas de Negocio:**  
-  El sistema **DEBE** mantener intactas las funciones `calculateQuote`, `analyzeRemodelingSpaces`, las matrices de precios (UF/m² y recintos húmedos), los factores de descuento DOM y los multiplicadores de terminaciones definidos en `api/quote.js`.
-
-- **[EARS-020-09] Continuidad de Notificaciones Administrativas y Persistencia:**  
-  El sistema **DEBE** seguir ejecutando concurrentemente:
-  1. Persistencia preventiva y fail-safe en Google Sheets (`persistLeadToGoogleSheets`).
-  2. Despacho del correo de alerta comercial interna con botón 1-Touch WhatsApp a `contacto@cuatropuntas.com`.
-  3. Disparo de webhook / mensaje WhatsApp Graph API al teléfono de cierre comercial `+56 9 7909 2027` si el token está activo.
-
-- **[EARS-020-10] Verificación Automatizada y Preservación de Suite Global:**  
-  El sistema **DEBE** contar con una suite de pruebas automatizada `tests/quote-high-ticket-presentation.spec.js` que certifique:
-  - Generación del nuevo formato dinámico de subject del correo al cliente.
-  - Inclusión de los copys high-ticket (Art. 18 LGUC, Contrato a Suma Alzada, cupos mensuales limitados, Diagnóstico Técnico).
-  - Enlace oficial canónico a Cal.com (`https://cal.com/cuatropuntas.com/visita-tecnica`) y WhatsApp oficial (`+56 9 2738 4075`).
-  - Generación de un PDF de 1 sola página exacta sin desborde (`pageCount === 1`).
-  - Presencia del código QR vectorial y los 4 pasos metodológicos en el PDF.
-  - Aprobación del 100% de los 115 tests existentes sin roturas ni desajustes.
-
----
-
-## 3. Criterios de Aceptación Técnicos
-
-| ID | Criterio de Aceptación | Método de Validación |
+| Spec Fuente | Alcance Absorbido en Spec 020 | Reglas Obsoletas / Derogadas Purgadas |
 | :--- | :--- | :--- |
-| **AC-01** | El asunto del correo al cliente contiene emoji `📐`, "Diagnóstico y Presupuesto Preliminar", el tipo de obra y la comuna. | Test automatizado en `tests/quote-high-ticket-presentation.spec.js`. |
-| **AC-02** | El correo contiene el desglose de garantías del Art. 18 LGUC (10 años, 5 años, 3 años) y mención a Suma Alzada. | Test unitario / regex sobre HTML generado. |
-| **AC-03** | El correo contiene el enlace oficial `https://cal.com/cuatropuntas.com/visita-tecnica` y WhatsApp `56927384075`. | Aserción estricta en suite de tests. |
-| **AC-04** | El PDF generado en memoria tiene estrictamente 1 página Letter para todas las tipologías (incluyendo Quinchos y Remodelaciones). | Inspección de buffers con `pdf-parse` o contador de páginas en buffer PDFKit. |
-| **AC-05** | El PDF incorpora el bloque de Garantías (Art. 18 LGUC), la Metodología en 4 Pasos y un QR vectorial legible. | Verificación de streams y tests de no-regresión. |
-| **AC-06** | Todos los 115 tests existentes de la suite Playwright pasan al 100% (`115 passed`). | Ejecución de `npx playwright test`. |
-| **AC-07** | `node -c api/quote.js` compila limpiamente sin errores sintácticos. | Ejecución de `node -c api/quote.js`. |
+| **`020` (Base)** | Narrativa High-Ticket B2C (Contrato a Suma Alzada, Garantía Art. 18 LGUC 10/5/3 años, Diagnóstico de Factibilidad en Terreno, cupos mensuales limitados 3–4 faenas/mes, FAQ embebida), PDF 1 sola página Letter, Metodología en 4 Pasos, botón clickable Cal.com y QR vectorial `api/_qrMatrix.js`. | • **Derogado `EARS-020-03`** (botón secundario de WhatsApp `+56 9 2738 4075` en el correo Día 0 al cliente), reemplazado por la política Anti-Loop estricta de `022`.<br>• Ajustado el título `"4. Metodología de Ejecución en 4 Pasos"` al formato real vigente sin prefijo numérico (`"Metodología de Ejecución en 4 Pasos"`). |
+| **`022`** | Política Anti-Loop Día 0 en PDF y `mailToClient` (cero `wa.me`, "WhatsApp" ni teléfonos móviles), espaciado vertical dinámico `heightOfString + 3` en Sección 3 del PDF, cierre institucional con `contacto@cuatropuntas.com` y preservación de `adminReplyWaUrl` en `mailToAdmin`. | • Ajustada la numeración de cierre de `EARS-022-03` (`"5. Siguiente Paso..."`) al texto real vigente en producción: `"4. Siguiente Paso — Visita Técnica en Terreno"` (sin duplicación al ir tras `"Metodología de Ejecución en 4 Pasos"` sin número).<br>• La leyenda `#qTelefono` en frontend se absorbió en `Spec 002`. |
+| **`013` / `014` (Salidas)** | Bloques condicionales `Alcance Específico de Partidas (Quincho / Terraza \| Remodelación)` en PDF, `Alcance Técnico de Partidas` en `mailToClient` y fila `Notas Alcance` en `mailToAdmin`. | • Lógica de cálculo y reglas semánticas consolidadas en `Spec 001`. |
+| **`029` / `029.1` (Salidas)** | Uso de `commercial.sistemaComercial`, supresión de `"1 piso"` en Quincho/Remodelación, `"Ubicación: 2º Piso (Sobreelevación)"` / `"1º Piso (Extensión)"` en Ampliación, `proyectoResumen` y `adminBadge` en `mailToAdmin`, `adminReplyWaUrl` y alerta WhatsApp admin. | • Función pura `resolveCommercialLabels` consolidada en `Spec 001`. |
+| **`035` (Salidas)** | Inyección de `permisosData.badgePdf`, `gestionPdf`, `step4Pdf` y `notePdf` (ciclo completo hasta Recepción Final Definitiva + cláusula de exclusión, o solo ejecución `-6%`) en PDF y `mailToClient`. | • Reglas globales web/blog/agentes permanecen en `Spec 035`. |
+| **`031 (ex-036)` (Salidas)** | Nota estimativa prudente condicional en PDF y `mailToClient` cuando `factorComuna > 1`, sin porcentajes, nombres de anillos ni comparaciones territoriales. | • Purga pública global del sitio permanece en `Spec 031`. |
+| **`039` (Salidas)** | Función exportada `generateAdminEmailData`, sanitización `escapeHtml`/`sanitizeHeaderValue`/`neutralizeWhatsAppText`, banner `solicitaVisita` y observaciones escapadas en `mailToClient`, **exclusión de `notas` libres en el PDF** (`pageCount === 1`), bloque `[VISITA TÉCNICA]` + adjuntos + `driveFolderUrl` exclusivo para `mailToAdmin` y alerta WhatsApp al `56979092027`. | • Infraestructura Drive/Apps Script y UI de carga permanecen en `Spec 039`. |
+
+---
+
+## 1. Resumen Ejecutivo y Política Anti-Loop por Fase del Embudo
+
+Esta especificación gobierna los cuatro entregables transaccionales generados por `api/quote.js` en el momento de la cotización (**Día 0**):
+1. **Ficha Técnica PDF** (`generatePdfBuffer` + `api/_qrMatrix.js`), adjunta a ambos correos.
+2. **Correo Transaccional High-Ticket al Cliente** (`generateEmailData` / `mailToClient`).
+3. **Correo Interno de Alerta Comercial** (`generateAdminEmailData` / `mailToAdmin` hacia `contacto@cuatropuntas.com`).
+4. **Alerta Instantánea WhatsApp al Administrador** (Meta Graph API hacia `56979092027`).
+
+### Convivencia Explícita: Anti-Loop Día 0 (`Spec 020`) vs. Nurturing Día 3 / Día 7 (`Spec 038`)
+
+- **Entregables Día 0 al Cliente (esta Spec — PDF y `mailToClient`):** Rige el **Anti-Loop estricto**. Queda terminantemente PROHIBIDO incluir enlaces `wa.me`, la palabra `"WhatsApp"` o teléfonos móviles (`+56 9...`). El único llamado a la acción comercial inmediato es agendar en Cal.com (`https://cal.com/cuatropuntas.com/visita-tecnica`), complementado con consultas asíncronas a `contacto@cuatropuntas.com`.
+- **Seguimiento Nurturing Día 3 y Día 7 (`Spec 038`):** Los correos posteriores de nurturing sí pueden ofrecer soporte consultivo vía WhatsApp oficial (`+56 9 2738 4075`) porque el agente conversacional blindado (`Spec 037`, `lib/agent-consultor.js`) hidrata el estado desde Redis/KV, reconoce `hasQuoted === true` y responde dudas técnicas avanzadas sin devolver al cliente al cotizador web.
+- **Canal Interno Comercial (esta Spec — `mailToAdmin` y alerta WhatsApp):** Conserva intactos el botón **1-Touch WhatsApp** (`adminReplyWaUrl`) y la alerta automática al número de cierre humano `+56 9 7909 2027` (`56979092027`).
+
+---
+
+## 2. Requisitos Funcionales en Notación EARS
+
+### 2.1. Ficha Técnica PDF en 1 Página Letter (`generatePdfBuffer` + `api/_qrMatrix.js`)
+
+- **[EARS-020-01] Restricción Estricta de 1 Sola Página Letter y Exclusión de Notas Libres:**
+  - `generatePdfBuffer` **DEBE** maquetar todo el documento dentro de **una única página tamaño Letter** (`612 × 792 pt`, márgenes de `45 pt`, ancho útil `522 pt`, `pageCount === 1`) para las 4 tipologías, incluso cuando existan notas condicionales de Quinchos o Remodelaciones y `factorComuna > 1`.
+  - Para garantizar `pageCount === 1` (`Spec 039`), las observaciones libres del lead (`notas` / `#qNotas`) **NO DEBEN** renderizarse en el PDF.
+- **[EARS-020-02] Encabezado, Datos del Cliente y Saneamiento Anti-Loop (`ex-Spec 022`):**
+  - El PDF **NO DEBE** contener ningún número telefónico móvil (`+56 9...`), enlace `wa.me` ni mención a WhatsApp en ninguna sección.
+  - La cabecera **DEBE** incluir barra terracota `#c05621`, marca `CONSTRUCTORA CUATROPUNTAS`, fecha de emisión `es-CL`, `Validez referencia: 30 días`, título `DIAGNÓSTICO Y ESTIMACIÓN REFERENCIAL DE PROYECTO` y línea de cliente sin teléfono: `Cliente: ${nombre}   |   Email: ${email}   |   Santiago de Chile`.
+  - El pie de página (`y = 718 / 726`) **DEBE** consignar únicamente: `Constructora Cuatropuntas SpA · Santiago de Chile · www.cuatropuntas.com · contacto@cuatropuntas.com · Documento técnico referencial conforme a Ley 21.305 y LGUC.`
+- **[EARS-020-03] Sección 1 — Parámetros Técnicos Coherentes (`ex-Spec 029 / 029.1 / 035`):**
+  - Bajo `"1. Parámetros Técnicos del Proyecto"`, la tarjeta (`cardHeight = 64` con `espacios_remodelar`, `52` sin ellos) **DEBE** mostrar:
+    - `Tipo de Obra`, `Recintos` (solo si `espacios_remodelar` existe) y `Sistema Constructivo: ${commercial.sistemaComercial}`.
+    - `Superficie`: `${areaNum} m²` sin pisos en Quincho/Remodelación (`commercial.noPisos`); `${areaNum} m² (Ubicación: ${commercial.pisosComercial})` en Ampliación; `${areaNum} m² (${pisosNum} piso(s))` en Casa Nueva.
+    - `Sector / Ubicación: ${comunaHuman}`, `Estado Planos / DOM: ${permisosData.badgePdf}`, `Modalidad: Llave en Mano Integral a Suma Alzada` y `Alcance DOM: ${permisosData.gestionPdf}`.
+- **[EARS-020-04] Sección 2 — Rango UF y Nota Prudente Condicional (`ex-Spec 031/036`):**
+  - Bajo `"2. Estimación Económica Referencial (Sin IVA)"`, renderizar `${minUF} UF  —  ${maxUF} UF (sin IVA)`.
+  - **CUANDO** `factorComuna > 1`, el subtítulo de la caja de precio **DEBE** desplegar la nota prudente: `"Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago."` sin mencionar porcentajes, anillos ni comparaciones con otras comunas.
+  - **CUANDO** `factorComuna <= 1`, desplegar `"Presupuesto definitivo cerrado a suma alzada sujeto a evaluación técnica en terreno."`.
+- **[EARS-020-05] Sección 3 — Garantía y Seguridad Contractual con Espaciado Dinámico (`ex-Spec 022`):**
+  - Bajo `"3. Garantía y Seguridad Contractual (Art. 18 LGUC)"`, renderizar 3 viñetas sintetizadas (Contrato a Suma Alzada, Garantía Legal Art. 18 LGUC 10/5/3 años y Protocolo ante Preexistencias diferenciado para Remodelación vs. obra nueva/exterior).
+  - El cursor vertical **DEBE** avanzar dinámicamente mediante `curY += doc.heightOfString(bullet, { width: 522, lineGap: 1.5 }) + 3`, previniendo cualquier solapamiento tipográfico en visores PDF.
+- **[EARS-020-06] Metodología en 4 Pasos y Notas de Alcance Condicionales (`ex-Spec 013 / 014 / 035`):**
+  - Renderizar el bloque titulado `"Metodología de Ejecución en 4 Pasos"` (sin prefijo numérico) con 4 tarjetas horizontales (`1. Diagnóstico`, `2. Presupuesto`, `3. Contrato`, `4. Recepción` usando `permisosData.step4Pdf`).
+  - **CUANDO** `notasAlcance.length > 0`, renderizar `"Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):"` avanzando cada viñeta con `doc.heightOfString(..., { width: 505, lineGap: 1 }) + 2`.
+- **[EARS-020-07] Sección 4 — CTA Interactivo Cal.com y Código QR Vectorial (`api/_qrMatrix.js`):**
+  - Renderizar `"4. Siguiente Paso — Visita Técnica en Terreno"` con botón terracota `#c05621` (`AGENDAR VISITA TÉCNICA A TERRENO`) y anotación nativa `doc.link(45, ctaY, 325, 32, calendarUrl)`, texto `"Consultas y coordinación directa a contacto@cuatropuntas.com"` y un **Código QR Vectorial** (`58 × 58 pt`, `#1a365d`) trazado con rectángulos exactos desde `generateQrMatrix(calendarUrl)` en `api/_qrMatrix.js` (implementación pura JS sin dependencias externas, corrección de errores nivel `M`).
+
+### 2.2. Correo Transaccional High-Ticket al Cliente (`generateEmailData` / `mailToClient`)
+
+- **[EARS-020-08] Asunto Dinámico Sanitizado:** `mailToClient.subject` **DEBE** generarse con `sanitizeHeaderValue(\`📐 Diagnóstico y Presupuesto Preliminar: ${tipo} en ${cleanComuna} — Cuatropuntas\`, 180)`, adjuntando el PDF como `Cotizacion_Cuatropuntas_${firstName}_${tipo.replace(/\s+/g, '_')}.pdf`.
+- **[EARS-020-09] Ficha Técnica HTML, Coherencia Comercial y Sanitización (`ex-Spec 029 / 035 / 031(ex-036) / 039`):**
+  - Todo dato dinámico del usuario (`firstName`, `tipo`, `comunaHuman`, `espacios_remodelar`, `terminaciones`, `sistemaComercial`, `notas`) **DEBE** escaparse con `escapeHtml`.
+  - La tabla `Ficha de Estimación Referencial` **DEBE** incluir:
+    - Fila `Proyecto:`: `${safeTipo} (${areaNum} m²)` si `commercial.noPisos`; `Ampliación (${areaNum} m² - Ubicación: ${commercial.pisosComercial})` si `commercial.isAmpliacion`; `${safeTipo} (${areaNum} m² - ${commercial.pisosComercial})` en Casa Nueva.
+    - Fila opcional `Recintos a remodelar:` cuando `espacios_remodelar` no esté vacío.
+    - Fila `Sistema Constructivo:`: `${safeSistemaComercial} (${safeTerminaciones})`.
+    - Filas `Sector de la obra:`, `Planos / Permiso DOM:` (`permisosData.label`) e `Inversión Estimada:` (`${minUF} a ${maxUF} UF (sin IVA)`).
+    - Pie de tabla con `Alcance Municipal DOM: ${permisosData.notePdf}` y, solo si `factorComuna > 1`, la nota estimativa prudente sin anillos ni porcentajes.
+  - **CUANDO** `solicitaVisita === true`, mostrar banner naranja confirmando registro de la solicitud de visita técnica. **CUANDO** existan `notas`, mostrar caja `"Observaciones registradas en tu solicitud:"` escapada. **CUANDO** `notasAlcance.length > 0`, mostrar bloque `"Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})"`.
+  - **NUNCA** exponer `driveFolderUrl`, `folderId` ni rutas internas de Google Drive al cliente.
+- **[EARS-020-10] Narrativa High-Ticket, FAQ y CTA Único Anti-Loop Día 0 (`ex-Spec 022`):**
+  - El cuerpo HTML **DEBE** incluir:
+    1. Validación inicial declarando ejecución **100% *in situ***.
+    2. Bloque `Compromiso Cero Sobrecostos y Garantía Legal Art. 18 LGUC` (Contrato a Suma Alzada, 10 años estructura / 5 años instalaciones / 3 años terminaciones, Protocolo Transparente ante Imprevistos diferenciado).
+    3. Cláusula honesta de capacidad operativa (`máximo de 3 a 4 faenas por mes`).
+    4. Explicación del `Diagnóstico Técnico de Factibilidad en Terreno`.
+    5. **Único CTA comercial:** botón `Agendar Visita Técnica a Terreno` hacia `https://cal.com/cuatropuntas.com/visita-tecnica` con horario `Lunes a Viernes de 09:00 a 18:30 hrs`. Prohibido incluir `wa.me`, `"WhatsApp"` o teléfonos móviles.
+    6. Bloque `Preguntas Frecuentes de Nuestros Clientes` (diagnóstico *in situ* sin prefabricados modulares, imprevistos, plazos orientativos diferenciados y subsidio MINVU DS1/DS49).
+
+### 2.3. Notificaciones Internas Comerciales (`generateAdminEmailData` y Alerta WhatsApp Admin)
+
+- **[EARS-020-11] Correo Interno al Administrador (`generateAdminEmailData` / `mailToAdmin` — ex-Spec 022 / 029 / 039):**
+  - Destinado a `contacto@cuatropuntas.com` con copia adjunta `Copia_Cotizacion_${nombre}.pdf`.
+  - `subject` sanitizado (máx. 220 chars): `${solicitaVisita ? '[VISITA TÉCNICA] ' : ''}NUEVA COTIZACIÓN WEB: ${cleanNombre} (${commercial.proyectoResumen} - ${minUF}-${maxUF} UF) [${permisosData.badgeShort}] - ${cleanComunaShort}`.
+  - Tabla con todos los campos escapados (`escapeHtml`): `Nombre`, `Email`, `Teléfono`, `Proyecto: ${commercial.proyectoResumen}`, `Recintos Remodelar` (si aplica), `Terminaciones`, `Ubicación`, `Estado DOM / Planos: ${permisosData.adminBadge}`, `Rango UF`, `Observaciones Lead` (si aplica) y `Notas Alcance` (si aplica).
+  - **CUANDO** `solicitaVisita === true`, incluir bloque `[SOLICITA VISITA TÉCNICA EN TERRENO]` con listado escapado de hasta 10 adjuntos declarados y botón `"Abrir Carpeta en Google Drive"` apuntando a `driveResult.folderUrl` (solo si aprueba `isSafeDriveUrl`), o aviso interno discreto ante degradación/ausencia de Drive.
+  - Conservar íntegro el botón **1-Touch WhatsApp** (`ESCRIBIR A ${safeFirstName} POR WHATSAPP`) apuntando a `adminReplyWaUrl` (`https://wa.me/${formattedClientPhone}?text=...`), con saludo pre-redactado que cita `commercial.proyectoResumen` (sin `"1 piso"` en Quincho/Remodelación).
+- **[EARS-020-12] Alerta WhatsApp Instantánea al Administrador (`56979092027`):**
+  - **CUANDO** `process.env.WHATSAPP_TOKEN` esté presente, despachar mensaje vía Meta Graph API `v20.0` (`WHATSAPP_PHONE_NUMBER_ID || "1243578125508024"`) exclusivamente hacia `56979092027` con `AbortController` timeout de **`2000 ms`** (fail-safe).
+  - Incluir encabezado `*NUEVA COTIZACIÓN WEB CUATROPUNTAS*` (+ ` [VISITA TÉCNICA]` si aplica), nombre neutralizado (`neutralizeWhatsAppText(nombre, 80)`), teléfono, email, `commercial.proyectoResumen`, sector, `permisosData.adminBadge`, rango UF, estado de visita técnica + conteo de adjuntos + `driveFolderUrl` seguro (si existe), notas neutralizadas/truncadas (`<= 350` caracteres) y enlace directo `https://wa.me/${formattedClientPhone}`.
+
+---
+
+## 3. Criterios de Aceptación Verificables
+
+1. **Sintaxis Limpia:** `node -c api/quote.js && node -c api/_qrMatrix.js` finalizan con código `0`.
+2. **Presentación High-Ticket y Anti-Loop Día 0 (`tests/quote-high-ticket-presentation.spec.js`):**
+   - `mailToClient.subject` cumple el patrón `📐 Diagnóstico y Presupuesto Preliminar: {tipo} en {comuna} — Cuatropuntas`.
+   - `mailToClient.html` contiene Suma Alzada, Art. 18 LGUC (10/5/3 años), cupos de 3 a 4 faenas/mes, Diagnóstico en Terreno, CTA único a `https://cal.com/cuatropuntas.com/visita-tecnica` y **cero** menciones a `wa.me`, `whatsapp` o teléfonos móviles `+56 9...`.
+   - El PDF generado tiene estrictamente **`pageCount === 1`** en las 4 tipologías, contiene `"Metodología de Ejecución en 4 Pasos"`, `"4. Siguiente Paso — Visita Técnica en Terreno"`, QR vectorial y **cero** teléfonos móviles o menciones a WhatsApp.
+   - Las viñetas de la Sección 3 del PDF avanzan con espaciado dinámico (`heightOfString + 3`) sin solapamientos.
+3. **Coherencia Comercial (`tests/spec-029-traduccion-humana-coherencia-comercial.spec.js`):** PDF, `mailToClient`, `mailToAdmin` y `adminReplyWaUrl` muestran `sistemaComercial`, suprimen `"1 piso"` en Quincho/Remodelación y despliegan `"Ubicación: 2º Piso (Sobreelevación)"` / `"1º Piso (Extensión)"` en Ampliación.
+4. **Confidencialidad Territorial (`tests/spec-036-ocultar-anillos-publicos.spec.js`):** PDF y `mailToClient` incluyen la nota estimativa prudente únicamente cuando `factorComuna > 1`, sin porcentajes ni nombres de anillos, manteniendo `pageCount === 1`.
+5. **Visita Técnica, Escaping y Aislamiento Drive (`tests/spec-039-cotizador-drive-visita.spec.js`):** `generateAdminEmailData` escapa payloads XSS, incluye `[VISITA TÉCNICA]` y `driveFolderUrl` solo para admin; `mailToClient` y el PDF jamás exponen `driveFolderUrl`, y el PDF excluye `notas` libres preservando `pageCount === 1`.
+6. **Higiene SSOT:** Destino de alerta admin fijado únicamente en `56979092027`; cero apariciones del número purgado `63482439`.

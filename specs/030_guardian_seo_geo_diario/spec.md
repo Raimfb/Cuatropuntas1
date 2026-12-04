@@ -2,6 +2,10 @@
 **Feature ID:** `030_guardian_seo_geo_diario`  
 **Metodología:** Spec-Driven Development (SDD) / EARS  
 **Estado:** IMPLEMENTED  
+**Última consolidación:** 2026-12-03  
+**Specs absorbidas:** `030_guardian_seo_geo_diario`, `REQ-040-02` (de `040_migracion_modelos_gemini_3_5`)  
+**Suites de pruebas:** `tests/spec-030-guardian-seo-geo.spec.js`  
+**Archivos gobernados:** `scripts/seo-geo-guardian.js`, `.github/workflows/seo-geo-guardian.yml`  
 
 ---
 
@@ -26,11 +30,10 @@ Implementar un **Agente Guardián SEO / GEO Diario** autónomo (`scripts/seo-geo
   * Error de sintaxis JSON en cualquier bloque `<script type="application/ld+json">` de las páginas principales.
   * Discrepancia entre los precios declarados en `Offer` / `AggregateOffer` y la Matriz Oficial SSOT (`19 UF` Casa Nueva, `22 UF` Ampliación, `11` a `13 UF` Remodelación, `12 UF` Quincho).
 - **`ADVERTENCIA` (No bloqueante / Informativo en Summary):**
-  * Latencia elevada en respuestas HTTP (> 4.000 ms).
   * Clave `GEMINI_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY` ausente o límite de cuota temporal durante el probing AEO/GEO de Capa 3.
   * Oportunidades de mejora semántica detectadas durante el probing consultivo de Gemini.
 - **`OK` (Saludable):**
-  * Verificación superada cumpliendo el 100% de las reglas técnicas y de negocio SSOT.
+  * Verificación superada cumpliendo el 100% de las reglas técnicas y de negocio SSOT. Cada chequeo HTTP de Capa 1 registra la latencia medida (`latencyMs`) en el diagnóstico informativo sin disparar alerta `CRÍTICO` ni `ADVERTENCIA` por umbral de latencia.
 
 ---
 
@@ -64,8 +67,8 @@ Implementar un **Agente Guardián SEO / GEO Diario** autónomo (`scripts/seo-geo
 
 ### 3.3. Capa 3: Probing AEO/GEO con Gemini API y Alertas sin Falsos Positivos
 
-- **[EARS-030-05] Probing Consultivo AEO/GEO con Gemini API:**  
-  * **Si** está definida la variable `GEMINI_API_KEY` o `GOOGLE_GENERATIVE_AI_API_KEY`, el sistema **DEBE** ejecutar 2 consultas de comprador real en la Región Metropolitana (1. Ampliación de segundo piso en Santiago y 2. Construcción de quincho llave en mano en la RM) evaluando la claridad de citación y oportunidades de contenido para Constructora Cuatropuntas SpA.
+- **[EARS-030-05] Probing Consultivo AEO/GEO con Gemini API (incl. `REQ-040-02`):**  
+  * **Si** está definida la variable `GEMINI_API_KEY` o `GOOGLE_GENERATIVE_AI_API_KEY`, el sistema **DEBE** invocar el modelo `process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'` (sin dependencias de modelos Gemini heredados deprecados) para ejecutar 2 consultas de comprador real en la Región Metropolitana (1. Ampliación de segundo piso en Santiago y 2. Construcción de quincho llave en mano en la RM) evaluando la claridad de citación y oportunidades de contenido para Constructora Cuatropuntas SpA.
   * **Si** la API Key no está configurada o la API externa experimenta un error transitorio de red/cuota, el sistema **DEBE** registrarlo como `ADVERTENCIA` informativa sin provocar un fallo `CRÍTICO` falso positivo.
 
 - **[EARS-030-06] Despacho de Alertas Ejecutivas y Modo `--dry-run`:**  

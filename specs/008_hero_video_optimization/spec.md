@@ -1,9 +1,15 @@
 # Feature Specification: 008 - Hero Video Optimization & LCP Performance
 **Feature ID:** `008_hero_video_optimization`  
-**Estado:** DRAFT / PENDING REVIEW  
+**Estado:** IMPLEMENTED  
+**Última consolidación:** 2026-12-03  
+**Specs absorbidas:** Ninguna (spec independiente vigente)  
+**Suites de pruebas:** `tests/hero-video.spec.js`  
+**Archivos gobernados:** `public/hero-timelapse.mp4`, `public/hero-poster.webp`, `public/index.html`  
 **Autor:** Antigravity (Lead AI Solutions Architect)  
 **Metodología:** SDD (EARS Notation - Easy Approach to Requirements Syntax)  
 **Documento Fuente:** [`AGENTS.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/AGENTS.md)
+
+> **Nota de Métricas Reales en Producción (Certificadas):** La transcodificación final desplegada alcanzó resolución **`960x540`** (16:9, H.264 sin audio, `+faststart`), con peso definitivo de **`2.09 MB < 2.5 MB`** (`2,190,342` bytes) para `public/hero-timelapse.mp4` y **`72.29 KB < 80 KB`** (`74,026` bytes) para `public/hero-poster.webp`, cumpliendo todos los umbrales LCP/CLS con 3/3 pruebas aprobadas en `tests/hero-video.spec.js`.
 
 ---
 

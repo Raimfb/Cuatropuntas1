@@ -1,7 +1,7 @@
 # Plan Técnico de Implementación: Spec 021 - Automatización y Blindaje de Parámetros Operativos en Cal.com
 **Feature ID:** `021_calcom_booking_limits_automation`  
 **Metodología:** Spec-Driven Development (SDD)  
-**Estado:** DRAFT / UNDER REVIEW  
+**Estado:** IMPLEMENTED  
 
 ---
 
@@ -111,7 +111,7 @@ Se diseñará una suite de pruebas rigurosa que cubra:
 2. **Validación de Parámetros:**
    - El payload generado debe contener exactamente `minimumBookingNotice: 1440`.
    - El payload generado debe contener `afterEventBuffer: 45`.
-   - La ventana de reserva debe estructurarse con `type: 'calendarDays'`, `value: 14`, `rolling: false`.
+   - La ventana de reserva debe estructurarse con `type: 'calendarDays'`, `value: 14`, `rolling: true`.
 3. **Manejo de Secretos:**
    - Verificación de que la API Key se extrae de variables de entorno y nunca se expone en logs de terminal.
    - Verificación de salida limpia (código 0) ante ausencia de `CAL_API_KEY`.

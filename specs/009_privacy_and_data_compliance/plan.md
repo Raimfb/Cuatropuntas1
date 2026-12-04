@@ -1,6 +1,6 @@
 # Technical Plan: 009 - Privacy Policy & Personal Data Compliance
 **Feature ID:** `009_privacy_and_data_compliance`  
-**Estado:** DRAFT / PENDING REVIEW  
+**Estado:** IMPLEMENTED  
 **Ficheros Objetivo:**  
 - [`public/privacidad.html`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/public/privacidad.html) (Nueva página legal canónica)
 - [`public/quote-wizard.js`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/public/quote-wizard.js) (Micro-copy de consentimiento en Paso 3)

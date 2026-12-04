@@ -1,6 +1,7 @@
 ﻿# Plan Técnico de Arquitectura: Spec 005 - Sistema de Comentarios y Captura de Leads para Email Marketing
 **Feature ID:** `005_blog_comments_and_leads`  
-**Estado:** PENDING APPROVAL  
+**Estado:** IMPLEMENTED  
+**Última consolidación:** 2026-12-03  
 
 ---
 
