@@ -4,7 +4,7 @@ const { getFactorComuna, getPermisosData } = require('./quote');
 const TARIFAS_BASE_SSOT = {
   casa_nueva: { metalcom: 19, sip: 21, albanileria: 25, label: 'Casa Nueva Llave en Mano (1 Piso)' },
   segundo_piso: { metalcom: 22, sip: 24, albanileria: 27, label: 'Segundo Piso / Ampliación' },
-  quincho: { metalcom: 12, sip: 14, albanileria: 15, label: 'Quincho y Terraza' },
+  quincho: { metalcom: 12, albanileria: 15, label: 'Quincho y Terraza' },
   remodelacion: { metalcom: 11, sip: 13, albanileria: 13, label: 'Remodelación Integral' }
 };
 
@@ -13,7 +13,7 @@ const COTIZAR_INPUT_SCHEMA = {
   type: "object",
   properties: {
     metros_cuadrados: { type: "number", description: "Superficie estimada en m² (obras <40 m² aplican +8% por escala)." },
-    materialidad: { type: "string", enum: ["metalcom", "sip", "albanileria"] },
+    materialidad: { type: "string", enum: ["metalcom", "sip", "albanileria"], description: "Sistema constructivo (en quinchos solo metalcom o albanileria)." },
     tipo_proyecto: {
       type: "string",
       enum: ["casa_nueva", "segundo_piso", "quincho", "remodelacion"],
@@ -130,9 +130,37 @@ module.exports = async (req, res) => {
       if (toolName === 'cotizar_construccion') {
         const m2 = Math.max(1, Number(args.metros_cuadrados) || 50);
         const matKey = String(args.materialidad || 'metalcom').toLowerCase().trim();
-        const matNorm = matKey === 'metalcon' ? 'metalcom' : (matKey === 'covintec' ? 'sip' : matKey);
+        const matNorm = matKey === 'metalcon' ? 'metalcom' : matKey;
         const tipoKey = String(args.tipo_proyecto || 'casa_nueva').toLowerCase().trim();
         const tipoConfig = TARIFAS_BASE_SSOT[tipoKey] || TARIFAS_BASE_SSOT.casa_nueva;
+        const cotizadorUrl = 'https://www.cuatropuntas.com/#cotizador';
+
+        if (!['metalcom', 'sip', 'albanileria'].includes(matNorm)) {
+          return res.status(200).json({
+            jsonrpc: "2.0",
+            id: id || 1,
+            result: {
+              content: [{
+                type: "text",
+                text: `Materialidad no válida. Sistemas vigentes: metalcom, sip o albanileria.${tipoKey === 'quincho' ? ' Los quinchos y terrazas se cotizan solo en metalcom (12 UF/m²) o albanileria (15 UF/m²) netos (+IVA).' : ''} Cotizador: ${cotizadorUrl}`
+              }]
+            }
+          });
+        }
+
+        if (tipoKey === 'quincho' && matNorm === 'sip') {
+          return res.status(200).json({
+            jsonrpc: "2.0",
+            id: id || 1,
+            result: {
+              content: [{
+                type: "text",
+                text: `Los quinchos y terrazas se cotizan únicamente en metalcom (desde 12 UF/m²) o albanileria (desde 15 UF/m²) netos (+IVA); no existe tarifa en panel SIP. Cotizador: ${cotizadorUrl}`
+              }]
+            }
+          });
+        }
+
         const tarifaBase = tipoConfig[matNorm] || tipoConfig.metalcom;
 
         const factorEscala = m2 < 40 ? 1.08 : 1.00;

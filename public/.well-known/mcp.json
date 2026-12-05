@@ -29,7 +29,7 @@
                 "sip",
                 "albanileria"
               ],
-              "description": "Sistema constructivo deseado"
+              "description": "Sistema constructivo deseado (en quinchos solo metalcom o albanileria)"
             },
             "tipo_proyecto": {
               "type": "string",

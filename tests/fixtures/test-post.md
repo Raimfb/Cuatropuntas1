@@ -38,7 +38,7 @@ A continuación presentamos una tabla comparativa de costos directos y plazos t�
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Comportamiento Térmico |
 | :--- | :--- | :--- | :--- |
 | Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Óptimo con lana 80mm |
-| Panel SIP / Covintec | Desde 21 UF/m² | 3 a 5 meses | Muy Alto (núcleo EPS) |
+| Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Muy Alto (núcleo EPS) |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Inercia térmica alta |
 
 > **Regla técnica:** La estructura de perfiles estructurales (C y U) debe calcularse según la norma NCh427 y complementarse con arriostramientos en cruz de San Andrés para absorber esfuerzos de corte de viento y sismo.

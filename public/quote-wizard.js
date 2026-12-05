@@ -117,7 +117,6 @@
             showSistema: true,
             sistemas: [
                 { value: "Metalcon", label: "Estructura en Pino Oregón / Madera Seleccionada" },
-                { value: "SIP", label: "Estructura Mixta con Cubierta Termoaislada" },
                 { value: "Albanileria", label: "Perfilería de Acero y Albañilería a la Vista" }
             ],
             defaultSistema: 'Metalcon',

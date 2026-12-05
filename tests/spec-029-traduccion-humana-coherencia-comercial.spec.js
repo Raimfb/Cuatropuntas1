@@ -31,9 +31,9 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         expect(labelsQuincho.permisosData.adminBadge).toBe('Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)');
         expect(labelsQuincho.permisosData.badgeShort).toBe('Eval. en Terreno');
 
-        // 2. Quincho con SIP y Albañilería
+        // 2. Quincho solo admite Metalcom o Albañilería (materialidad SIP legacy se normaliza a Albañilería)
         const labelsSip = resolveCommercialLabels({ tipo: 'Quincho', sistema: 'SIP' });
-        expect(labelsSip.sistemaComercial).toBe('Estructura Mixta con Cubierta Termoaislada');
+        expect(labelsSip.sistemaComercial).toBe('Perfilería de Acero y Albañilería a la Vista');
 
         const labelsAlba = resolveCommercialLabels({ tipo: 'Quincho', sistema: 'Albanileria' });
         expect(labelsAlba.sistemaComercial).toBe('Perfilería de Acero y Albañilería a la Vista');

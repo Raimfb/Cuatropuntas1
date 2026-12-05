@@ -107,12 +107,15 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 | Tema | Conflicto detectado | Resolución (fuente más actualizada) |
 | :--- | :--- | :--- |
-| **Quinchos · Panel SIP** | `AGENTS.md` listaba solo Metalcom 12 / Albañilería 15; `Spec 031`, `api/quote.js`, `api/mcp.js` y WebMCP operan con **12 / 14 / 15** | Prevalece `Spec 031` + motor: se incorpora `Panel SIP / Covintec: 14 UF/m²` a `AGENTS.md` §3.3 y se documenta que la tabla visible publica los anclajes 12 y 15 |
+| **Catálogo de sistemas · paneles alternativos** | `api/quote.js`, `api/markdown.js`, `lib/knowledge-retriever.js`, `api/mcp.js` y documentos nombraban un panel alternativo de marca que la empresa no comercializa | **Decisión comercial 2026-12-04:** se retira por completo del catálogo. Los sistemas ofertados son solo **Metalcom, Panel SIP y Albañilería Armada** (`AGENTS.md` §3, `Spec 001`, `Spec 031` `EARS-031-09`) |
+| **Quinchos · Panel SIP** | `Spec 031`, `api/quote.js`, `api/mcp.js`, `api/chat.js`, `lib/whatsapp-ai.js` y WebMCP operaban con una tarifa intermedia en panel SIP para quinchos (hoy derogada) | **Decisión comercial 2026-12-04:** queda derogada. Quinchos y terrazas se cotizan **solo Metalcom 12** y **Albañilería 15**. Motor normaliza a Albañilería, MCP informa que no existe tarifa SIP, wizard ofrece 2 opciones y WebMCP publica `quincho: { metalcom: 12, albanileria: 15 }` |
 | **Rama `Mixto` del motor** | `AGENTS.md` agrupaba *Albañilería / Mixto*; `Spec 001` y `api/quote.js` usan `Mixto = 23` (casa nueva) y `25` (segundo piso) | Prevalece `Spec 001`: se documentan las ramas internas y se aclara que no se ofrecen en el cotizador web |
 | **Teléfono del funnel Meta** | `whatsapp_meta_funnel.md` atribuía el bot a `+56 9 7909 2027`; `AGENTS.md` §2 y `lib/meta-client.js` usan `+56 9 2738 4075` como captura y `…2027` como cierre humano | Prevalece `AGENTS.md` §2 + código: funnel → `56927384075`; alertas comerciales → `56979092027` |
 | **Lead Magnet** | `whatsapp_meta_funnel.md` y `api/notify.js` prometían un "Lead Magnet en Video" en `/video-recurso-educativo` (ruta inexistente) | Prevalece `Spec 033`: Lead Magnets = 2 guías DOM en PDF (`/guias/*.pdf`, ancla `#guias-dom`) |
 | **Host canónico** | `agent-card.json`, `ai-catalog.json` y `api-catalog` usaban `https://cuatropuntas.com` (307 → www) mientras el resto de `.well-known/*` usa `www` | Prevalece `AGENTS.md` §5 + `tests/agent-readiness.spec.js`: se normaliza a `https://www.cuatropuntas.com` (los identificadores `did:web` y `poppy_domains` conservan el dominio raíz) |
 | **Anclas de conversión** | `#cotizador` vs `#contacto` usadas indistintamente en documentos | Ambas son válidas y normativas por superficie (`AGENTS.md` §6.2): `#cotizador` para agentes/cuerpo de blog; `#contacto` para cintillos, PDFs y `llms*.txt`/`auth.md` |
+| **OAuth declarativo (`/api/auth/*`, `jwks.json`)** | `oauth-authorization-server` y `auth.md` publican endpoints de autorización sin función serverless detrás | **Decisión 2026-12-04:** se mantiene documentado como limitación conocida en `Spec 006` §4 **sin implementar**, para preservar los 2 slots libres de Vercel (`10/12`) |
+| **Alcance del blog** | Los posts pueden citar precios históricos y sistemas retirados | **Decisión 2026-12-04:** `public/blog/**` se mantiene **excluido** de `Spec 031`; la matriz vigente rige solo superficies comerciales y agénticas. La única referencia técnica a paneles alternativos fuera de alcance es la normalización de datos históricos en `scripts/import-historical-leads.js`, que los convierte a `SIP` |
 
 ---
 
@@ -120,8 +123,8 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 ```bash
 node -c api/quote.js                          # sintaxis de cada .js intervenido
-npx playwright test                           # 35 suites / 233 tests
+npx playwright test                           # 35 suites / 234 tests
 node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre producción
 ```
 
-**Estado de referencia 2026-12-04:** `node -c` 0 fallos · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` 4069 caracteres (≤ 4500) · digest `sha256` de Agent Skills sincronizado.
+**Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **234/234** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos solo `Metalcom 12` y `Albañilería 15` en motor, MCP, WebMCP, wizard y prompts (`T031.6`).

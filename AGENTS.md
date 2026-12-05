@@ -39,7 +39,7 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
 
 1. **Casas Nuevas Llave en Mano (1 Piso):**
    - Metalcom Estructural: desde **19 UF/m²**
-   - Panel SIP / Covintec: desde **21 UF/m²**
+   - Panel SIP: desde **21 UF/m²**
    - Albañilería Armada / Mixto: desde **25 UF/m²**
    - *Nota de motor (`Spec 001`):* `api/quote.js` conserva una rama interna `Mixto = 23 UF/m²` para esta tipología (no ofrecida en el cotizador web). La matriz pública y los JSON-LD publican **19 / 21 / 25**.
 2. **Segundos Pisos y Ampliaciones:**
@@ -47,11 +47,10 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
    - Panel SIP: desde **24 UF/m²**
    - Albañilería: desde **27 UF/m²**
    - *Nota de motor (`Spec 001`):* rama interna `Mixto = 25 UF/m²` (no ofrecida en el cotizador web). Matriz pública y JSON-LD: **22 / 24 / 27**.
-3. **Quinchos y Terrazas de Alto Estándar:**
+3. **Quinchos y Terrazas de Alto Estándar (solo 2 sistemas):**
    - Metalcom: desde **12 UF/m²**
-   - Panel SIP / Covintec: desde **14 UF/m²**
    - Albañilería en obra: desde **15 UF/m²**
-   - *Nota de despliegue (`Spec 031`):* el rango **12–15 UF/m²** es el SSOT completo (motor, WebMCP `quincho: { metalcom: 12, sip: 14, albanileria: 15 }` y MCP). La tabla visible de `/precios` y la landing de quinchos publican los anclajes Metalcom 12 y Albañilería 15.
+   - *Regla de catálogo (decisión comercial 2026-12-04):* en Quinchos y Terrazas **no existe** tarifa en Panel SIP ni en paneles alternativos de ninguna marca. Motor, MCP y WebMCP operan con `quincho: { metalcom: 12, albanileria: 15 }`; toda materialidad distinta de Metalcom se normaliza a Albañilería. Las tablas visibles de `/precios`, la landing de quinchos y el cotizador ofrecen exclusivamente esas 2 opciones.
    - **Alcance Base Incluido (Tarifa Paramétrica):** Cobertizo o techumbre estructural (madera o acero según diseño), piso de hormigón / radier afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico (madera estructural o albañilería afinada).
    - **Exclusiones Taxativas (A cubicar y presupuestar en terreno tras visita técnica):** Redes sanitarias (empalmes de agua potable, grifería, lavacopas y canalización de desagües a cámara de alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa adicional, muebles cerrados bajo mesón (puertas de madera, cajoneras o herrajes), cubiertas en piedra natural (granito, mármol o cuarzo) y spiedos motorizados u otros accesorios.
 4. **Remodelaciones Integrales (>25 m²):**
@@ -139,7 +138,7 @@ Ambos anclajes existen en `public/index.html` y están validados por pruebas; ca
 ### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
 ```bash
 node -c api/quote.js          # sintaxis de cada archivo .js intervenido
-npx playwright test           # suite completa (233 tests, 35 archivos)
+npx playwright test           # suite completa (234 tests, 35 archivos)
 node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
 ```
 * **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan.

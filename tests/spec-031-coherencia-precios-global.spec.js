@@ -52,7 +52,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
             { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Chicureo', permisos: 'Idea' }, expectedUF: '2421 UF', raised: true },
             { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Las Condes', permisos: 'Idea' }, expectedUF: '2503 UF', raised: true },
             { args: { metros_cuadrados: 60, materialidad: 'sip', tipo_proyecto: 'segundo_piso', comuna: 'Puente Alto', permisos: 'Planos' }, expectedUF: '1397 UF', raised: false },
-            { args: { metros_cuadrados: 25, materialidad: 'sip', tipo_proyecto: 'quincho', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '378 UF', raised: false },
+            { args: { metros_cuadrados: 25, materialidad: 'albanileria', tipo_proyecto: 'quincho', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '405 UF', raised: false },
             { args: { metros_cuadrados: 50, materialidad: 'albanileria', tipo_proyecto: 'remodelacion', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '650 UF', raised: false }
         ];
 
@@ -66,6 +66,12 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
                 expect(text).toContain('valor de suelo y lejanía de la urbe de Santiago');
             }
         }
+
+        // Quinchos no tienen tarifa en Panel SIP (decisión comercial 2026-12-04)
+        const quinchoSip = await invokeMcp('POST', { method: 'tools/call', id: 21, params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 25, materialidad: 'sip', tipo_proyecto: 'quincho', comuna: 'Puente Alto', permisos: 'Idea' } } });
+        const quinchoSipText = quinchoSip.payload.result.content[0].text;
+        expect(quinchoSipText).toMatch(/no existe tarifa en panel SIP/i);
+        expect(quinchoSipText).not.toContain('UF netos (+IVA)');
     });
 
     test('T031.2: Coherencia HTML, +IVA, reserva territorial, DOM y WebMCP en precios.html e index.html', async () => {
@@ -87,8 +93,8 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(preciosHtml).toContain('65 a 95 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
         expect(preciosHtml).toContain('90 a 160 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
 
-        // WebMCP en precios.html sincronizado (quincho.sip: 14, remodelacion.sip: 13)
-        expect(preciosHtml).toContain('quincho: { metalcom: 12, sip: 14, albanileria: 15 }');
+        // WebMCP en precios.html sincronizado (quincho: 12/15 sin SIP, remodelacion.sip: 13)
+        expect(preciosHtml).toContain('quincho: { metalcom: 12, albanileria: 15 }');
         expect(preciosHtml).toContain('remodelacion: { metalcom: 11, sip: 13, albanileria: 13 }');
         expect(preciosHtml).toContain('nota_condiciones:');
 
@@ -219,6 +225,42 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         const curateSrc = fs.readFileSync(path.join(baseDir, 'scripts', 'auto-curate-and-publish.js'), 'utf8');
         expect(curateSrc).toContain('prohibido exponer anillos logísticos o porcentajes territoriales por comuna');
         expect(curateSrc).toContain('+8% desde cero');
+    });
+
+    test('T031.6: Catálogo cerrado — sin paneles alternativos y quinchos solo Metalcom 12 / Albañilería 15', async () => {
+        const forbidden = /covintec/i;
+        const commercialSurfaces = [
+            'AGENTS.md',
+            'api/quote.js', 'api/mcp.js', 'api/markdown.js', 'api/chat.js',
+            'lib/whatsapp-ai.js', 'lib/agent-consultor.js', 'lib/knowledge-retriever.js',
+            'public/index.html', 'public/precios.html',
+            'public/servicios/casas-nuevas.html', 'public/servicios/segundos-pisos.html',
+            'public/servicios/quinchos.html', 'public/servicios/remodelaciones.html',
+            'public/subsidio-minvu-sitio-propio.html',
+            'public/llms.txt', 'public/llms-full.txt'
+        ];
+        for (const rel of commercialSurfaces) {
+            const content = fs.readFileSync(path.join(baseDir, rel), 'utf8');
+            expect(content, `${rel} no debe ofrecer paneles alternativos`).not.toMatch(forbidden);
+        }
+
+        // Quinchos: sin rama de 14 UF/m² ni opción SIP en motor, MCP y wizard
+        const quoteSrc = fs.readFileSync(path.join(baseDir, 'api', 'quote.js'), 'utf8');
+        expect(quoteSrc).not.toMatch(/baseUFm2 = 14/);
+        const mcpSrc = fs.readFileSync(path.join(baseDir, 'api', 'mcp.js'), 'utf8');
+        expect(mcpSrc).not.toMatch(/quincho:\s*\{[^}]*sip/);
+        const wizardSrc = fs.readFileSync(path.join(baseDir, 'public', 'quote-wizard.js'), 'utf8');
+        expect(wizardSrc).not.toContain('Estructura Mixta con Cubierta Termoaislada');
+
+        const preciosHtml = fs.readFileSync(path.join(baseDir, 'public', 'precios.html'), 'utf8');
+        expect(preciosHtml).toContain('quincho: { metalcom: 12, albanileria: 15 }');
+        expect(preciosHtml).not.toMatch(/sip:\s*14/);
+
+        // SDR: regla de catálogo cerrado, sin quinchos en Panel SIP
+        const waSrc = fs.readFileSync(path.join(baseDir, 'lib', 'whatsapp-ai.js'), 'utf8');
+        expect(waSrc).toContain('Catálogo Cerrado de Sistemas (Regla Prohibida)');
+        expect(waSrc).toContain('NO se ofrece en quinchos');
+        expect(waSrc).not.toMatch(/14 UF\/m² \+IVA quinchos/);
     });
 
 });

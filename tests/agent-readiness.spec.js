@@ -128,7 +128,7 @@ test.describe('Spec 006 & Spec 025: AI Agent Readiness & Discovery Tests', () =>
     // 1. Precios
     const preciosMd = runMd({ page: 'precios' });
     expect(preciosMd.out).toContain('Metalcom Estructural (Steel Frame):** desde **19 UF/m²**');
-    expect(preciosMd.out).toContain('Panel SIP / Covintec:** desde **21 UF/m²**');
+    expect(preciosMd.out).toContain('Panel SIP:** desde **21 UF/m²**');
     expect(preciosMd.out).toContain('Albañilería Armada / Mixto:** desde **25 UF/m²**');
     expect(preciosMd.out).toContain('Quinchos y Terrazas de Alto Estándar');
     expect(preciosMd.out).toContain('+56 9 2738 4075');

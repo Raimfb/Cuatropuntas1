@@ -200,7 +200,7 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 
 - **Metalcom Estructural (Steel Frame):** desde **19 UF/m²** (aprox. $722.000 CLP/m²)
   - Rápido, sismorresistente, montaje en seco, apto para Zona 3 RM.
-- **Panel SIP / Covintec:** desde **21 UF/m²** (aprox. $798.000 CLP/m²)
+- **Panel SIP:** desde **21 UF/m²** (aprox. $798.000 CLP/m²)
   - Máxima eficiencia térmica y aislación acústica continua sin puentes térmicos.
 - **Albañilería Armada / Mixto:** desde **25 UF/m²** (aprox. $950.000 CLP/m²)
   - Construcción sólida tradicional de alta inercia térmica y gran durabilidad.
@@ -326,7 +326,7 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
 ## Catálogo de Servicios y Tarifas Base (Netas +IVA)
 - **Casas Nuevas Llave en Mano (1 Piso):**
   - Metalcom Estructural: desde 19 UF/m²
-  - Panel SIP / Covintec: desde 21 UF/m²
+  - Panel SIP: desde 21 UF/m²
   - Albañilería Armada / Mixto: desde 25 UF/m²
 - **Segundos Pisos y Ampliaciones:**
   - Metalcom: desde 22 UF/m²

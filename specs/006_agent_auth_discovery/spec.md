@@ -64,7 +64,7 @@ Consolidar la capa de **Agent Readiness ("Agent-Native Level 5")** y descubrimie
 - **REQ-EARS-004 (Consistencia Cruzada en OAuth Authorization Server):** El archivo `public/.well-known/oauth-authorization-server` **DEBE** declarar `"poppy_domains": ["cuatropuntas.com"]` y `"revocation_endpoint": "https://www.cuatropuntas.com/api/auth/revoke"`.
 - **REQ-EARS-005 (Herramientas WebMCP Imperativas y Declarativas):** **MIENTRAS** un navegador o agente autónomo cargue `/`, `/precios` o `/blog`, la página **DEBE** registrar herramientas estructuradas WebMCP mediante la API imperativa (`document.modelContext.registerTool` / `navigator.modelContext.registerTool`) y mediante elementos HTML declarativos (`<form toolname="..." tooldescription="...">`).
 - **REQ-EARS-006 (Fidelidad SSOT en `cotizar_construccion` WebMCP):** La herramienta `cotizar_construccion` en WebMCP **DEBE** operar estrictamente con la Matriz Oficial de Precios (`AGENTS.md`, valores netos +IVA):
-  - Casas nuevas (1 piso): desde 19 UF/m² (Metalcom), 21 UF/m² (Panel SIP / Covintec), 25 UF/m² (Albañilería).
+  - Casas nuevas (1 piso): desde 19 UF/m² (Metalcom), 21 UF/m² (Panel SIP), 25 UF/m² (Albañilería).
   - Segundos pisos / ampliaciones: desde 22 UF/m² (Metalcom), 24 UF/m² (Panel SIP), 27 UF/m² (Albañilería).
   - Quinchos y terrazas: desde 12 UF/m² (Metalcom), 15 UF/m² (Albañilería).
   - Remodelaciones integrales (>25 m²): desde 11 UF/m² (ligera) y 13 UF/m² (sólida).
@@ -94,6 +94,6 @@ Consolidar la capa de **Agent Readiness ("Agent-Native Level 5")** y descubrimie
 
 Para evitar falsas expectativas en agentes que consuman `/.well-known/oauth-authorization-server` y `auth.md`:
 
-* El acceso real al servicio es **público y anónimo** (sin registro ni credenciales); no existe emisión de tokens. Los endpoints `authorization_endpoint`, `token_endpoint` y `revocation_endpoint` (`/api/auth/*`) y `/.well-known/jwks.json` se publican como **metadatos de descubrimiento declarativos**, requeridos por los escáneres de Agent Readiness, y no están implementados como funciones serverless (el proyecto opera en el límite **10/12** de Vercel Hobby).
+* El acceso real al servicio es **público y anónimo** (sin registro ni credenciales); no existe emisión de tokens. Los endpoints `authorization_endpoint`, `token_endpoint` y `revocation_endpoint` (`/api/auth/*`) y `/.well-known/jwks.json` se publican como **metadatos de descubrimiento declarativos**, requeridos por los escáneres de Agent Readiness, y no están implementados como funciones serverless (el proyecto opera en el límite **10/12** de Vercel Hobby). **Decisión 2026-12-04:** se mantienen documentados y sin implementar para preservar los 2 slots libres de Vercel.
 * `http-message-signatures-directory` publica `{ "keys": [] }`: no hay firmas HTTP verificables, sólo el documento de descubrimiento.
 * **Host canónico:** todas las URLs de servicio de `.well-known/*` usan `https://www.cuatropuntas.com` (el ápice `https://cuatropuntas.com` responde `307` hacia `www`). Los identificadores `did:web:cuatropuntas.com` y `poppy_domains: ["cuatropuntas.com"]` conservan el dominio raíz por convención del protocolo, no son URLs navegables.

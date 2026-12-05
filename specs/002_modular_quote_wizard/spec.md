@@ -2,7 +2,7 @@
 
 - **Feature ID:** `002_modular_quote_wizard`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-03`
+- **Última consolidación:** `2026-12-04`
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `016_polymorphic_quote_wizard`, `018_full_funnel_polymorphism`, `024_cotizador_4_categorias` (incl. `024.1`, `024.2`, `024.3`), y piezas UI de `013` (`#espaciosRemodelarContainer`, `#step3RemodelacionResumen`), `014` (`#step3QuinchoResumen`), `017` (guarda de idempotencia `wizardReady` y purga de `data-sistemas`/`SISTEMAS_DEFAULT`), `022` (leyenda `#qTelefono` sin promesa de WhatsApp), `029.1` (labels *"Intervención en..."* en Remodelación y 1º/2º piso en Ampliación), `035` (labels `#qPermisos` con Recepción Final Definitiva)
 - **Specs relacionadas (referencia cruzada):** `Spec 001` (motor `/api/quote`), `Spec 009` (enlace `/privacidad`), `Spec 020` (entregables PDF/Email), `Spec 035` (alcance DOM), **`Spec 039`** (controles de Paso 3 para notas libres, selector de visita técnica y carga directa de adjuntos a Drive)
@@ -38,7 +38,7 @@ Esta especificación define la arquitectura DRY, el polimorfismo de 3 pasos, el 
 | :--- | :--- | :--- | :--- | :--- |
 | **`showSistema`** | `true` | `true` | `true` | `true` |
 | **`sistemaLabel`** | `Sistema Constructivo` | `Sistema Constructivo (Ampliación 1º piso o Sobreelevación 2º piso)` | `Materialidad Actual de los Muros a Intervenir` | `Estructura y Techumbre del Cobertizo` |
-| **Opciones `#qSistema`** *(sin precios UF)* | • `Metalcon`: Metalcom Estructural (Acero Galvanizado)<br>• `SIP`: Panel SIP (Alta Eficiencia Termoacústica)<br>• `Albanileria`: Albañilería Tradicional / Hormigón | • `Metalcon`: Metalcom Estructural (Ideal 1º y 2º Piso)<br>• `SIP`: Panel SIP Termoacústico<br>• `Albanileria`: Albañilería / Estructura Mixta | • `Metalcon`: Intervención en Tabiquería Liviana (Volcanita / Metalcom / Madera)<br>• `Albanileria`: Intervención en Muros Sólidos (Ladrillo / Hormigón)<br>• `SIP`: Intervención en Estructura Mixta / Evaluar en terreno | • `Metalcon`: Estructura en Pino Oregón / Madera Seleccionada<br>• `SIP`: Estructura Mixta con Cubierta Termoaislada<br>• `Albanileria`: Perfilería de Acero y Albañilería a la Vista |
+| **Opciones `#qSistema`** *(sin precios UF)* | • `Metalcon`: Metalcom Estructural (Acero Galvanizado)<br>• `SIP`: Panel SIP (Alta Eficiencia Termoacústica)<br>• `Albanileria`: Albañilería Tradicional / Hormigón | • `Metalcon`: Metalcom Estructural (Ideal 1º y 2º Piso)<br>• `SIP`: Panel SIP Termoacústico<br>• `Albanileria`: Albañilería / Estructura Mixta | • `Metalcon`: Intervención en Tabiquería Liviana (Volcanita / Metalcom / Madera)<br>• `Albanileria`: Intervención en Muros Sólidos (Ladrillo / Hormigón)<br>• `SIP`: Intervención en Estructura Mixta / Evaluar en terreno | • `Metalcon`: Estructura en Pino Oregón / Madera Seleccionada<br>• `Albanileria`: Perfilería de Acero y Albañilería a la Vista<br>*(Quinchos solo 2 sistemas: sin Panel SIP — `Spec 031` `EARS-031-09`)* |
 | **`showEspacios`** | `false` | `false` | `true` (con 4 chips rápidos) | `false` |
 | **`minArea` (m²)** | `10` | `10` | `3` | `10` |
 | **`showPisos`** | `true` (`1 Piso`, `2 o más Pisos`) | `true` (`1`: Primer Piso Extensión, `2`: Segundo Piso Sobreelevación) | `false` (valor interno `'1'`) | `false` (valor interno `'1'`) |

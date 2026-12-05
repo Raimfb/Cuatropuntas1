@@ -132,9 +132,10 @@ function resolveCommercialLabels({
     // 2. Traducción de sistema según tipología
     let sistemaComercial = sistema || 'Metalcom Estructural';
     if (isQuincho) {
+        // Quinchos y terrazas se ofrecen solo en Metalcom o Albañilería (Spec 031 §2).
+        // Cualquier materialidad legacy se normaliza a la tarifa y etiqueta de Albañilería.
         if (sistema === 'Metalcon') sistemaComercial = 'Estructura en Pino Oregón / Madera Seleccionada';
-        else if (sistema === 'SIP') sistemaComercial = 'Estructura Mixta con Cubierta Termoaislada';
-        else if (sistema === 'Albanileria') sistemaComercial = 'Perfilería de Acero y Albañilería a la Vista';
+        else sistemaComercial = 'Perfilería de Acero y Albañilería a la Vista';
     } else if (isRemodelacion) {
         if (sistema === 'Metalcon') sistemaComercial = 'Intervención en Tabiquería Liviana';
         else if (sistema === 'Albanileria') sistemaComercial = 'Intervención en Muros Sólidos / Albañilería';
@@ -144,7 +145,6 @@ function resolveCommercialLabels({
         if (sistema === 'Metalcon') sistemaComercial = 'Metalcom Estructural';
         else if (sistema === 'SIP') sistemaComercial = 'Panel SIP Termoacústico';
         else if (sistema === 'Albanileria') sistemaComercial = 'Albañilería Tradicional / Hormigón';
-        else if (sistema === 'Covintec') sistemaComercial = 'Panel SIP / Covintec Termoacústico';
         else if (sistema === 'Mixto') sistemaComercial = 'Construcción Mixta';
     }
 
@@ -298,20 +298,19 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
 
     if (isQuincho) {
         if (sistema === 'Metalcon') baseUFm2 = 12;
-        else if (sistema === 'SIP' || sistema === 'Covintec') baseUFm2 = 14;
-        else baseUFm2 = 15; // Albañilería / Mixto
+        else baseUFm2 = 15; // Albañilería (única alternativa vigente a Metalcom en quinchos)
     } else if (isRemodelacion) {
         if (sistema === 'Metalcon') baseUFm2 = 11;
         else baseUFm2 = 13; // Albañilería / otros sistemas sólidos
     } else if (isAmpliacion || pisosNum >= 2) {
         if (sistema === 'Metalcon') baseUFm2 = 22;
-        else if (sistema === 'SIP' || sistema === 'Covintec') baseUFm2 = 24;
+        else if (sistema === 'SIP') baseUFm2 = 24;
         else if (sistema === 'Mixto') baseUFm2 = 25;
         else baseUFm2 = 27; // Albañilería sólida
     } else {
         // Casa Nueva (1 Piso)
         if (sistema === 'Metalcon') baseUFm2 = 19;
-        else if (sistema === 'SIP' || sistema === 'Covintec') baseUFm2 = 21;
+        else if (sistema === 'SIP') baseUFm2 = 21;
         else if (sistema === 'Mixto') baseUFm2 = 23;
         else baseUFm2 = 25; // Albañilería sólida
     }

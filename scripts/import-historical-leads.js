@@ -301,7 +301,7 @@ function canonicalizeSistema(rawSistema) {
     if (!clean) return '';
     const norm = normalizeAscii(clean);
     if (norm.includes('metalcon') || norm.includes('metalcom')) return 'Metalcon';
-    if (norm.includes('covintec')) return 'Covintec';
+    if (norm.includes('covintec')) return 'SIP';
     if (norm.includes('sip')) return 'SIP';
     if (norm.includes('albanileria') || norm.includes('hormigon') || norm.includes('solida')) return 'Albanileria';
     if (norm.includes('mixto')) return 'Mixto';
