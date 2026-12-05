@@ -104,8 +104,11 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       const ctx = `${row.tipo} / ${row.sistema}`;
       const q = quote.calculateQuote({ tipo: row.tipo, sistema: row.sistema, area: AREA, pisos: 1, terminaciones: 'Estandar', comuna: COMUNA, permisos: 'Idea' });
 
-      // Tarifa exacta de la combinación
+      // Tarifa exacta de la combinación (motor + total derivado de forma independiente)
       expect(q.baseUFm2, `${ctx}: tarifa base`).toBe(row.tarifa);
+      const factorPermisos = quote.getPermisosData('Idea', row.tipo).factor;
+      const totalEsperado = row.tarifa * AREA * factorPermisos;
+      expect(q.totalEstimado, `${ctx}: total derivado de la tarifa ${row.tarifa} UF/m²`).toBeCloseTo(totalEsperado, 2);
 
       const commercial = quote.resolveCommercialLabels({ tipo: row.tipo, sistema: row.sistema, area: AREA, permisos: 'Idea' });
       expect(commercial.tipoComercial, `${ctx}: categoría`).toBe(row.tipoComercial);
@@ -141,6 +144,10 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       if (row.tipoComercial !== 'Quincho') {
         expect(email.html, `${ctx}: correo no debe heredar exclusiones de quincho`).not.toContain('Quincho Base Incluye');
         expect(compact, `${ctx}: PDF no debe heredar exclusiones de quincho`).not.toContain('AlcanceEspecíficodePartidas(Quincho');
+      } else {
+        // Quincho entrega sus propias exclusiones (redes, electricidad, piedra natural) y no las de otra categoría
+        expect(compact, `${ctx}: PDF incluye exclusiones propias de quincho`).toContain('piedranatural');
+        expect(compact, `${ctx}: PDF incluye alcance propio de quincho`).toContain('AlcanceEspecíficodePartidas(Quincho');
       }
     }
   });
