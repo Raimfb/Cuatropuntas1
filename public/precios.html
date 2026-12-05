@@ -504,13 +504,13 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         <tr class="hover:bg-orange-50 transition">
-                            <th scope="row" class="py-5 px-6 font-semibold text-gray-900">Metalcom</th>
-                            <td class="py-5 px-6 text-gray-600 text-sm hidden sm:table-cell">Estructura ligera de montaje en seco, adecuada para ciertos quinchos según diseño.</td>
+                            <th scope="row" class="py-5 px-6 font-semibold text-gray-900">Madera o Metalcom (Acero Galvanizado)</th>
+                            <td class="py-5 px-6 text-gray-600 text-sm hidden sm:table-cell">Estructura de madera seleccionada o metalcom ligero de montaje en seco, adecuada para ciertos quinchos según diseño.</td>
                             <td class="py-5 px-6 text-right font-bold text-xl text-primary whitespace-nowrap">Desde 12 UF<span class="text-sm font-normal text-gray-500">/m² +IVA</span></td>
                             <td class="py-5 px-6 text-center"><button type="button" onclick="calcularCon('Quincho','Metalcon')" class="text-xs font-bold text-white bg-secondary px-3 py-2 rounded-md hover:bg-orange-700 transition whitespace-nowrap">Calcular con Metalcom</button></td>
                         </tr>
                         <tr class="hover:bg-orange-50 transition">
-                            <th scope="row" class="py-5 px-6 font-semibold text-gray-900">Albañilería Armada</th>
+                            <th scope="row" class="py-5 px-6 font-semibold text-gray-900">Albañilería / Acero Estructural</th>
                             <td class="py-5 px-6 text-gray-600 text-sm hidden sm:table-cell">Parrilla y horno en obra de ladrillo refractario.</td>
                             <td class="py-5 px-6 text-right font-bold text-xl text-primary whitespace-nowrap">Desde 15 UF<span class="text-sm font-normal text-gray-500">/m² +IVA</span></td>
                             <td class="py-5 px-6 text-center"><button type="button" onclick="calcularCon('Quincho','Albanileria')" class="text-xs font-bold text-white bg-secondary px-3 py-2 rounded-md hover:bg-orange-700 transition whitespace-nowrap">Calcular con Albañilería</button></td>
@@ -872,8 +872,8 @@
                   },
                   materialidad: { 
                     type: "string", 
-                    enum: ["metalcom", "sip", "albanileria"], 
-                    description: "Sistema constructivo estructural (en quinchos solo metalcom o albanileria)" 
+                    enum: ["metalcom", "sip", "albanileria", "madera"], 
+                    description: "Sistema constructivo estructural (en quinchos: madera, metalcom o albanileria)" 
                   },
                   comuna: {
                     type: "string",
@@ -895,7 +895,7 @@
                 const matrices = {
                   casa_nueva: { metalcom: 19, sip: 21, albanileria: 25 },
                   segundo_piso: { metalcom: 22, sip: 24, albanileria: 27 },
-                  quincho: { metalcom: 12, albanileria: 15 },
+                  quincho: { madera: 12, metalcom: 12, albanileria: 15 },
                   remodelacion: { metalcom: 11, sip: 13, albanileria: 13 }
                 };
                 

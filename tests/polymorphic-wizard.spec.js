@@ -128,12 +128,15 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
         expect(options.some(t => /madera|pino oregón/i.test(t))).toBe(true);
         expect(options.some(t => /acero|perfilería|albañilería/i.test(t))).toBe(true);
 
-        // Comprobar mapeo transparente a claves de backend
-        const maderaOpt = sistemaSelect.locator('option:has-text("Madera"), option:has-text("Pino")');
-        expect(await maderaOpt.getAttribute('value')).toBe('Metalcon');
+        // Comprobar mapeo transparente a claves de backend (3 materialidades de Quincho)
+        const maderaOpt = sistemaSelect.locator('option:has-text("Madera")');
+        expect(await maderaOpt.getAttribute('value')).toBe('Madera');
 
-        const aceroOpt = sistemaSelect.locator('option:has-text("Acero"), option:has-text("Fierro")');
-        expect(await aceroOpt.getAttribute('value')).toBe('Albanileria');
+        const metalcomOpt = sistemaSelect.locator('option:has-text("Metalcom")');
+        expect(await metalcomOpt.getAttribute('value')).toBe('Metalcon');
+
+        const albaOpt = sistemaSelect.locator('option:has-text("Albañilería")');
+        expect(await albaOpt.getAttribute('value')).toBe('Albanileria');
     });
 
     test('T01.5: Mutación a "Casa Nueva" (3 alternativas estructurales completas)', async ({ page }) => {

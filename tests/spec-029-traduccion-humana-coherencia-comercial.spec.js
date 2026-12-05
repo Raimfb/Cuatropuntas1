@@ -23,20 +23,20 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         });
 
         expect(labelsQuincho.isQuincho).toBe(true);
-        expect(labelsQuincho.sistemaComercial).toBe('Estructura en Pino Oregón / Madera Seleccionada');
+        expect(labelsQuincho.sistemaComercial).toBe('Metalcom (Acero Galvanizado)');
         expect(labelsQuincho.noPisos).toBe(true);
         expect(labelsQuincho.pisosComercial).toBeNull();
-        expect(labelsQuincho.proyectoResumen).toBe('Quincho (36 m² · Estructura en Pino Oregón / Madera Seleccionada)');
+        expect(labelsQuincho.proyectoResumen).toBe('Quincho (36 m² · Metalcom (Acero Galvanizado))');
         expect(labelsQuincho.proyectoResumen).not.toMatch(/piso/i);
         expect(labelsQuincho.permisosData.adminBadge).toBe('Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)');
         expect(labelsQuincho.permisosData.badgeShort).toBe('Eval. en Terreno');
 
         // 2. Quincho solo admite Metalcom o Albañilería (materialidad SIP legacy se normaliza a Albañilería)
         const labelsSip = resolveCommercialLabels({ tipo: 'Quincho', sistema: 'SIP' });
-        expect(labelsSip.sistemaComercial).toBe('Perfilería de Acero y Albañilería a la Vista');
+        expect(labelsSip.sistemaComercial).toBe('Albañilería / Acero Estructural');
 
         const labelsAlba = resolveCommercialLabels({ tipo: 'Quincho', sistema: 'Albanileria' });
-        expect(labelsAlba.sistemaComercial).toBe('Perfilería de Acero y Albañilería a la Vista');
+        expect(labelsAlba.sistemaComercial).toBe('Albañilería / Acero Estructural');
     });
 
     test('T029.2: resolveCommercialLabels traduce adecuadamente Remodelaciones y Casa Nueva', () => {
@@ -123,7 +123,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         const html = emailData.html;
 
         // Validar sistema comercial traducido
-        expect(html).toContain('Estructura en Pino Oregón / Madera Seleccionada');
+        expect(html).toContain('Metalcom (Acero Galvanizado)');
         expect(html).not.toMatch(/>\s*Metalcon\s*</);
 
         // Validar supresión de "1 piso"
@@ -177,9 +177,8 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         }
 
         const cleanFullText = fullText.replace(/\s+/g, '');
-        expect(cleanFullText).toContain('Pino');
-        expect(cleanFullText).toContain('Madera');
-        expect(cleanFullText).toContain('Seleccionada');
+        expect(cleanFullText).toContain('Metalcom');
+        expect(cleanFullText).toContain('AceroGalvanizado');
         expect(fullText).not.toMatch(/36\s*m²\s*\(1\s*piso\)/i);
     });
 
@@ -195,18 +194,18 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             areaNum: 36,
             comunaHuman: 'Las Condes, RM',
             sistema: 'Metalcon',
-            sistemaComercial: 'Estructura en Pino Oregón / Madera Seleccionada',
-            proyectoResumen: 'Quincho (36 m² · Estructura en Pino Oregón / Madera Seleccionada)',
+            sistemaComercial: 'Metalcom (Acero Galvanizado)',
+            proyectoResumen: 'Quincho (36 m² · Metalcom (Acero Galvanizado))',
             minUF: '470',
             maxUF: '514'
         });
 
         const lead = getLeadState(testPhone);
-        expect(lead.sistemaComercial).toBe('Estructura en Pino Oregón / Madera Seleccionada');
-        expect(lead.proyectoResumen).toBe('Quincho (36 m² · Estructura en Pino Oregón / Madera Seleccionada)');
+        expect(lead.sistemaComercial).toBe('Metalcom (Acero Galvanizado)');
+        expect(lead.proyectoResumen).toBe('Quincho (36 m² · Metalcom (Acero Galvanizado))');
 
         const reply = generateDeterministicConsultativeFallback('Hola, ¿cómo se hace el radier de mi quincho?', lead);
-        expect(reply).toContain('Estructura en Pino Oregón / Madera Seleccionada');
+        expect(reply).toContain('Metalcom (Acero Galvanizado)');
         expect(reply).not.toContain('Metalcon');
         expect(reply).not.toContain('1 piso');
     });
@@ -270,16 +269,16 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
 
             // 1. Correo Cliente
             expect(clientMail.to).toBe('rarancibiaf@gmail.com');
-            expect(clientMail.html).toContain('Estructura en Pino Oregón / Madera Seleccionada');
+            expect(clientMail.html).toContain('Metalcom (Acero Galvanizado)');
             expect(clientMail.html).not.toMatch(/1\s*piso/);
 
             // 2. Correo Administrador
             expect(adminMail.to).toBe('contacto@cuatropuntas.com');
-            expect(adminMail.subject).toContain('Quincho (36 m² · Estructura en Pino Oregón / Madera Seleccionada)');
+            expect(adminMail.subject).toContain('Quincho (36 m² · Metalcom (Acero Galvanizado))');
             expect(adminMail.subject).not.toContain('1 piso');
             expect(adminMail.subject).not.toContain('Metalcon');
 
-            expect(adminMail.html).toContain('Quincho (36 m² · Estructura en Pino Oregón / Madera Seleccionada)');
+            expect(adminMail.html).toContain('Quincho (36 m² · Metalcom (Acero Galvanizado))');
             expect(adminMail.html).not.toMatch(/Quincho\s*\(36\s*m²,\s*1\s*piso,\s*Metalcon\)/i);
             expect(adminMail.html).toContain('Evaluación de Factibilidad y Diseño en Terreno');
         } finally {

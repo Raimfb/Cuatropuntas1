@@ -47,10 +47,10 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
    - Panel SIP: desde **24 UF/m²**
    - Albañilería: desde **27 UF/m²**
    - *Nota de motor (`Spec 001`):* rama interna `Mixto = 25 UF/m²` (no ofrecida en el cotizador web). Matriz pública y JSON-LD: **22 / 24 / 27**.
-3. **Quinchos y Terrazas de Alto Estándar (solo 2 sistemas):**
-   - Metalcom: desde **12 UF/m²**
-   - Albañilería en obra: desde **15 UF/m²**
-   - *Regla de catálogo (decisión comercial 2026-12-04):* en Quinchos y Terrazas **no existe** tarifa en Panel SIP ni en paneles alternativos de ninguna marca. Motor, MCP y WebMCP operan con `quincho: { metalcom: 12, albanileria: 15 }`; toda materialidad distinta de Metalcom se normaliza a Albañilería. Las tablas visibles de `/precios`, la landing de quinchos y el cotizador ofrecen exclusivamente esas 2 opciones.
+3. **Quinchos y Terrazas de Alto Estándar (2 tarifas, 3 materialidades):**
+   - **Madera o Metalcom (Acero Galvanizado): desde 12 UF/m²**
+   - **Albañilería / Acero Estructural: desde 15 UF/m²**
+   - *Regla de catálogo (decisión comercial 2026-12-04):* en Quinchos y Terrazas **no existe** tarifa en Panel SIP ni en paneles alternativos de ninguna marca. El cotizador ofrece 3 opciones (Madera, Metalcom, Albañilería); motor, MCP y WebMCP operan con `quincho: { madera: 12, metalcom: 12, albanileria: 15 }`. La materialidad **Madera** solo aplica a Quinchos (`/api/quote` responde 400 y MCP rechaza cualquier combinación de Madera con otra categoría). Las tablas visibles de `/precios` y la landing de quinchos mantienen 2 tramos rotulados con esas etiquetas.
    - **Alcance Base Incluido (Tarifa Paramétrica):** Cobertizo o techumbre estructural (madera o acero según diseño), piso de hormigón / radier afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico (madera estructural o albañilería afinada).
    - **Exclusiones Taxativas (A cubicar y presupuestar en terreno tras visita técnica):** Redes sanitarias (empalmes de agua potable, grifería, lavacopas y canalización de desagües a cámara de alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa adicional, muebles cerrados bajo mesón (puertas de madera, cajoneras o herrajes), cubiertas en piedra natural (granito, mármol o cuarzo) y spiedos motorizados u otros accesorios.
 4. **Remodelaciones Integrales (>25 m²):**
@@ -138,8 +138,23 @@ Ambos anclajes existen en `public/index.html` y están validados por pruebas; ca
 ### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
 ```bash
 node -c api/quote.js          # sintaxis de cada archivo .js intervenido
-npx playwright test           # suite completa (234 tests, 35 archivos)
+npx playwright test           # suite completa (238 tests, 36 archivos)
 node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
 ```
 * **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan.
 * **Mutación de pruebas:** `tests/blog-automation.spec.js` e `tests/blog-image-generation.spec.js` escriben en `public/blog/*` y `public/sitemap.xml`, y restauran al finalizar. Si una corrida se interrumpe, restaurar con `git checkout -- public/blog public/sitemap.xml content/` antes de comitear.
+
+---
+
+## 7. Coherencia Total 1:1 (Oferta ↔ Entregable)
+
+Regla innegociable (Principio VI de la [Constitución](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/docs/constitution.md)). Toda superficie comercial —web, `/precios`, cotizador, correo automático al lead, PDF adjunto, aviso interno al equipo, MCP y agentes IA— **debe** reflejar con fidelidad literal lo que eligió el lead:
+
+* **Categoría:** el tipo de proyecto (Casa Nueva, Ampliación/Segundo Piso, Quincho, Remodelación) se conserva textualmente; prohibido redondearlo o reutilizar el de otra categoría.
+* **Materialidad:** la etiqueta comercial debe ser exactamente la de la opción elegida. Para Quinchos: `Madera`, `Metalcom (Acero Galvanizado)` (ambas 12 UF/m²) y `Albañilería / Acero Estructural` (15 UF/m²). Una combinación inválida se **rechaza** (400 en `/api/quote`, respuesta de error en MCP); nunca se sustituye en silencio por otra materialidad.
+* **Tarifa:** el rango UF y el UF/m² aplicado deben corresponder exactamente a la combinación categoría × materialidad de §3.
+* **Exclusiones y observaciones:** cada categoría entrega solo sus notas de alcance; los recintos aplican únicamente a Remodelación; las observaciones del lead se reproducen sin alterar su sentido (en el PDF, con redacción de teléfonos, enlaces y correos y truncado a 2 líneas).
+* **Prohibido el texto cruzado:** un Quincho no hereda textos, recintos ni exclusiones de casa/ampliación/remodelación, ni viceversa.
+* **Madera solo en Quinchos:** Casa Nueva, Ampliación/Segundo Piso y Remodelación mantienen sus sistemas actuales (Metalcom, Panel SIP, Albañilería Armada) y no ofrecen ni aceptan `Madera`.
+
+**Verificación obligatoria:** [`tests/coherencia-total-1a1.spec.js`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/tests/coherencia-total-1a1.spec.js) recorre la matriz categoría × materialidad y falla si un entregable cambia la materialidad, la tarifa, el tipo de proyecto o inyecta texto de otra categoría. Complementa a `tests/spec-031-coherencia-precios-global.spec.js` (`T031.6`).

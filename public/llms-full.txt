@@ -43,8 +43,9 @@ Valores netos (+IVA) vigentes para la Región Metropolitana:
 - **Albañilería:** Desde **27 UF/m²**. Muros sólidos cuando la estructura inferior cuenta con losa o cálculo admisible.
 
 ### C. Quinchos y Terrazas de Alto Estándar
-- **Metalcom:** Desde **12 UF/m²**.
-- **Albañilería en Obra:** Desde **15 UF/m²**.
+- **Madera o Metalcom (Acero Galvanizado):** Desde **12 UF/m²**.
+- **Albañilería / Acero Estructural:** Desde **15 UF/m²**.
+- **No se ofrece Panel SIP en quinchos:** la categoría opera solo con las dos materialidades anteriores.
 - **Alcance Base Incluido:** Techumbre estructural (madera o acero según diseño), radier de hormigón afinado, parrilla en obra con ladrillos refractarios y mecanismo elevable frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico.
 - **Exclusiones a Cubicar en Terreno:** Redes sanitarias (agua/desagüe), iluminación decorativa, muebles cerrados y cubiertas en piedra natural (granito/cuarzo).
 

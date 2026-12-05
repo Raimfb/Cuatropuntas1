@@ -98,9 +98,9 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 - **[EARS-001-08] Matriz Base Oficial (UF/m² Netas +IVA):** `calculateQuote` **DEBE** asignar `baseUFm2` según tipología y sistema:
   - **Casas Nuevas (1 Piso):** `Metalcon = 19` | `SIP = 21` | `Mixto = 23` | `Albanileria` (otros) = `25`.
   - **Ampliaciones / Segundos Pisos (o `pisosNum >= 2`):** `Metalcon = 22` | `SIP = 24` | `Mixto = 25` | `Albanileria` (otros) = `27`.
-  - **Quinchos (solo 2 sistemas, decisión comercial 2026-12-04):** `Metalcon = 12` | `Albanileria` / cualquier otra materialidad = `15`. **NO EXISTE** tarifa en Panel SIP para quinchos: la rama `SIP = 14` fue eliminada y se normaliza a Albañilería.
+  - **Quinchos (2 tarifas, 3 materialidades — `EARS-031-09`):** `Madera = 12` | `Metalcon = 12` | `Albanileria` (y cualquier otra materialidad legacy) = `15`. **NO EXISTE** tarifa en Panel SIP para quinchos. `Madera` solo es válida en esta tipología: `/api/quote` responde `400` y MCP la rechaza en cualquier otra categoría.
   - **Remodelaciones:** `Metalcon = 11` | `Albanileria` / otros sólidos = `13`.
-  - **Catálogo cerrado de sistemas:** el motor **NO DEBE** reconocer materiales fuera de `Metalcon`, `SIP`, `Albanileria` y `Mixto`; el antiguo alias de panel alternativo queda retirado del catálogo comercial.
+  - **Catálogo cerrado de sistemas:** el motor **NO DEBE** reconocer materiales fuera de `Madera` (solo Quinchos), `Metalcon`, `SIP`, `Albanileria` y `Mixto`; el antiguo alias de panel alternativo queda retirado del catálogo comercial.
 - **[EARS-001-09] Multiplicadores de Escala y Terminaciones:** El motor **DEBE** calcular `multiplicador` partiendo en `1.0`, sumando `+0.08` cuando `areaNum < 40` y sumando `+0.10` cuando `terminaciones === 'Premium'` (aditivo).
 - **[EARS-001-10] Factor Territorial Interno (`getFactorComuna` — ex-Spec 029.2 / 029.3):**
   - **CUANDO** `comunaVal` sea vacía, `null` o `undefined`, `getFactorComuna` **DEBE** retornar `1.00`.
@@ -138,7 +138,7 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 ### 3.5. Traducción Semántica y Coherencia Comercial (`resolveCommercialLabels` — ex-Spec 029 y 029.1)
 
 - **[EARS-001-16] Mapeo Comercial de `tipo` y `sistema`:** `resolveCommercialLabels` **DEBE** traducir `tipo` a `tipoComercial` (`'Quincho'`, `'Remodelación'`, `'Ampliación'`, `'Casa Nueva'`) y `sistema` a `sistemaComercial` según la tipología:
-  - **Quincho:** `Metalcon` → `"Estructura en Pino Oregón / Madera Seleccionada"` | cualquier otra materialidad (incluida `SIP` legacy) → `"Perfilería de Acero y Albañilería a la Vista"`.
+  - **Quincho (fidelidad literal 1:1, `AGENTS.md` §7):** `Madera` → `"Madera"` | `Metalcon` → `"Metalcom (Acero Galvanizado)"` | `Albanileria` y cualquier materialidad legacy → `"Albañilería / Acero Estructural"`.
   - **Remodelación:** `Metalcon` → `"Intervención en Tabiquería Liviana"` | `Albanileria` → `"Intervención en Muros Sólidos / Albañilería"` | `SIP` → `"Intervención Mixta"`.
   - **Casa Nueva / Ampliación:** `Metalcon` → `"Metalcom Estructural"` | `SIP` → `"Panel SIP Termoacústico"` | `Albanileria` → `"Albañilería Tradicional / Hormigón"` | `Mixto` → `"Construcción Mixta"`.
   - Si el valor recibido no coincide con ninguna clave interna, **DEBE** preservarse de forma segura sin perder información.

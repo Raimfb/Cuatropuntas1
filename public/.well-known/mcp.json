@@ -27,9 +27,10 @@
               "enum": [
                 "metalcom",
                 "sip",
-                "albanileria"
+                "albanileria",
+                "madera"
               ],
-              "description": "Sistema constructivo deseado (en quinchos solo metalcom o albanileria)"
+              "description": "Sistema constructivo deseado (en quinchos: madera, metalcom o albanileria)"
             },
             "tipo_proyecto": {
               "type": "string",

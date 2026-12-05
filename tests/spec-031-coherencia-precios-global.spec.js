@@ -93,8 +93,8 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(preciosHtml).toContain('65 a 95 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
         expect(preciosHtml).toContain('90 a 160 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
 
-        // WebMCP en precios.html sincronizado (quincho: 12/15 sin SIP, remodelacion.sip: 13)
-        expect(preciosHtml).toContain('quincho: { metalcom: 12, albanileria: 15 }');
+        // WebMCP en precios.html sincronizado (quincho madera/metalcom 12 y albanileria 15, sin SIP)
+        expect(preciosHtml).toContain('quincho: { madera: 12, metalcom: 12, albanileria: 15 }');
         expect(preciosHtml).toContain('remodelacion: { metalcom: 11, sip: 13, albanileria: 13 }');
         expect(preciosHtml).toContain('nota_condiciones:');
 
@@ -253,7 +253,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(wizardSrc).not.toContain('Estructura Mixta con Cubierta Termoaislada');
 
         const preciosHtml = fs.readFileSync(path.join(baseDir, 'public', 'precios.html'), 'utf8');
-        expect(preciosHtml).toContain('quincho: { metalcom: 12, albanileria: 15 }');
+        expect(preciosHtml).toContain('quincho: { madera: 12, metalcom: 12, albanileria: 15 }');
         expect(preciosHtml).not.toMatch(/sip:\s*14/);
 
         // SDR: regla de catálogo cerrado, sin quinchos en Panel SIP

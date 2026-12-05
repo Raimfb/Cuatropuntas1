@@ -17,6 +17,16 @@ const {
     initDriveFolderAndPdf
 } = require('../lib/drive-storage');
 
+// Redacta datos de contacto en observaciones destinadas al PDF (Spec 020/022: sin WhatsApp ni teléfonos)
+function sanitizeNotesForPdf(raw) {
+    return sanitizeLeadNotes(raw, 160)
+        .replace(/(?:\+?56\s*9|\b569)\s*\d{4}\s*\d{4}\b/g, '[teléfono omitido]')
+        .replace(/(?:https?:\/\/|wa\.me\/)\S+/gi, '[enlace omitido]')
+        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[correo omitido]')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 // Mapeo legible de comunas para presentación ejecutiva
 function getComunaLabel(comunaVal) {
     if (!comunaVal) return 'Región Metropolitana';
@@ -132,10 +142,11 @@ function resolveCommercialLabels({
     // 2. Traducción de sistema según tipología
     let sistemaComercial = sistema || 'Metalcom Estructural';
     if (isQuincho) {
-        // Quinchos y terrazas se ofrecen solo en Metalcom o Albañilería (Spec 031 §2).
-        // Cualquier materialidad legacy se normaliza a la tarifa y etiqueta de Albañilería.
-        if (sistema === 'Metalcon') sistemaComercial = 'Estructura en Pino Oregón / Madera Seleccionada';
-        else sistemaComercial = 'Perfilería de Acero y Albañilería a la Vista';
+        // Quinchos: Madera y Metalcom (Acero Galvanizado) tarifan 12 UF/m²; Albañilería / Acero Estructural 15 UF/m².
+        // La etiqueta debe ser literal a lo elegido por el lead (Coherencia Total 1:1, AGENTS.md §7).
+        if (sistema === 'Madera') sistemaComercial = 'Madera';
+        else if (sistema === 'Metalcon') sistemaComercial = 'Metalcom (Acero Galvanizado)';
+        else sistemaComercial = 'Albañilería / Acero Estructural';
     } else if (isRemodelacion) {
         if (sistema === 'Metalcon') sistemaComercial = 'Intervención en Tabiquería Liviana';
         else if (sistema === 'Albanileria') sistemaComercial = 'Intervención en Muros Sólidos / Albañilería';
@@ -297,8 +308,8 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
     let baseUFm2 = 19; // Fallback general
 
     if (isQuincho) {
-        if (sistema === 'Metalcon') baseUFm2 = 12;
-        else baseUFm2 = 15; // Albañilería (única alternativa vigente a Metalcom en quinchos)
+        if (sistema === 'Metalcon' || sistema === 'Madera') baseUFm2 = 12;
+        else baseUFm2 = 15; // Albañilería / Acero Estructural
     } else if (isRemodelacion) {
         if (sistema === 'Metalcon') baseUFm2 = 11;
         else baseUFm2 = 13; // Albañilería / otros sistemas sólidos
@@ -499,6 +510,8 @@ async function generatePdfBuffer(data) {
     const isQuincho = quote.isQuincho;
     const isRemodelacion = tipo.toLowerCase().includes("remodela");
     const calendarUrl = data.calendarUrl || "https://cal.com/cuatropuntas.com/visita-tecnica";
+    // Aislamiento por categoría: los recintos solo aplican a Remodelación (AGENTS.md §7).
+    const espaciosComercial = isRemodelacion ? (espacios_remodelar || '').trim() : '';
     const commercial = data.commercial || quote.commercial || resolveCommercialLabels({
         tipo,
         sistema,
@@ -541,13 +554,13 @@ async function generatePdfBuffer(data) {
     doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('1. Parámetros Técnicos del Proyecto', 45, 126);
 
     const cardTop = 138;
-    const cardHeight = espacios_remodelar ? 64 : 52;
+    const cardHeight = espaciosComercial ? 64 : 52;
     doc.roundedRect(45, cardTop, 522, cardHeight, 4).fillAndStroke('#f8fafc', '#e2e8f0');
     
     doc.fillColor('#2d3748').fontSize(8).font('Helvetica');
     doc.text(`• Tipo de Obra: ${tipo}`, 55, cardTop + 8);
-    if (espacios_remodelar) {
-        doc.text(`• Recintos: ${espacios_remodelar}`, 55, cardTop + 20, { width: 235 });
+    if (espaciosComercial) {
+        doc.text(`• Recintos: ${espaciosComercial}`, 55, cardTop + 20, { width: 235 });
         doc.text(`• Sistema Constructivo: ${commercial.sistemaComercial}`, 55, cardTop + 34, { width: 235 });
         doc.text(`• Superficie: ${areaNum} m² | Term.: ${terminaciones}`, 55, cardTop + 48, { width: 235 });
     } else {
@@ -565,10 +578,19 @@ async function generatePdfBuffer(data) {
     doc.text(`• Sector / Ubicación: ${comunaHuman}`, 305, cardTop + 8, { width: 250 });
     doc.text(`• Estado Planos / DOM: ${permisosData.badgePdf}`, 305, cardTop + 20, { width: 250 });
     doc.text('• Modalidad: Llave en Mano Integral a Suma Alzada', 305, cardTop + 32);
-    doc.text(`• Alcance DOM: ${permisosData.gestionPdf || 'Asesoría Técnica y DOM'}`, 305, cardTop + (espacios_remodelar ? 48 : 44), { width: 250 });
+    doc.text(`• Alcance DOM: ${permisosData.gestionPdf || 'Asesoría Técnica y DOM'}`, 305, cardTop + (espaciosComercial ? 48 : 44), { width: 250 });
+
+    // 3.b Observaciones del lead (fidelidad literal, redactada y acotada a 2 líneas)
+    const notasPdf = sanitizeNotesForPdf(data.notas);
+    let notasPdfHeight = 0;
+    if (notasPdf) {
+        doc.fontSize(7).font('Helvetica').fillColor('#4a5568');
+        doc.text(`Observaciones del lead: ${notasPdf}`, 45, cardTop + cardHeight + 6, { width: 522, height: 18, ellipsis: true, lineGap: 1 });
+        notasPdfHeight = 22;
+    }
 
     // 4. Inversión Estimada Referencial
-    const sec2Top = cardTop + cardHeight + 8;
+    const sec2Top = cardTop + cardHeight + 8 + notasPdfHeight;
     doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('2. Estimación Económica Referencial (Sin IVA)', 45, sec2Top);
     doc.fontSize(7.5).font('Helvetica').fillColor('#4a5568')
        .text('Rango paramétrico preliminar calculado según m², tipo de obra y sistema constructivo:', 45, sec2Top + 12);
@@ -751,7 +773,8 @@ function generateEmailData(data) {
     const safeFirstName = escapeHtml(firstName);
     const safeTipo = escapeHtml(tipo);
     const safeComunaHuman = escapeHtml(comunaHuman);
-    const safeEspacios = escapeHtml((espacios_remodelar || '').trim());
+    // Aislamiento por categoría: recintos solo en Remodelación (AGENTS.md §7).
+    const safeEspacios = isRemodelacion ? escapeHtml((espacios_remodelar || '').trim()) : '';
     const safeTerminaciones = escapeHtml(terminaciones);
     const safeSistemaComercial = escapeHtml(commercial.sistemaComercial);
     const safeNotasHtml = safeNotas ? escapeHtml(safeNotas).replace(/\n/g, '<br>') : '';
@@ -919,7 +942,8 @@ function generateAdminEmailData(data = {}) {
     const safeEmail = escapeHtml(email);
     const safeTelefono = escapeHtml(telefono);
     const safeResumen = escapeHtml(commercial.proyectoResumen || '');
-    const safeEspacios = escapeHtml((espacios_remodelar || '').trim());
+    // Aislamiento por categoría: recintos solo en Remodelación (AGENTS.md §7).
+    const safeEspacios = commercial.isRemodelacion ? escapeHtml((espacios_remodelar || '').trim()) : '';
     const safeTerminaciones = escapeHtml(terminaciones);
     const safeComuna = escapeHtml(comunaHuman);
     const safeAdminBadge = escapeHtml(permisosData.adminBadge || '');
@@ -1055,6 +1079,15 @@ const quoteHandler = async (req, res) => {
         const isQuincho = tipo.toLowerCase().includes("quincho");
         const isRemodelacion = tipo.toLowerCase().includes("remodela");
 
+        // Coherencia Total 1:1 (AGENTS.md §7): la materialidad enviada debe existir para la categoría elegida.
+        const MATERIALIDADES_QUINCHO = ['Madera', 'Metalcon', 'Albanileria'];
+        if (isQuincho && !MATERIALIDADES_QUINCHO.includes(sistema)) {
+            return res.status(400).json({ error: 'Quinchos y Terrazas se cotizan solo en Madera, Metalcom (Acero Galvanizado) o Albañilería / Acero Estructural.' });
+        }
+        if (sistema === 'Madera' && !isQuincho) {
+            return res.status(400).json({ error: 'La materialidad Madera solo aplica a Quinchos y Terrazas.' });
+        }
+
         const minAllowedArea = isRemodelacion ? 3 : 10;
 
         if (isNaN(areaNum) || areaNum < minAllowedArea || areaNum > 5000) {
@@ -1140,6 +1173,7 @@ const quoteHandler = async (req, res) => {
             maxUF,
             espacios_remodelar,
             notasAlcance,
+            notas,
             calendarUrl,
             commercial
         });

@@ -217,8 +217,8 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 ---
 
 ## 3. Quinchos y Terrazas de Alto Estándar
-- **Metalcom Ligero:** desde **12 UF/m²**
-- **Albañilería en Obra:** desde **15 UF/m²**
+- **Madera o Metalcom (Acero Galvanizado):** desde **12 UF/m²**
+- **Albañilería / Acero Estructural:** desde **15 UF/m²**
 
 ### Alcance Base Incluido (Tarifa Paramétrica):
 - Cobertizo o techumbre estructural (madera o acero según diseño).
@@ -333,8 +333,8 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
   - Panel SIP: desde 24 UF/m²
   - Albañilería: desde 27 UF/m²
 - **Quinchos y Terrazas de Alto Estándar:**
-  - Metalcom: desde 12 UF/m²
-  - Albañilería en obra: desde 15 UF/m²
+  - Madera o Metalcom (Acero Galvanizado): desde 12 UF/m²
+  - Albañilería / Acero Estructural: desde 15 UF/m²
 - **Remodelaciones Integrales (>25 m²):** Ligera Metalcom desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²
 - **Recintos Húmedos:** Baño completo (65-95 UF), Cocina integral (90-160 UF)
 - **Factores de Presupuesto (Netos +IVA):**

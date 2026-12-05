@@ -3,7 +3,7 @@
 **Nivel de Exigencia:** Metodología Estricta SDD (Spec-Driven Development)  
 **Vigencia:** 2026 en adelante
 
-Este documento establece los **5 Principios Innegociables de Ingeniería** que rigen todas las decisiones de arquitectura, desarrollo y despliegue en este proyecto. Ningún cambio, pull request o automatización de agentes puede vulnerar estos mandatos.
+Este documento establece los **6 Principios Innegociables de Ingeniería** que rigen todas las decisiones de arquitectura, desarrollo y despliegue en este proyecto. Ningún cambio, pull request o automatización de agentes puede vulnerar estos mandatos.
 
 ---
 
@@ -44,3 +44,10 @@ Este documento establece los **5 Principios Innegociables de Ingeniería** que r
 2. **Consistencia de Información Absoluta:**
    - No pueden existir divergencias en precios, materialidades, teléfonos o políticas entre lo publicado en la web visual (`index.html`, `precios.html`), la capa de agentes (`api/markdown.js`, `api/mcp.js`), los prompts de IA (`api/chat.js`, `lib/whatsapp-ai.js`) y la documentación (`llms.txt`, `llms-full.txt`, `AGENTS.md`).
    - Toda actualización en la matriz de precios o canales comerciales debe aplicarse de manera integral en todo el ecosistema.
+
+---
+
+## 🔗 Principio VI: Coherencia Total 1:1 (Oferta ↔ Entregable)
+1. **Fidelidad Literal de la Oferta:** Toda superficie comercial —web, `/precios`, cotizador, correo automático al lead, PDF adjunto, aviso interno al equipo, servidor MCP y agentes IA— **debe** reflejar con fidelidad literal la categoría, la materialidad, la tarifa base y las exclusiones exactas que eligió el lead. Quedan prohibidas las sustituciones genéricas ("sistema estructural", "materialidad seleccionada"), el redondeo de categoría y cualquier reescritura que altere lo elegido.
+2. **Aislamiento entre Categorías:** Cada tipología (Casa Nueva, Ampliación/Segundo Piso, Quincho, Remodelación) mantiene su propio catálogo de materialidades y sus propios textos de alcance. Ningún entregable puede heredar opciones, recintos, textos o exclusiones de otra categoría. Una combinación categoría × materialidad inválida **debe rechazarse con error explícito**, nunca normalizarse en silencio hacia otra materialidad.
+3. **Trazabilidad Verificable:** La correspondencia Oferta ↔ Entregable debe estar cubierta por pruebas automatizadas de matriz (categoría × materialidad) que validen tipo de proyecto, materialidad literal, tarifa UF/m² y exclusiones en correo y PDF, y que fallen ante cualquier texto cruzado entre categorías.

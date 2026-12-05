@@ -116,8 +116,9 @@
             sistemaLabel: 'Estructura y Techumbre del Cobertizo',
             showSistema: true,
             sistemas: [
-                { value: "Metalcon", label: "Estructura en Pino Oregón / Madera Seleccionada" },
-                { value: "Albanileria", label: "Perfilería de Acero y Albañilería a la Vista" }
+                { value: "Madera", label: "Madera (Estructura y Techumbre) — 12 UF/m² +IVA" },
+                { value: "Metalcon", label: "Metalcom (Acero Galvanizado) — 12 UF/m² +IVA" },
+                { value: "Albanileria", label: "Albañilería / Acero Estructural — 15 UF/m² +IVA" }
             ],
             defaultSistema: 'Metalcon',
             areaPlaceholder: 'Ej: 20 o 35',

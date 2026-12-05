@@ -8,7 +8,7 @@ Permite a agentes de IA y clientes calcular el presupuesto estimado de obras res
 - Tipología y Materialidad:
   - **Casas Nuevas (1 Piso):** Metalcom (desde 19 UF/m²), Panel SIP (desde 21 UF/m²), Albañilería armada (desde 25 UF/m²).
   - **Segundos Pisos y Ampliaciones:** Metalcom (desde 22 UF/m²), Panel SIP (desde 24 UF/m²), Albañilería (desde 27 UF/m²).
-  - **Quinchos y Terrazas:** Metalcom (desde 12 UF/m²), Albañilería (desde 15 UF/m²).
+  - **Quinchos y Terrazas:** Madera o Metalcom (Acero Galvanizado) (desde 12 UF/m²), Albañilería / Acero Estructural (desde 15 UF/m²). No se ofrece Panel SIP en quinchos.
   - **Remodelaciones Integrales:** Ligera Metalcom (desde 11 UF/m²), Sólida Albañilería (desde 13 UF/m²).
   - **Recintos Húmedos Pequeños:** Baño Completo (65 a 95 UF), Cocina Integral (90 a 160 UF).
 - Comuna de la Región Metropolitana de Santiago.
