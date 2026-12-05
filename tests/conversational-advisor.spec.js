@@ -270,7 +270,7 @@ test.describe('Spec 023: Agente Asesor Consultivo y Orquestación de Estados', (
             method: 'POST',
             body: {
                 tipo: 'Casa Nueva',
-                sistema: 'Metalcom Estructural',
+                sistema: 'Metalcon',
                 area: 100,
                 pisos: 1,
                 terminaciones: 'Estandar',

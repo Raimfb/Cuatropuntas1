@@ -138,7 +138,7 @@ Ambos anclajes existen en `public/index.html` y están validados por pruebas; ca
 ### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
 ```bash
 node -c api/quote.js          # sintaxis de cada archivo .js intervenido
-npx playwright test           # suite completa (238 tests, 36 archivos)
+npx playwright test           # suite completa (240 tests, 36 archivos)
 node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
 ```
 * **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan. Los digests se calculan sobre el contenido **LF** que sirve Vercel (`.gitattributes` fuerza `eol=lf` en `public/.well-known/**`); nunca sobre bytes CRLF locales.
@@ -152,6 +152,7 @@ Regla innegociable (Principio VI de la [Constitución](file:///c:/Users/raimu/Do
 
 * **Categoría:** el tipo de proyecto (Casa Nueva, Ampliación/Segundo Piso, Quincho, Remodelación) se conserva textualmente; prohibido redondearlo o reutilizar el de otra categoría.
 * **Materialidad:** la etiqueta comercial debe ser exactamente la de la opción elegida. Para Quinchos: `Madera`, `Metalcom (Acero Galvanizado)` (ambas 12 UF/m²) y `Albañilería / Acero Estructural` (15 UF/m²). Una combinación inválida se **rechaza** (400 en `/api/quote`, respuesta de error en MCP); nunca se sustituye en silencio por otra materialidad.
+* **Whitelist estricta por categoría (sin fallbacks):** `Quincho` → `Madera`, `Metalcom` (o `Metalcon`), `Albañilería`. `Casa Nueva`, `Ampliación / Segundo Piso` y `Remodelación` → `Metalcom` (o `Metalcon`), `Panel SIP`, `Albañilería`. Cualquier otra combinación —incluidas `Madera` fuera de Quincho, `Panel SIP` en Quincho, `Mixto` o paneles alternativos de marcas retiradas— responde **HTTP 400** con las opciones válidas y **aborta antes de generar PDF o despachar correos**.
 * **Tarifa:** el rango UF y el UF/m² aplicado deben corresponder exactamente a la combinación categoría × materialidad de §3.
 * **Exclusiones y observaciones:** cada categoría entrega solo sus notas de alcance; los recintos aplican únicamente a Remodelación; las observaciones del lead se reproducen sin alterar su sentido (en el PDF, con redacción de teléfonos, enlaces y correos y truncado a 2 líneas).
 * **Prohibido el texto cruzado:** un Quincho no hereda textos, recintos ni exclusiones de casa/ampliación/remodelación, ni viceversa.

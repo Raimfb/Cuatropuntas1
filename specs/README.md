@@ -65,7 +65,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 
 ---
 
-## 3. Suites de Prueba (36 archivos · 238 tests)
+## 3. Suites de Prueba (36 archivos · 240 tests)
 
 | Spec | Suites principales |
 | :--- | :--- |
@@ -111,6 +111,7 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 | **Catálogo de sistemas · paneles alternativos** | `api/quote.js`, `api/markdown.js`, `lib/knowledge-retriever.js`, `api/mcp.js` y documentos nombraban un panel alternativo de marca que la empresa no comercializa | **Decisión comercial 2026-12-04:** se retira por completo del catálogo. Los sistemas ofertados son solo **Metalcom, Panel SIP y Albañilería Armada** (`AGENTS.md` §3, `Spec 001`, `Spec 031` `EARS-031-09`) |
 | **Quinchos · materialidades y fidelidad 1:1** | `Spec 031`, `api/quote.js`, `api/mcp.js`, `api/chat.js`, `lib/whatsapp-ai.js`, wizard y tablas operaban con una tarifa intermedia en panel SIP y etiquetas genéricas | **Decisión comercial 2026-12-04:** Quinchos con **2 tarifas y 3 materialidades**: `Madera` (12), `Metalcom (Acero Galvanizado)` (12) y `Albañilería / Acero Estructural` (15). El correo, el aviso interno y el PDF conservan la etiqueta literal; `Madera` solo aplica a Quinchos (400 en `/api/quote` y rechazo en MCP); sin Panel SIP |
 | **Coherencia Total 1:1 (Oferta ↔ Entregable)** | No existía una regla que impidiera sustituciones de materialidad o texto cruzado entre categorías en los entregables | **Principio VI** en `docs/constitution.md` + `AGENTS.md` §7 + suite transversal `tests/coherencia-total-1a1.spec.js` (matriz, fidelidad, aislamiento y observaciones) |
+| **Materialidades fuera de categoría (incidente 2026-12-05)** | `Casa Nueva + Madera` llegó a cotizar y enviar correos porque el handler solo vetaba algunos casos y permitía valores desconocidos (`Covintec`, `Mixto`) sin whitelist | **Whitelist estricta por categoría en `api/quote.js`**: `400` con opciones válidas antes de PDF/correos, normalización de alias y pruebas negativas `T5` (400 + cero `sendMail`) y `T6` (DOM: `Madera` solo en Quincho) |
 | **Rama `Mixto` del motor** | `AGENTS.md` agrupaba *Albañilería / Mixto*; `Spec 001` y `api/quote.js` usan `Mixto = 23` (casa nueva) y `25` (segundo piso) | Prevalece `Spec 001`: se documentan las ramas internas y se aclara que no se ofrecen en el cotizador web |
 | **Teléfono del funnel Meta** | `whatsapp_meta_funnel.md` atribuía el bot a `+56 9 7909 2027`; `AGENTS.md` §2 y `lib/meta-client.js` usan `+56 9 2738 4075` como captura y `…2027` como cierre humano | Prevalece `AGENTS.md` §2 + código: funnel → `56927384075`; alertas comerciales → `56979092027` |
 | **Lead Magnet** | `whatsapp_meta_funnel.md` y `api/notify.js` prometían un "Lead Magnet en Video" en `/video-recurso-educativo` (ruta inexistente) | Prevalece `Spec 033`: Lead Magnets = 2 guías DOM en PDF (`/guias/*.pdf`, ancla `#guias-dom`) |
@@ -125,8 +126,8 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 ```bash
 node -c api/quote.js                          # sintaxis de cada .js intervenido
-npx playwright test                           # 36 suites / 238 tests
+npx playwright test                           # 36 suites / 240 tests
 node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre producción
 ```
 
-**Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **238/238** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`).
+**Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **240/240** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`).

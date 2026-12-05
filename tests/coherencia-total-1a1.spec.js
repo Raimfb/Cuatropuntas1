@@ -227,12 +227,15 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
     for (const tipo of ['Casa Nueva', 'Ampliacion', 'Remodelacion']) {
       const res = await invoke({ ...BASE_CLIENT, tipo, sistema: 'Madera' });
       expect(res.statusCode, `${tipo} + Madera debe rechazarse`).toBe(400);
-      expect(res.payload.error).toMatch(/Madera solo aplica a Quinchos/i);
+      expect(res.payload.error, `${tipo} + Madera debe explicar la whitelist`).toMatch(/Materialidad no permitida/i);
+      expect(res.payload.error).toContain('Madera');
+      expect(res.payload.error).toMatch(/Opciones válidas/i);
     }
 
     const quinchoSip = await invoke({ ...BASE_CLIENT, tipo: 'Quincho', sistema: 'SIP' });
     expect(quinchoSip.statusCode).toBe(400);
-    expect(quinchoSip.payload.error).toMatch(/Madera, Metalcom \(Acero Galvanizado\) o Albañilería/i);
+    expect(quinchoSip.payload.error).toMatch(/Materialidad no permitida para Quincho/i);
+    expect(quinchoSip.payload.error).toContain('SIP');
 
     // MCP: Madera solo en quinchos; en quinchos tarifa 12 y etiqueta literal
     const mcp = require(path.join(ROOT, 'api', 'mcp.js'));
@@ -300,8 +303,11 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
     const handler = require(path.join(ROOT, 'api', 'quote.js'));
     const origCreateTransport = nodemailer.createTransport;
     const origPass = process.env.ZOHO_PASS;
+    const origWaToken = process.env.WHATSAPP_TOKEN;
     const sentMails = [];
     process.env.ZOHO_PASS = 'mock_pass_coherencia_1a1';
+    // Nunca despachar alertas reales de WhatsApp durante las pruebas
+    delete process.env.WHATSAPP_TOKEN;
     nodemailer.createTransport = () => ({ sendMail: async (mail) => { sentMails.push(mail); return { messageId: 'mock' }; } });
     try {
       const res = {
@@ -335,7 +341,94 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       nodemailer.createTransport = origCreateTransport;
       if (origPass === undefined) delete process.env.ZOHO_PASS;
       else process.env.ZOHO_PASS = origPass;
+      if (origWaToken === undefined) delete process.env.WHATSAPP_TOKEN;
+      else process.env.WHATSAPP_TOKEN = origWaToken;
     }
+  });
+
+  test('T5: Matriz negativa — /api/quote responde 400 y no despacha correos ante materialidades fuera de categoría', async () => {
+    const nodemailer = require('nodemailer');
+    const handler = require(path.join(ROOT, 'api', 'quote.js'));
+    const origCreateTransport = nodemailer.createTransport;
+    const origPass = process.env.ZOHO_PASS;
+    const origWaToken = process.env.WHATSAPP_TOKEN;
+    const sentMails = [];
+    process.env.ZOHO_PASS = 'mock_pass_negativos_1a1';
+    delete process.env.WHATSAPP_TOKEN;
+    nodemailer.createTransport = () => ({ sendMail: async (mail) => { sentMails.push(mail); return { messageId: 'mock' }; } });
+
+    const invoke = async (body) => {
+      let statusCode = 200;
+      let payload = null;
+      const res = {
+        setHeader: () => {},
+        status(code) { statusCode = code; return this; },
+        json(p) { payload = p; return this; },
+        end() {}
+      };
+      await handler({ method: 'POST', headers: { 'x-forwarded-for': '127.0.0.4' }, body }, res);
+      return { statusCode, payload };
+    };
+
+    const invalidas = [
+      ['Casa Nueva', 'Madera'],
+      ['Ampliacion', 'Madera'],
+      ['Segundo Piso', 'Madera'],
+      ['Remodelacion', 'Madera'],
+      ['Quincho', 'SIP'],
+      ['Casa Nueva', 'Covintec'],
+      ['Ampliacion', 'Covintec'],
+      ['Quincho', 'Covintec'],
+      ['Casa Nueva', 'Mixto'],
+      ['Casa Nueva', 'Material Inexistente']
+    ];
+
+    try {
+      for (const [tipo, sistema] of invalidas) {
+        const res = await invoke({ ...BASE_CLIENT, tipo, sistema });
+        expect(res.statusCode, `${tipo} + ${sistema} debe responder 400`).toBe(400);
+        expect(res.payload?.error || '', `${tipo} + ${sistema} debe explicar el rechazo`).toMatch(/Materialidad no permitida/i);
+        expect(sentMails.length, `${tipo} + ${sistema} no debe despachar correos`).toBe(0);
+      }
+
+      // Alias válido: "Metalcom" se normaliza a Metalcon y se acepta en Quincho
+      const valido = await invoke({ ...BASE_CLIENT, tipo: 'Quincho', sistema: 'Metalcom', area: 40, notas: '' });
+      expect(valido.statusCode, 'Quincho + Metalcom (alias) debe aceptarse').toBe(200);
+      const cliente = sentMails.find((m) => m.to === BASE_CLIENT.email);
+      expect(cliente, 'correo del caso válido despachado').toBeTruthy();
+      expect(cliente.html).toContain('Metalcom (Acero Galvanizado) (Estandar)');
+    } finally {
+      nodemailer.createTransport = origCreateTransport;
+      if (origPass === undefined) delete process.env.ZOHO_PASS;
+      else process.env.ZOHO_PASS = origPass;
+      if (origWaToken === undefined) delete process.env.WHATSAPP_TOKEN;
+      else process.env.WHATSAPP_TOKEN = origWaToken;
+    }
+  });
+
+  test('T6: DOM del wizard — Madera solo se renderiza al elegir Quincho', async ({ page }) => {
+    const indexUrl = 'file:///' + path.join(ROOT, 'public', 'index.html').replace(/\\/g, '/');
+    await page.goto(indexUrl, { waitUntil: 'domcontentloaded' });
+
+    const tipoSelect = page.locator('#qTipo');
+    const leerOpciones = () => page.locator('#qSistema option').evaluateAll((opts) =>
+      opts.map((o) => ({ value: o.value, label: (o.textContent || '').trim() })));
+
+    for (const tipo of ['Casa Nueva', 'Ampliacion', 'Remodelacion']) {
+      await tipoSelect.selectOption(tipo);
+      const opciones = await leerOpciones();
+      expect(opciones.length, `${tipo} debe ofrecer materialidades`).toBeGreaterThanOrEqual(3);
+      expect(opciones.map((o) => o.value), `${tipo} no debe ofrecer Madera`).not.toContain('Madera');
+    }
+
+    // Casa Nueva tampoco menciona "Madera" en las etiquetas visibles
+    await tipoSelect.selectOption('Casa Nueva');
+    const etiquetasCasa = (await leerOpciones()).map((o) => o.label);
+    expect(etiquetasCasa.some((t) => /madera/i.test(t))).toBe(false);
+
+    await tipoSelect.selectOption('Quincho');
+    const opcionesQuincho = await leerOpciones();
+    expect(opcionesQuincho.map((o) => o.value)).toEqual(expect.arrayContaining(['Madera', 'Metalcon', 'Albanileria']));
   });
 
 });

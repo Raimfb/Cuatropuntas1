@@ -27,6 +27,63 @@ function sanitizeNotesForPdf(raw) {
         .trim();
 }
 
+// Coherencia Total 1:1 (AGENTS.md §7): whitelist estricta de materialidades por categoría.
+// Sin fallbacks silenciosos: una combinación fuera de matriz se rechaza con HTTP 400.
+const MATERIALIDADES_POR_CATEGORIA = {
+    'Casa Nueva': ['Metalcon', 'SIP', 'Albanileria'],
+    'Ampliacion': ['Metalcon', 'SIP', 'Albanileria'],
+    'Remodelacion': ['Metalcon', 'SIP', 'Albanileria'],
+    'Quincho': ['Madera', 'Metalcon', 'Albanileria']
+};
+
+const ETIQUETA_MATERIALIDAD = {
+    'Metalcon': 'Metalcom (o Metalcon)',
+    'SIP': 'Panel SIP',
+    'Albanileria': 'Albañilería',
+    'Madera': 'Madera'
+};
+
+function normalizarMaterialidad(raw) {
+    const key = String(raw || '').trim().toLowerCase();
+    const alias = {
+        metalcom: 'Metalcon',
+        metalcon: 'Metalcon',
+        sip: 'SIP',
+        'panel sip': 'SIP',
+        albanileria: 'Albanileria',
+        'albañileria': 'Albanileria',
+        'albañilería': 'Albanileria',
+        madera: 'Madera'
+    };
+    return alias[key] || '';
+}
+
+function validarMaterialidadPorCategoria(tipo, sistemaRaw) {
+    const t = String(tipo || '').toLowerCase();
+    const categoria = t.includes('quincho')
+        ? 'Quincho'
+        : t.includes('remodela')
+            ? 'Remodelacion'
+            : (t.includes('segundo') || t.includes('amplia'))
+                ? 'Ampliacion'
+                : 'Casa Nueva';
+
+    const canonica = normalizarMaterialidad(sistemaRaw);
+    const permitidas = MATERIALIDADES_POR_CATEGORIA[categoria];
+
+    if (!canonica || !permitidas.includes(canonica)) {
+        const etiquetaCategoria = categoria === 'Ampliacion' ? 'Ampliación / Segundo Piso' : categoria;
+        const opciones = permitidas.map((m) => ETIQUETA_MATERIALIDAD[m]).join(', ');
+        return {
+            valida: false,
+            categoria,
+            error: `Materialidad no permitida para ${etiquetaCategoria}: "${String(sistemaRaw || '').slice(0, 40)}". Opciones válidas: ${opciones}.`
+        };
+    }
+
+    return { valida: true, categoria, materialidad: canonica };
+}
+
 // Mapeo legible de comunas para presentación ejecutiva
 function getComunaLabel(comunaVal) {
     if (!comunaVal) return 'Región Metropolitana';
@@ -1040,7 +1097,7 @@ const quoteHandler = async (req, res) => {
 
         const {
             tipo,
-            sistema,
+            sistema: sistemaRaw,
             area,
             pisos,
             terminaciones,
@@ -1056,7 +1113,7 @@ const quoteHandler = async (req, res) => {
         } = req.body;
 
         // 2. Validación de campos obligatorios
-        if (!tipo || !sistema || area === undefined || pisos === undefined || !terminaciones || !comuna || !nombre || !email || !telefono) {
+        if (!tipo || !sistemaRaw || area === undefined || pisos === undefined || !terminaciones || !comuna || !nombre || !email || !telefono) {
             return res.status(400).json({ error: 'Faltan campos obligatorios en el formulario.' });
         }
 
@@ -1079,14 +1136,13 @@ const quoteHandler = async (req, res) => {
         const isQuincho = tipo.toLowerCase().includes("quincho");
         const isRemodelacion = tipo.toLowerCase().includes("remodela");
 
-        // Coherencia Total 1:1 (AGENTS.md §7): la materialidad enviada debe existir para la categoría elegida.
-        const MATERIALIDADES_QUINCHO = ['Madera', 'Metalcon', 'Albanileria'];
-        if (isQuincho && !MATERIALIDADES_QUINCHO.includes(sistema)) {
-            return res.status(400).json({ error: 'Quinchos y Terrazas se cotizan solo en Madera, Metalcom (Acero Galvanizado) o Albañilería / Acero Estructural.' });
+        // Coherencia Total 1:1 (AGENTS.md §7): whitelist por categoría, sin fallbacks silenciosos.
+        // Se aborta ANTES de generar PDF o despachar correos.
+        const validacionMaterialidad = validarMaterialidadPorCategoria(tipo, sistemaRaw);
+        if (!validacionMaterialidad.valida) {
+            return res.status(400).json({ error: validacionMaterialidad.error });
         }
-        if (sistema === 'Madera' && !isQuincho) {
-            return res.status(400).json({ error: 'La materialidad Madera solo aplica a Quinchos y Terrazas.' });
-        }
+        const sistema = validacionMaterialidad.materialidad;
 
         const minAllowedArea = isRemodelacion ? 3 : 10;
 
