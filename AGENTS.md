@@ -141,7 +141,7 @@ node -c api/quote.js          # sintaxis de cada archivo .js intervenido
 npx playwright test           # suite completa (238 tests, 36 archivos)
 node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
 ```
-* **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan.
+* **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan. Los digests se calculan sobre el contenido **LF** que sirve Vercel (`.gitattributes` fuerza `eol=lf` en `public/.well-known/**`); nunca sobre bytes CRLF locales.
 * **Mutación de pruebas:** `tests/blog-automation.spec.js` e `tests/blog-image-generation.spec.js` escriben en `public/blog/*` y `public/sitemap.xml`, y restauran al finalizar. Si una corrida se interrumpe, restaurar con `git checkout -- public/blog public/sitemap.xml content/` antes de comitear.
 
 ---

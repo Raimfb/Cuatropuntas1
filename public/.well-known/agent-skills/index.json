@@ -6,21 +6,21 @@
       "type": "skill-md",
       "description": "Permite calcular costos referenciales por metro cuadrado para casas nuevas, ampliaciones y segundos pisos.",
       "url": "/.well-known/agent-skills/cotizar-proyecto/SKILL.md",
-      "digest": "sha256:c6ee70639aea10fdf0673de70aa161c1fb7d980f7b503f0c45506f481759b02a"
+      "digest": "sha256:7e55170b6649666b7475372d8ff8490d87f4f7aeb7b84762fce1d565a8ba7bb4"
     },
     {
       "name": "subsidio-minvu",
       "type": "skill-md",
       "description": "Guía paso a paso para construir con subsidio estatal DS1 en terreno con título de dominio inscrito.",
       "url": "/.well-known/agent-skills/subsidio-minvu/SKILL.md",
-      "digest": "sha256:76e4109d1db0cc7b768c14bc98f5b2c354d6534f15204f8075847e03ff44b017"
+      "digest": "sha256:5ede32b3a8b7d947fb85a403400adc24e303211d6c37cfce0f25c2a911fc06d0"
     },
     {
       "name": "asesoria-materiales",
       "type": "skill-md",
       "description": "Análisis técnico de aislación térmica, resistencia sísmica y velocidad constructiva entre Metalcom, Panel SIP y Albañilería.",
       "url": "/.well-known/agent-skills/asesoria-materiales/SKILL.md",
-      "digest": "sha256:97705dab64962db9b049edb8d6a97714732a6e3fdc5fe6197b2c39e7b95a138a"
+      "digest": "sha256:0ebb7006b1564e33a0e843e6e7bfe3085501e329b13d19b17d1e1383626ecd12"
     }
   ]
 }

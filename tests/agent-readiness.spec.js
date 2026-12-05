@@ -78,8 +78,8 @@ test.describe('Spec 006 & Spec 025: AI Agent Readiness & Discovery Tests', () =>
     for (const skill of indexJson.skills) {
       const skillFile = path.join(baseDir, 'public', skill.url);
       expect(fs.existsSync(skillFile)).toBeTruthy();
-      const content = fs.readFileSync(skillFile);
-      const computedHash = 'sha256:' + crypto.createHash('sha256').update(content).digest('hex');
+      const content = fs.readFileSync(skillFile, 'utf8').replace(/\r\n/g, '\n');
+      const computedHash = 'sha256:' + crypto.createHash('sha256').update(content, 'utf8').digest('hex');
       expect(skill.digest).toBe(computedHash);
     }
 

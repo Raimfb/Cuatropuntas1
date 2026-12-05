@@ -1,0 +1,5 @@
+# Integridad criptográfica de Agent Skills: los archivos servidos por Vercel se
+# publican con LF y su digest SHA-256 debe calcularse sobre ese contenido exacto
+# (ver AGENTS.md §6.3 y §7). Forzar LF evita divergencias entre el hash local y
+# el archivo desplegado en CDN.
+public/.well-known/** text eol=lf

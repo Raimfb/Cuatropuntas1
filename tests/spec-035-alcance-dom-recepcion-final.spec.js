@@ -121,7 +121,7 @@ test.describe('Spec 035: Alcance DOM hasta Recepción Final Definitiva y Exclusi
 
     const indexJson = JSON.parse(read('public/.well-known/agent-skills/index.json'));
     const entry = indexJson.skills.find((s) => s.name === 'cotizar-proyecto');
-    const expectedHash = 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(skillPath)).digest('hex');
+    const expectedHash = 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(skillPath, 'utf8').replace(/\r\n/g, '\n'), 'utf8').digest('hex');
     expect(entry.digest).toBe(expectedHash);
   });
 

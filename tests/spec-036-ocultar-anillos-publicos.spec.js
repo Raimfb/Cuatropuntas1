@@ -100,8 +100,8 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
         const llmsTxt = fs.readFileSync(path.join(ROOT, 'public/llms.txt'), 'utf8');
         expect(llmsTxt.length).toBeLessThanOrEqual(4500);
 
-        const skillBytes = fs.readFileSync(path.join(ROOT, 'public/.well-known/agent-skills/cotizar-proyecto/SKILL.md'));
-        const actualDigest = 'sha256:' + crypto.createHash('sha256').update(skillBytes).digest('hex');
+        const skillContent = fs.readFileSync(path.join(ROOT, 'public/.well-known/agent-skills/cotizar-proyecto/SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+        const actualDigest = 'sha256:' + crypto.createHash('sha256').update(skillContent, 'utf8').digest('hex');
         const indexJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/.well-known/agent-skills/index.json'), 'utf8'));
         const skillEntry = indexJson.skills.find(s => s.name === 'cotizar-proyecto');
         expect(skillEntry.digest).toBe(actualDigest);

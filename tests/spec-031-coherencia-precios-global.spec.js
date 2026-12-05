@@ -219,7 +219,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
 
         const indexJson = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
         const entry = indexJson.skills.find(s => s.name === 'cotizar-proyecto');
-        const expectedHash = 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(skillPath)).digest('hex');
+        const expectedHash = 'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(skillPath, 'utf8').replace(/\r\n/g, '\n'), 'utf8').digest('hex');
         expect(entry.digest).toBe(expectedHash);
 
         const curateSrc = fs.readFileSync(path.join(baseDir, 'scripts', 'auto-curate-and-publish.js'), 'utf8');
