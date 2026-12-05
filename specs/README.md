@@ -9,7 +9,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 ---
 
-## 1. Specs Vigentes (21 carpetas)
+## 1. Specs Canónicas (21 vigentes + `041` en diseño)
 
 | # | Spec canónica | Alcance | Estado | Última consolidación | Specs absorbidas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -34,6 +34,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 | 037 | [`blindaje_agente_concierge_8_capas`](037_blindaje_agente_concierge_8_capas/spec.md) | Ecosistema SDR/concierge, FSM de leads y blindaje en 8 capas | IMPLEMENTED | 2026-12-03 | `015`, `023`, `040` (`REQ-040-01`), `029` (`EARS-029-08`) |
 | 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + importador histórico | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 039 | [`cotizador_adjuntos_drive_visita`](039_cotizador_adjuntos_drive_visita/spec.md) | Cotizador *quote-first*, adjuntos a Google Drive y claridad in situ | IMPLEMENTED | 2026-12-04 | — (independiente) |
+| 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación H-4 con liberación de bloque Cal.com | **DRAFT — PENDIENTE DE APROBACIÓN** | 2026-12-05 | — (independiente) |
 
 ---
 
@@ -91,6 +92,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 | 037 | `conversational-sdr`, `conversational-advisor`, `spec-037-conversational-concierge-evals`, `meta-webhook-automated` |
 | 038 | `spec-038-email-nurturing`, `spec-038-historical-import` |
 | 039 | `spec-039-cotizador-drive-visita` |
+| 041 | `spec-041-visit-reminders` *(planificada; se crea al aprobar la spec)* |
 
 ---
 
@@ -119,6 +121,7 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 | **Anclas de conversión** | `#cotizador` vs `#contacto` usadas indistintamente en documentos | Ambas son válidas y normativas por superficie (`AGENTS.md` §6.2): `#cotizador` para agentes/cuerpo de blog; `#contacto` para cintillos, PDFs y `llms*.txt`/`auth.md` |
 | **OAuth declarativo (`/api/auth/*`, `jwks.json`)** | `oauth-authorization-server` y `auth.md` publican endpoints de autorización sin función serverless detrás | **Decisión 2026-12-04:** se mantiene documentado como limitación conocida en `Spec 006` §4 **sin implementar**, para preservar los 2 slots libres de Vercel (`10/12`) |
 | **Alcance del blog** | Los posts pueden citar precios históricos y sistemas retirados | **Decisión 2026-12-04:** `public/blog/**` se mantiene **excluido** de `Spec 031`; la matriz vigente rige solo superficies comerciales y agénticas. La única referencia técnica a paneles alternativos fuera de alcance es la normalización de datos históricos en `scripts/import-historical-leads.js`, que los convierte a `SIP` |
+| **Asignación de spec `041`** | El último correlativo existente es `039` y `040` está absorbido por `004`/`030`/`037`; reutilizarlo rompería la trazabilidad histórica | **Decisión 2026-12-05:** se asigna `041_recordatorio_confirmacion_visitas` como spec nueva independiente (DRAFT). No absorbe specs ni reutiliza IDs |
 
 ---
 
@@ -131,3 +134,5 @@ node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre p
 ```
 
 **Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **240/240** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`).
+
+**Spec `041` en diseño:** la creación de `spec.md`/`plan.md`/`tasks.md` **no altera** la suite ni la cuota de funciones hasta su aprobación e implementación; el conteo de referencia (240 tests / 10 funciones) se mantiene.

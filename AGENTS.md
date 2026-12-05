@@ -126,7 +126,7 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
 ## 6. Índice Documental, Anclas Canónicas y Verificación
 
 ### 6.1. Índice Canónico de Specs
-* **Fuente única de trazabilidad:** [`specs/README.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/specs/README.md) — 21 specs vigentes, mapa de absorción de las 41 carpetas originales (`010`–`019`, `022`–`025`, `028`, `029`, `032`, `036`, `040`) y suites de prueba asociadas.
+* **Fuente única de trazabilidad:** [`specs/README.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/specs/README.md) — 21 specs vigentes + `041` en diseño (DRAFT, sin código productivo), mapa de absorción de las 41 carpetas originales (`010`–`019`, `022`–`025`, `028`, `029`, `032`, `036`, `040`) y suites de prueba asociadas.
 * **Regla de Spec Única:** No se crea una spec nueva para una funcionalidad ya gobernada; se **fusiona** en la spec canónica y se deja constancia en su tabla de *Trazabilidad de Fusión*. Toda spec consolidada declara `Estado`, `Última consolidación`, `Specs absorbidas`, `Archivos gobernados` y `Suites de pruebas`.
 
 ### 6.2. Anclas Canónicas de Conversión (no intercambiables)
