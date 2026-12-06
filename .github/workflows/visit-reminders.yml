@@ -1,0 +1,35 @@
+name: Visit Reminders (Spec 041)
+
+on:
+  schedule:
+    # Cada 30 minutos: la ventana exacta 09:00-20:00 America/Santiago se valida en el endpoint.
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Ignorar ventana horaria (true/false)'
+        required: false
+        default: 'false'
+
+concurrency: visit-reminders
+
+permissions:
+  contents: read
+
+jobs:
+  run-visit-reminders:
+    name: Ejecutar recordatorios y anulaciones de visitas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Invocar /api/cron-visits
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          FORCE: ${{ github.event.inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o response.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://www.cuatropuntas.com/api/cron-visits?force=${FORCE}")
+          cat response.json
+          test "$code" -ge 200 -a "$code" -lt 300

@@ -28,6 +28,73 @@ function verifyCalSignature(req, secret) {
     }
 }
 
+function resolveFieldValue(value) {
+    if (value === undefined || value === null) return '';
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'object') return String(value.optionValue || value.value || value.address || '').trim();
+    return String(value).trim();
+}
+
+function resolveBookingLocation(payload = {}) {
+    const raw = resolveFieldValue(payload.location);
+    if (raw) return raw;
+    const responses = payload.responses || {};
+    return resolveFieldValue(responses.location) || resolveFieldValue(responses.address) || resolveFieldValue(responses.direccion);
+}
+
+function resetVisitFlags() {
+    return {
+        visitConfirmedAt: null,
+        visitConfirmedVia: '',
+        visitConfirmationNotifiedAt: null,
+        visitConfirmationEmailStatus: '',
+        awaitingConfirmation: false,
+        visitReminder24AttemptedAt: null,
+        visitReminder24SentAt: null,
+        visitReminder24Template: '',
+        visitReminder24Failures: 0,
+        awaitingVisitCorrection: false,
+        visitCorrectionRequestedAt: null,
+        visitCorrectionText: '',
+        visitCorrectionReceivedAt: null,
+        visitCorrectionNotifiedAt: null,
+        visitRescheduleRequestedAt: null,
+        visitRescheduleNotifiedAt: null,
+        visitCancellationAttemptedAt: null,
+        visitAutoCancelledAt: null,
+        visitCancellationReason: '',
+        visitCancellationTemplateSentAt: null,
+        visitCancellationNotifiedAt: null,
+        visitCancelFailedNotifiedAt: null,
+        visitManualFollowUpRequired: false,
+        visitManualFollowUpNotifiedAt: null,
+        visitLastActionAt: null
+    };
+}
+
+async function findLeadForBooking(payload = {}) {
+    const bookingId = payload.uid || payload.id || null;
+    if (bookingId) {
+        const byBooking = await leadsState.findLeadByBookingId(bookingId);
+        if (byBooking) return byBooking;
+    }
+    const attendee = (payload.attendees || [])[0] || {};
+    const email = leadsState.normalizeEmail(attendee.email || payload.email || '');
+    const phone = leadsState.normalizePhone(
+        resolveFieldValue((payload.responses || {}).phone) ||
+        resolveFieldValue((payload.responses || {}).telefono) ||
+        attendee.phoneNumber ||
+        ''
+    );
+    if (phone) {
+        await leadsState.hydrateLeadState(phone, { bypassCache: true });
+        const lead = leadsState.getLeadState(phone);
+        if (lead) return lead;
+    }
+    if (email) return leadsState.findLeadByPhoneOrEmail(email);
+    return null;
+}
+
 module.exports = async (req, res) => {
     // Cabeceras CORS
     if (res.setHeader) {
@@ -69,7 +136,25 @@ module.exports = async (req, res) => {
 
         console.log(`📩 [CALCOM WEBHOOK] Evento recibido: ${triggerEvent}`);
 
-        if (triggerEvent === 'BOOKING_CREATED' || triggerEvent === 'booking.created') {
+        if (triggerEvent === 'BOOKING_CANCELLED' || triggerEvent === 'booking.cancelled') {
+            const cancelledLead = await findLeadForBooking(payload);
+            if (cancelledLead) {
+                leadsState.updateLeadState(cancelledLead.phone || cancelledLead.email, 'VISITA_ANULADA', {
+                    bookingStatus: 'cancelled',
+                    awaitingConfirmation: false,
+                    awaitingVisitCorrection: false,
+                    visitLastActionAt: Date.now(),
+                    visitCancellationReason: 'BOOKING_CANCELLED'
+                });
+                await leadsState.flushLeadState(cancelledLead.phone || cancelledLead.email);
+            }
+            return res.status(200).json({ success: true, message: 'Reserva cancelada sincronizada' });
+        }
+
+        const isCreated = triggerEvent === 'BOOKING_CREATED' || triggerEvent === 'booking.created';
+        const isRescheduled = triggerEvent === 'BOOKING_RESCHEDULED' || triggerEvent === 'booking.rescheduled';
+
+        if (isCreated || isRescheduled) {
             const title = payload.title || 'Evaluación Técnica de Factibilidad en Terreno';
             const startTime = payload.startTime ? new Date(payload.startTime) : new Date();
 
@@ -105,7 +190,14 @@ module.exports = async (req, res) => {
             const bookingPatch = {
                 bookingTitle: title,
                 bookingDate: formattedDate,
-                bookingId: payload.uid || payload.id || null
+                bookingId: payload.uid || payload.id || null,
+                bookingStartISO: payload.startTime || payload.start || null,
+                bookingEndISO: payload.endTime || payload.end || null,
+                bookingTimeZone: payload.timeZone || primaryAttendee.timeZone || 'America/Santiago',
+                bookingLocation: resolveBookingLocation({ ...payload, attendees, responses }),
+                bookingStatus: isRescheduled ? 'accepted' : (payload.status || 'accepted'),
+                visitSource: 'calcom_webhook',
+                ...resetVisitFlags()
             };
             if (clientEmail) {
                 bookingPatch.email = clientEmail;
@@ -146,7 +238,7 @@ module.exports = async (req, res) => {
 
             // 2. Enviar Confirmación por WhatsApp al Cliente Formalizando al Director Técnico (+56 9 7909 2027)
             const recipientPhone = normalizedPhone || (existingLead ? existingLead.phone : null);
-            if (recipientPhone) {
+            if (isCreated && recipientPhone) {
                 const clientMessage = `Estimado(a) *${clientName}*,
 
 Confirmamos que tu cita para "*${title}*" con Constructora Cuatropuntas ha sido agendada para el *${formattedDate}*.
@@ -160,8 +252,9 @@ A partir de este momento, nuestro equipo humano toma el control directo de tu re
             }
 
             // 3. Enviar Alerta Interna al Director Técnico (+56 9 7909 2027)
-            const adminPhone = '56979092027';
-            const adminMessage = `*NUEVA REUNIÓN AGENDADA EN CAL.COM*
+            if (isCreated) {
+                const adminPhone = '56979092027';
+                const adminMessage = `*NUEVA REUNIÓN AGENDADA EN CAL.COM*
 
 *Cliente*: ${clientName}
 *Teléfono*: ${recipientPhone || 'No registrado'}
@@ -172,9 +265,13 @@ A partir de este momento, nuestro equipo humano toma el control directo de tu re
 
 El asistente IA ha sido silenciado para este cliente y se le entregó tu número de contacto directo.`;
 
-            await metaClient.sendWhatsAppMessage(adminPhone, adminMessage);
+                await metaClient.sendWhatsAppMessage(adminPhone, adminMessage);
+            }
 
-            return res.status(200).json({ success: true, message: 'Visita agendada, contacto entregado y bot silenciado' });
+            return res.status(200).json({
+                success: true,
+                message: isRescheduled ? 'Reserva reagendada y datos sincronizados' : 'Visita agendada, contacto entregado y bot silenciado'
+            });
         }
 
         return res.status(200).json({ success: true, message: 'Evento recibido sin acción requerida' });

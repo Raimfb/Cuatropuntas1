@@ -126,7 +126,7 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
 ## 6. Índice Documental, Anclas Canónicas y Verificación
 
 ### 6.1. Índice Canónico de Specs
-* **Fuente única de trazabilidad:** [`specs/README.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/specs/README.md) — 21 specs vigentes + `041` aprobada en Fase 0 (preflight, sin código productivo aún), mapa de absorción de las 41 carpetas originales (`010`–`019`, `022`–`025`, `028`, `029`, `032`, `036`, `040`) y suites de prueba asociadas.
+* **Fuente única de trazabilidad:** [`specs/README.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/specs/README.md) — 22 specs vigentes (incluye `041`), mapa de absorción de las 41 carpetas originales (`010`–`019`, `022`–`025`, `028`, `029`, `032`, `036`, `040`) y suites de prueba asociadas.
 * **Regla de Spec Única:** No se crea una spec nueva para una funcionalidad ya gobernada; se **fusiona** en la spec canónica y se deja constancia en su tabla de *Trazabilidad de Fusión*. Toda spec consolidada declara `Estado`, `Última consolidación`, `Specs absorbidas`, `Archivos gobernados` y `Suites de pruebas`.
 
 ### 6.2. Anclas Canónicas de Conversión (no intercambiables)
@@ -138,7 +138,7 @@ Ambos anclajes existen en `public/index.html` y están validados por pruebas; ca
 ### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
 ```bash
 node -c api/quote.js          # sintaxis de cada archivo .js intervenido
-npx playwright test           # suite completa (240 tests, 36 archivos)
+npx playwright test           # suite completa (253 tests, 37 archivos)
 node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producción
 ```
 * **Regla de Sincronización Atómica:** Si un cambio altera precios, teléfonos, plazos, alcance DOM o copy comercial, en el **mismo commit** deben actualizarse: `AGENTS.md`, la spec canónica afectada, `public/llms.txt` (≤ 4500 caracteres), `public/llms-full.txt`, `public/.well-known/agent-skills/*/SKILL.md` **y** su digest `sha256` en `index.json`, las páginas HTML y su JSON-LD, y las suites de prueba que los validan. Los digests se calculan sobre el contenido **LF** que sirve Vercel (`.gitattributes` fuerza `eol=lf` en `public/.well-known/**`); nunca sobre bytes CRLF locales.

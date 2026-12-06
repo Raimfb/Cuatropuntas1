@@ -2,9 +2,9 @@
 
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Fecha:** 2026-12-05  
-**Estado:** `APPROVED — FASE 0 (PREFLIGHT) EN CURSO`  
+**Estado:** `IMPLEMENTED` (Fases 1–9; Fase 10 pendiente)  
 **Referencia Spec:** [`spec.md`](spec.md)  
-**Metodología:** SDD / EARS — este plan no se ejecuta hasta aprobación de la spec.
+**Metodología:** SDD / EARS — plan ejecutado el 2026-12-06.
 
 ---
 
@@ -46,6 +46,7 @@ Lead WhatsApp ──button/interactive/text──► api/webhooks/whatsapp.js
 | `lib/meta-client.js` | modificar | `sendWhatsAppTemplate`, whitelist, mock, timeout, saneamiento |
 | `lib/leads-state.js` | modificar | Campos de visita preservados, `findLeadByBookingId`, `canBotReply` con nuevos estados |
 | `lib/visit-flow.js` | nuevo | Normalización de comandos, confirmación/corrección/reagenda, idempotencia webhook |
+| `lib/visit-utils.js` | nuevo | Normalización de comandos, formato `America/Santiago`, enlace `rescheduleUid` |
 | `lib/visit-notifications.js` | nuevo | Builders HTML escapados + transporte Zoho (confirmación con 3 botones, corrección, reagenda, anulación) |
 | `lib/visit-reminders.js` | nuevo | Motor H-24/corte, cliente Cal.com, fusión de fuentes, idempotencia, kill switches |
 | `api/webhooks/whatsapp.js` | modificar | Extracción multicanal y despacho a `visit-flow` antes de `reset`/silencio/IA |
@@ -470,8 +471,8 @@ jobs:
 | Integración | idem | `T03` Webhook `button`/`interactive`/texto → `VISITA_CONFIRMADA` + correo con 3 botones + doble clic sin duplicado |
 | Integración | idem | `T04` corrección en 2 pasos; `T05` reagenda con `rescheduleUid` |
 | Integración | idem | `T06` Cron auth/ventana/`force=1|true`; `T07` H-24 una vez; `T08` corte (19:30 previo y H-4) cancel + plantilla + correos; `T09` confirmado skip; `T10` sin teléfono; `T11` Cal.com caído (fallback/degraded), paginación y límites |
-| Contrato | idem | `T12` `fetch` mockeado verifica método, URL, headers (`cal-api-version`), body de cancelación |
-| Regresión | suite completa | `npx playwright test` 240+ tests; `node -c`; guardián 25/0/0; `api/` 11 funciones |
+| Contrato | idem | `T11` `fetch` mockeado verifica método, URL, headers (`cal-api-version`) y body de cancelación; `T13` webhook Cal.com de cancelación/reagenda |
+| Regresión | suite completa | `T12` ventana/`force`/cuota 11 funciones + workflow; `npx playwright test` 253 tests; `node -c`; guardián 25/0/0 |
 | Manual/E2E | staging/producción controlada | Reserva de prueba a **+23 h** → `workflow_dispatch force` → plantilla; respuesta “Confirmar visita” desde WhatsApp sandbox → correo con 3 botones; reserva a **+3 h** sin confirmar → anulación + correos; **visita a las 10:00** sin confirmar ejecutada a las 19:30 del día anterior → anulación; verificar Cal.com liberado |
 
 ---
@@ -507,13 +508,20 @@ jobs:
 
 | Ítem | Resultado | Evidencia / nota |
 | :--- | :--- | :--- |
-| F0.1–F0.2 Meta | **Pendiente** (Raimundo) | Plantillas `confirmacion_visita_tecnica` (3 variables + advertencia fija + 3 textos visibles) y `visita_anulada_sin_confirmacion` (3 variables). |
+| F0.1–F0.2 Meta | **En revisión** (Raimundo) | Plantillas `confirmacion_visita_tecnica` (3 variables + advertencia fija + 3 textos visibles) y `visita_anulada_sin_confirmacion` (3 variables), enviadas a Meta; no bloquean mock ni desarrollo. |
 | F0.3 API key/versiones | **OK** | `GET /v2/bookings?status=upcoming` → `200`; eventos `visita-tecnica` id `6800545`; cancelación con UID inexistente → `404` (auth/version `2026-02-25` aceptadas). |
 | F0.4 Estructura reserva | **OK** | 1 reserva upcoming `accepted`, inicio/fin ISO, `duration=60`, `location` físico (28 chars), teléfono de 11 dígitos, `notes` 95 chars; `bookingFieldsResponses.location = { value, optionValue }` y `location === optionValue`. |
 | F0.5 Reagenda | **OK** | `?rescheduleUid=<uid>` abre “Reprogramar Visita Técnica” y muestra “Hora anterior: sábado, 12 de diciembre de 2026, 12:00 p.m.”. |
 | F0.6 SMTP | **OK** | `verify()` correcto; correo de prueba aceptado (`accepted:1`, `rejected:0`); `VISIT_ALERT_EMAIL=contacto@cuatropuntas.com` en Vercel. |
-| F0.7 Cuota/secretos | **Parcial** | 10 funciones en `api/`; `CALCOM_API_KEY` agregada a Vercel Production; `CRON_SECRET` existe en Vercel (secreto no legible); **falta copiarlo a GitHub Secrets** antes del deploy. |
+| F0.7 Cuota/secretos | **OK** | 10 funciones antes de implementar → **11/12** con `api/cron-visits.js`; `CALCOM_API_KEY` en Vercel Production; `CRON_SECRET` configurado en Vercel y GitHub Secrets (confirmado 2026-12-06). |
 
 **Hallazgo de implementación:** `bookingFieldsResponses.location` no es un string sino `{ value, optionValue }`; el mapeo debe preferir `booking.location` (string físico) y caer a `.optionValue` → `.value`. La reserva verificada inicia exactamente a las 12:00 local, por lo que usa la rama H-4 (no el corte de 19:30).
 
-**Bloqueos para cerrar F0:** (1) aprobación de las 2 plantillas en Meta; (2) copiar `CRON_SECRET` de Vercel a GitHub Secrets (sin rotarlo, para no invalidar tokens de unsubscribe).
+**Bloqueos para cerrar F0:** solo la aprobación de las 2 plantillas en Meta. El resto del preflight está cerrado; Fase 10 (reservas en vivo) espera el verde de Meta.
+
+### 14.1. Cierre de implementación (2026-12-06)
+
+- Fases 1–9 implementadas: `lib/visit-utils.js`, `lib/visit-notifications.js`, `lib/visit-flow.js`, `lib/visit-reminders.js`, `api/cron-visits.js`, webhooks y workflow cada 30 min.
+- `tests/spec-041-visit-reminders.spec.js`: **13/13** casos (T01–T13), incluyendo corte 19:30, H-4, sin teléfono, fallos Cal.com y cuota **11/12**.
+- Suite completa: **253/253**; guardián SEO/GEO `25 OK / 0 / 0`; `node -c` sin errores.
+- Fase 10 no ejecutada: pendiente aprobación de plantillas Meta.

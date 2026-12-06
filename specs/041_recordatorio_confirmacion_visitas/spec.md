@@ -1,15 +1,15 @@
 # Spec 041: Recordatorio, Confirmación y Anulación Automática de Visitas Técnicas
 
-**Estado:** `APPROVED — FASE 0 (PREFLIGHT) EN CURSO` (aprobada 2026-12-05; aún sin código productivo)  
+**Estado:** `IMPLEMENTED` (Fases 1–9 completadas 2026-12-06; Fase 10 pendiente de plantillas Meta aprobadas)  
 **Fecha:** 2026-12-05  
-**Última consolidación:** 2026-12-05  
+**Última consolidación:** 2026-12-06  
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Metodología:** Spec-Driven Development (SDD) / EARS  
 **Feature ID:** `041_recordatorio_confirmacion_visitas`  
 **Número asignado:** `041` — siguiente correlativo libre. El `040` está absorbido por `004` (`REQ-040-03/04`), `030` (`REQ-040-02`) y `037` (`REQ-040-01`), por lo que **no se reutiliza** (ver [`specs/README.md`](../README.md) §2).  
 **Specs relacionadas:** `001` (motor/quote), `020` (correos y alertas), `021` (Cal.com), `035` (DOM), `037` (agente/SDR y silencio), `038` (nurturing), `039` (visita técnica/Drive).  
 **Specs absorbidas:** Ninguna (spec independiente; el `040` histórico está absorbido por `004`/`030`/`037` y no se reutiliza).  
-**Suites de pruebas:** `tests/spec-041-visit-reminders.spec.js` (planificada; se crea al aprobar esta spec).  
+**Suites de pruebas:** `tests/spec-041-visit-reminders.spec.js` (13 casos T01–T13, implementada).  
 **Archivos gobernados (al aprobar):** `lib/meta-client.js`, `lib/leads-state.js`, `lib/visit-flow.js` (nuevo), `lib/visit-notifications.js` (nuevo), `lib/visit-reminders.js` (nuevo), `api/webhooks/whatsapp.js`, `api/webhooks/calcom.js`, `api/cron-visits.js` (nuevo), `.github/workflows/visit-reminders.yml` (nuevo), `.env.example`, `tests/spec-041-visit-reminders.spec.js` (nuevo).  
 **Fuera de alcance:** matriz de precios/cotizador, UI pública, creación de plantillas en Meta (manual), cambios al embudo SDR, migración de datos históricos.
 

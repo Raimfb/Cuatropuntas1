@@ -8,7 +8,8 @@
  * Soporta:
  * - Comando backdoor / QA: "reset" o "#reset" para borrar memoria de lead.
  * - Embudo WhatsApp-First: Atención a leads nuevos/fríos con invitación al cotizador web.
- * - Silencio IA estricto en VISITA_AGENDADA.
+ * - Silencio IA estricto en VISITA_AGENDADA y VISITA_CONFIRMADA.
+ * - Comandos de visita (Spec 041): confirmar, corregir datos y reagendar.
  */
 
 const leadsState = require('../../lib/leads-state');
@@ -16,6 +17,31 @@ const metaClient = require('../../lib/meta-client');
 const agentConsultor = require('../../lib/agent-consultor');
 const { classifyIntent, routeAndGenerateReply } = require('../../lib/intent-router');
 const { generateAIWhatsAppResponse, formatWhatsAppMarkdown, particularLink } = require('../../lib/whatsapp-ai');
+const { normalizeVisitCommand } = require('../../lib/visit-utils');
+const { handleVisitCommand, captureCorrection } = require('../../lib/visit-flow');
+
+function extractIncomingContent(messageObj = {}) {
+    if (messageObj.type === 'button') {
+        return {
+            text: String(messageObj.button?.payload || messageObj.button?.text || '').trim(),
+            via: 'button'
+        };
+    }
+    if (messageObj.type === 'interactive') {
+        const buttonReply = messageObj.interactive?.button_reply;
+        const listReply = messageObj.interactive?.list_reply;
+        if (buttonReply) {
+            return { text: String(buttonReply.id || buttonReply.title || '').trim(), via: 'interactive' };
+        }
+        if (listReply) {
+            return { text: String(listReply.id || listReply.title || '').trim(), via: 'interactive' };
+        }
+    }
+    if (messageObj.type === 'text' || messageObj.text?.body) {
+        return { text: String(messageObj.text?.body || '').trim(), via: 'text' };
+    }
+    return { text: String(messageObj.caption || '').trim(), via: 'caption' };
+}
 
 module.exports = async (req, res) => {
     // 1. HANDSHAKE DE VERIFICACIÓN DE META (GET)
@@ -60,7 +86,8 @@ module.exports = async (req, res) => {
 
                         for (const messageObj of messages) {
                             const from = messageObj.from || '';
-                            const userText = messageObj.text?.body?.trim() || messageObj.caption?.trim() || '';
+                            const incoming = extractIncomingContent(messageObj);
+                            const userText = incoming.text;
 
                             if (!from || !userText) continue;
 
@@ -71,9 +98,23 @@ module.exports = async (req, res) => {
                             console.log(`📩 [WHATSAPP WEBHOOK] Mensaje entrante de ${from}: "${userText}"`);
 
                             // 0. Hidratación bilateral desde Redis/KV en entorno serverless
-                            await leadsState.hydrateLeadState(from);
+                            const hydratedLead = await leadsState.hydrateLeadState(from);
+                            const currentLead = hydratedLead || leadsState.getLeadState(from);
 
-                            // 1. COMANDO BACKDOOR / QA: reset o #reset
+                            // 1. COMANDOS DE VISITA (Spec 041): antes de reset, silencio IA y SDR
+                            const visitCommand = normalizeVisitCommand(userText, currentLead || {});
+                            if (visitCommand) {
+                                await handleVisitCommand({
+                                    command: visitCommand,
+                                    lead: currentLead || {},
+                                    from,
+                                    via: incoming.via,
+                                    phoneNumberId: incomingPhoneId
+                                });
+                                continue;
+                            }
+
+                            // 2. COMANDO BACKDOOR / QA: reset o #reset
                             if (classifyIntent(userText) === 'RESET_QA') {
                                 leadsState.deleteLeadState(from);
                                 console.log(`🔄 [WHATSAPP WEBHOOK] Memoria reiniciada para lead ${from}`);
@@ -82,13 +123,24 @@ module.exports = async (req, res) => {
                                 continue;
                             }
 
-                            // 2. REGLA DE NEGOCIO: Silencio IA estricto si ya tiene visita agendada
-                            if (!leadsState.canBotReply(from)) {
-                                console.log(`🤫 [WHATSAPP WEBHOOK] Silencio IA para ${from} (VISITA_AGENDADA). Atiende operador humano.`);
+                            // 3. CAPTURA DE CORRECCIÓN (Spec 041): el siguiente mensaje es el dato a corregir
+                            if (currentLead && currentLead.awaitingVisitCorrection) {
+                                await captureCorrection({
+                                    lead: currentLead,
+                                    text: userText,
+                                    from,
+                                    phoneNumberId: incomingPhoneId
+                                });
                                 continue;
                             }
 
-                            // 3. Revisar si es lead existente o lead nuevo / expirado
+                            // 4. REGLA DE NEGOCIO: Silencio IA estricto si ya tiene visita agendada/confirmada
+                            if (!leadsState.canBotReply(from)) {
+                                console.log(`🤫 [WHATSAPP WEBHOOK] Silencio IA para ${from} (visita agendada/confirmada). Atiende operador humano.`);
+                                continue;
+                            }
+
+                            // 5. Revisar si es lead existente o lead nuevo / expirado
                             let existingLead = leadsState.getLeadState(from);
                             let isFirstColdTurn = false;
 

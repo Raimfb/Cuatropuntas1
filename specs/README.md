@@ -9,7 +9,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 ---
 
-## 1. Specs Canónicas (21 vigentes + `041` en diseño)
+## 1. Specs Canónicas (22 vigentes)
 
 | # | Spec canónica | Alcance | Estado | Última consolidación | Specs absorbidas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -34,11 +34,11 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 | 037 | [`blindaje_agente_concierge_8_capas`](037_blindaje_agente_concierge_8_capas/spec.md) | Ecosistema SDR/concierge, FSM de leads y blindaje en 8 capas | IMPLEMENTED | 2026-12-03 | `015`, `023`, `040` (`REQ-040-01`), `029` (`EARS-029-08`) |
 | 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + importador histórico | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 039 | [`cotizador_adjuntos_drive_visita`](039_cotizador_adjuntos_drive_visita/spec.md) | Cotizador *quote-first*, adjuntos a Google Drive y claridad in situ | IMPLEMENTED | 2026-12-04 | — (independiente) |
-| 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación por corte (19:30 previo / H-4) con liberación de bloque Cal.com | **APPROVED — FASE 0 (PREFLIGHT)** | 2026-12-05 | — (independiente) |
+| 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación por corte (19:30 previo / H-4) con liberación de bloque Cal.com | IMPLEMENTED | 2026-12-06 | — (independiente) |
 
 ---
 
-## 2. Mapa de Absorción (41 carpetas originales → 21 canónicas)
+## 2. Mapa de Absorción (41 carpetas originales → 22 canónicas)
 
 Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona una spec fuera de esta lista, se refiere a una **spec absorbida** y debe citarse por su canónica.
 
@@ -66,7 +66,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 
 ---
 
-## 3. Suites de Prueba (36 archivos · 240 tests)
+## 3. Suites de Prueba (37 archivos · 253 tests)
 
 | Spec | Suites principales |
 | :--- | :--- |
@@ -92,7 +92,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 | 037 | `conversational-sdr`, `conversational-advisor`, `spec-037-conversational-concierge-evals`, `meta-webhook-automated` |
 | 038 | `spec-038-email-nurturing`, `spec-038-historical-import` |
 | 039 | `spec-039-cotizador-drive-visita` |
-| 041 | `spec-041-visit-reminders` *(planificada; se crea al aprobar la spec)* |
+| 041 | `spec-041-visit-reminders` |
 
 ---
 
@@ -129,10 +129,10 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 ```bash
 node -c api/quote.js                          # sintaxis de cada .js intervenido
-npx playwright test                           # 36 suites / 240 tests
+npx playwright test                           # 37 suites / 253 tests
 node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre producción
 ```
 
-**Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **240/240** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`).
+**Estado de referencia 2026-12-06:** `node -c` 0 fallos · Playwright **253/253** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`) · **11/12 funciones** (Spec 041 incluida).
 
-**Spec `041` aprobada (Fase 0):** la spec fue aprobada 2026-12-05 junto con sus 5 decisiones; el preflight técnico F0.3–F0.7 está ejecutado (Cal.com, reagenda, SMTP, cuota) y quedan pendientes las 2 plantillas Meta y copiar `CRON_SECRET` a GitHub Secrets. No altera la suite ni la cuota hasta la implementación.
+**Spec `041` implementada:** Fases 1–9 completadas (plantillas Meta, botones WhatsApp, confirmación/corrección/reagenda, cron H-24/corte 19:30 y workflow cada 30 min). Fase 10 pendiente hasta que las 2 plantillas Meta pasen a *Approved*; `CRON_SECRET` ya configurado en Vercel y GitHub Secrets.
