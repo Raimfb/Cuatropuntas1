@@ -524,4 +524,4 @@ jobs:
 - Fases 1–9 implementadas: `lib/visit-utils.js`, `lib/visit-notifications.js`, `lib/visit-flow.js`, `lib/visit-reminders.js`, `api/cron-visits.js`, webhooks y workflow cada 30 min.
 - `tests/spec-041-visit-reminders.spec.js`: **13/13** casos (T01–T13), incluyendo corte 19:30, H-4, sin teléfono, fallos Cal.com y cuota **11/12**.
 - Suite completa: **253/253**; guardián SEO/GEO `25 OK / 0 / 0`; `node -c` sin errores.
-- Fase 10 no ejecutada: pendiente aprobación de plantillas Meta.
+- Fase 10 no ejecutada: pendiente aprobación de plantillas Meta. Por seguridad, el workflow `Visit Reminders (Spec 041)` quedó **deshabilitado** (`disabled_manually`) y `VISIT_REMINDERS_ENABLED=false` / `VISIT_AUTOCANCEL_ENABLED=false` en Vercel Production hasta la precondición `T10.0`.

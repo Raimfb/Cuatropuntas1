@@ -126,6 +126,9 @@
 
 ## Fase 10 — Verificación real, despliegue y rollback
 
+- [ ] **T10.0 Precondición de activación:** esperar plantillas Meta en *Approved*; habilitar el workflow (`gh workflow enable 443446128`), poner `VISIT_REMINDERS_ENABLED=true` y `VISIT_AUTOCANCEL_ENABLED=true` en Vercel y redesplegar. Mientras no se cumpla, el workflow queda **deshabilitado** y los motores en `false`.
+  - **Verificación:** `gh workflow list` muestra el workflow activo; `/api/cron-visits` con secreto responde `disabled:false`.
+
 - [x] **T10.1** Reserva de prueba a **+23 h** con teléfono de pruebas: `workflow_dispatch force` → una sola plantilla H-24; responder “Confirmar visita” → correo con 3 botones y estado `VISITA_CONFIRMADA`.
   - **Verificación:** capturas de WhatsApp, correo y estado; sin duplicados en una segunda corrida.
 - [x] **T10.2** Reserva de prueba a **+3 h** sin confirmar: `force` → cancelación Cal.com, plantilla de anulación, correo “bloque liberado”, estado `VISITA_ANULADA`.
