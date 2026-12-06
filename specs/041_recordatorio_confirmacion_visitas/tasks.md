@@ -8,8 +8,8 @@
 
 ## Fase 0 — Preflight externo (sin código, bloqueante)
 
-- [ ] **F0.1 Meta — plantilla `confirmacion_visita_tecnica`:** crearla en Meta Business Suite (categoría Utility, idioma `es`) con 4 variables de cuerpo en el orden de `EARS-041-06` y 3 quick replies con payloads exactos `CONFIRMAR_VISITA`, `CORREGIR_DATOS`, `REAGENDAR`. Guardar captura y estado de aprobación.
-  - **Verificación:** plantilla en estado *Approved*; un envío de prueba desde Meta devuelve `messages[0].id` y al pulsar un botón el webhook recibe `button.payload` con el payload correcto.
+- [ ] **F0.1 Meta — plantilla `confirmacion_visita_tecnica`:** crearla en Meta Business Suite (categoría Utility, idioma `es`) con **3 variables** (`{{1}}` nombre, `{{2}}` fecha/hora, `{{3}}` dirección/comuna), la advertencia de anulación como **texto fijo** (19:30 del día anterior si la visita es antes de las 12:00; 4 horas antes si es desde las 12:00) y 3 quick replies con textos visibles `Confirmar visita`, `Corregir datos`, `Reagendar`.
+  - **Verificación:** plantilla en estado *Approved*; un envío de prueba desde Meta devuelve `messages[0].id` y al pulsar cada botón el webhook recibe el texto visible (en `button.text` y, si Meta lo expone, `button.payload`); `normalizeVisitCommand` reconoce ambos.
 - [ ] **F0.2 Meta — plantilla `visita_anulada_sin_confirmacion`:** 3 variables (`nombre`, `fecha/hora`, `enlace`) y sin botones.
   - **Verificación:** aprobada; envío de prueba exitoso.
 - [ ] **F0.3 Cal.com — API key y scopes:** confirmar `CALCOM_API_KEY` con permisos de lectura de bookings y cancelación.
@@ -47,13 +47,13 @@
 
 ## Fase 3 — Correos de visita (`lib/visit-notifications.js`)
 
-- [ ] **T3.1** Crear `buildVisitEmail(kind, payload)` para `confirmed`, `correction_requested`, `correction_received`, `reschedule_requested`, `auto_cancelled_admin`, `auto_cancelled_lead`, `cancel_failed_admin`, `manual_followup_admin`.
+- [ ] **T3.1** Crear `buildVisitEmail(kind, payload)` para `confirmed`, `correction_requested`, `correction_received`, `reschedule_requested`, `auto_cancelled_admin`, `cancel_failed_admin`, `manual_followup_admin`.
   - **Verificación:** snapshots de asunto y HTML; `escapeHtml` en nombre/notas/dirección/corrección.
 - [ ] **T3.2** Implementar el correo `confirmed` con exactamente 3 botones y hrefs de `EARS-041-17` (wa.me con texto prellenado + Maps); omitir botones 1–2 si no hay teléfono.
   - **Verificación:** test que parsea los `href`, decodifica `text` y compara los literales; caso sin teléfono.
 - [ ] **T3.3** Implementar `sendVisitEmail` con Zoho SMTP (`ZOHO_USER`/`ZOHO_PASS`), destinatario `VISIT_ALERT_EMAIL || ADMIN_EMAIL || contacto@`, y fallo controlado `SMTP_NOT_CONFIGURED`.
   - **Verificación:** mock de nodemailer; test sin credenciales; `node -c`.
-- [ ] **T3.4** Correo de anulación al lead sin teléfono y alerta de seguimiento manual.
+- [ ] **T3.4** Alerta de seguimiento manual (`manual_followup_admin`) para leads sin teléfono; sin correo de anulación al lead.
   - **Verificación:** tests de asunto/HTML y enlace de reagenda.
 
 ## Fase 4 — Flujo de comandos y webhook WhatsApp (`lib/visit-flow.js` + `api/webhooks/whatsapp.js`)
@@ -86,18 +86,19 @@
   - **Verificación:** tests de contrato con `fetch` mockeado (URL, headers, body) y errores.
 - [ ] **T6.2** Fusión de fuentes Cal.com + `scanAllLeadRecords`, creación de lead mínimo, `degraded` y `503` si no hay fuentes.
   - **Verificación:** tests de merge, huérfano con/sin contacto, Cal.com caído con y sin estado.
-- [ ] **T6.3** Implementar H-24 (ventana, idempotencia, intento/fallo, `awaitingConfirmation`, 3 fallos) y H-4 (cancelación, plantilla, correos, estado, precedencia sobre H-24).
+- [ ] **T6.3** Implementar H-24 (ventana, idempotencia, intento/fallo, `awaitingConfirmation`, 3 fallos) y corte (`cutoff`: 19:30 del día anterior si inicia antes de las 12:00; `start-4h` desde las 12:00) con cancelación, plantilla, correos, estado y precedencia sobre H-24.
+  - **Verificación:** tests con reloj inyectado en los bordes 24h, 19:30 previo, 12:00 y H-4; doble corrida.
   - **Verificación:** tests con reloj inyectado en los bordes 24h/4h y doble corrida.
 - [ ] **T6.4** Excepción sin teléfono: no plantilla, no anulación, `visitManualFollowUpRequired` + correo de seguimiento.
   - **Verificación:** test con lead solo-email.
-- [ ] **T6.5** `api/cron-visits.js`: métodos, auth timing-safe, `503` sin secreto, ventana 09–20 `America/Santiago`, `force`, límites 20/8,5 s, concurrencia 5, respuesta JSON sin PII.
-  - **Verificación:** tests 401/503/405/200, fuera de ventana, `force`, respuesta y cuota 11 funciones.
+- [ ] **T6.5** `api/cron-visits.js`: métodos, auth timing-safe, `503` sin secreto, ventana 09–20 `America/Santiago`, `force=1|true`, límites 20/8,5 s, concurrencia 5, respuesta JSON sin PII.
+  - **Verificación:** tests 401/503/405/200, fuera de ventana, `force=1` y `force=true`, respuesta y cuota 11 funciones.
 - [ ] **T6.6** Kill switches `VISIT_REMINDERS_ENABLED`/`VISIT_AUTOCANCEL_ENABLED`.
   - **Verificación:** tests con flags en `false`.
 
 ## Fase 7 — Workflow y configuración
 
-- [ ] **T7.1** Crear `.github/workflows/visit-reminders.yml` según `plan.md` §8.2 (hourly, `workflow_dispatch force`, `concurrency`, timeout, fallo si HTTP ≠ 2xx).
+- [ ] **T7.1** Crear `.github/workflows/visit-reminders.yml` según `plan.md` §8.2 (cada 30 min, `workflow_dispatch force`, `concurrency`, timeout, fallo si HTTP ≠ 2xx).
   - **Verificación:** `workflow_dispatch` en rama de prueba responde 200 y muestra el JSON.
 - [ ] **T7.2** Actualizar `.env.example` con las variables de `plan.md` §9, sin valores reales.
   - **Verificación:** `node -e` que verifica que las claves existan; sin secretos.
@@ -134,9 +135,11 @@
   - **Verificación:** bloque liberado en Cal.com y correos recibidos.
 - [ ] **T10.3** Caso sin teléfono: no anulación, alerta de seguimiento manual.
   - **Verificación:** correo de seguimiento y reserva intacta.
-- [ ] **T10.4** Caso confirmado: ni recordatorio ni anulación en H-4.
+- [ ] **T10.4** Caso confirmado: ni recordatorio ni anulación por corte.
   - **Verificación:** corrida forzada sin acciones.
-- [ ] **T10.5** Monitoreo 24 h de logs y tasa de fallos; documentar rollback (`VISIT_REMINDERS_ENABLED=false`, `VISIT_AUTOCANCEL_ENABLED=false`, revert workflow/función).
+- [ ] **T10.5** Visita temprana a las **10:00** sin confirmar: ejecutar a las **19:30 del día anterior** (`force`) → anulación; verificar que no se espera al día siguiente.
+  - **Verificación:** reserva liberada y plantilla/correo enviados a las 19:30 (según hora local).
+- [ ] **T10.6** Monitoreo 24 h de logs y tasa de fallos; documentar rollback (`VISIT_REMINDERS_ENABLED=false`, `VISIT_AUTOCANCEL_ENABLED=false`, revert workflow/función).
   - **Verificación:** métricas y runbook en el PR.
 
 ---
@@ -144,9 +147,9 @@
 ## Definición de Terminado (DoD)
 
 1. Spec, plan y tasks aprobados y commiteados; estado de la spec actualizado a `IMPLEMENTED`.
-2. Todos los EARS-041-01…45 con test o verificación manual documentada (matriz §13 del plan).
+2. Todos los EARS-041-01…46 con test o verificación manual documentada (matriz §13 del plan).
 3. `npx playwright test` completo en verde y `node scripts/seo-geo-guardian.js --dry-run` en `25 OK / 0 / 0`.
 4. `node -c` sin errores y `api/` con **11/12** funciones.
 5. Preflight F0 con evidencia (plantillas aprobadas, versiones Cal.com, reagenda, SMTP).
-6. Pruebas reales T10.1–T10.4 ejecutadas con reservas de prueba y sin afectar leads reales.
+6. Pruebas reales T10.1–T10.5 ejecutadas con reservas de prueba y sin afectar leads reales.
 7. Documentación e índice (`specs/README.md`) actualizados; sin secretos en el repositorio.

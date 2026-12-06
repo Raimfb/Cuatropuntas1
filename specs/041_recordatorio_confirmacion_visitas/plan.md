@@ -15,14 +15,14 @@ Cal.com ──BOOKING_CREATED/CANCELLED/RESCHEDULED──► api/webhooks/calcom
                                                         │ persiste bookingId, start/end ISO,
                                                         │ location, status + flags
                                                         ▼
-GitHub Actions (hourly) ──POST /api/cron-visits──► api/cron-visits.js
+GitHub Actions (cada 30 min) ──POST /api/cron-visits──► api/cron-visits.js
                                                         │ auth CRON_SECRET + ventana 09–20 CLT
                                                         ▼
                                              lib/visit-reminders.js
                                                │ 1) GET /v2/bookings (Cal.com)
                                                │ 2) fusiona con leads-state
                                                │ 3) H-24: plantilla confirmación
-                                               │ 4) H-4 sin confirmar: cancel + plantilla + correo
+                                               │ 4) corte sin confirmar: cancel + plantilla + correo
                                                ▼
                                      lib/meta-client.js (template)
                                      lib/visit-notifications.js (correos)
@@ -47,7 +47,7 @@ Lead WhatsApp ──button/interactive/text──► api/webhooks/whatsapp.js
 | `lib/leads-state.js` | modificar | Campos de visita preservados, `findLeadByBookingId`, `canBotReply` con nuevos estados |
 | `lib/visit-flow.js` | nuevo | Normalización de comandos, confirmación/corrección/reagenda, idempotencia webhook |
 | `lib/visit-notifications.js` | nuevo | Builders HTML escapados + transporte Zoho (confirmación con 3 botones, corrección, reagenda, anulación) |
-| `lib/visit-reminders.js` | nuevo | Motor H-24/H-4, cliente Cal.com, fusión de fuentes, idempotencia, kill switches |
+| `lib/visit-reminders.js` | nuevo | Motor H-24/corte, cliente Cal.com, fusión de fuentes, idempotencia, kill switches |
 | `api/webhooks/whatsapp.js` | modificar | Extracción multicanal y despacho a `visit-flow` antes de `reset`/silencio/IA |
 | `api/webhooks/calcom.js` | modificar | Persistencia ampliada + CANCELLED/RESCHEDULED + reset de flags |
 | `api/cron-visits.js` | nuevo | Auth, ventana, método, invocación del motor, respuesta JSON |
@@ -69,7 +69,7 @@ COTIZADO/EN_CONVERSACION ─────────────► VISITA_AGEND
                                               ▼
                                        VISITA_CONFIRMADA
                                               │
-                     BOOKING_CANCELLED ◄──────┴──────► H-4 sin confirmar
+                     BOOKING_CANCELLED ◄──────┴──────► corte sin confirmar (19:30 previo si <12:00; H-4 si >=12:00)
                               │                              │
                               ▼                              ▼
                        VISITA_ANULADA  ◄────────────────────┘
@@ -167,7 +167,7 @@ cal-api-version: 2026-05-01
 Accept: application/json
 ```
 
-- `afterStart = now - 1h`, `beforeEnd = now + 26h` (cubre H-24 con catch-up y H-4).
+- `afterStart = now - 1h`, `beforeEnd = now + 26h` (cubre H-24 con catch-up y el corte anticipado).
 - Paginación por `pagination.nextCursor` → query `cursor=...`, máximo 5 páginas (500 reservas).
 - Respuesta: `{ status:'success', data:[...], pagination:{nextCursor,hasMore} }`.
 - Campos usados: `uid`, `status`, `start`, `end`, `title`, `location`, `attendees[].{name,email,phoneNumber}`, `bookingFieldsResponses`, `metadata`.
@@ -246,19 +246,19 @@ for (c of candidates.slice(0, MAX_ACTIONS=20)):
     start = parseISO(c.start)
     msUntil = start - now
     if (msUntil <= 0) → skip('past')
-    if (msUntil <= 4h):
+    if (now >= cutoff(start)):                     // EARS-041-46: 19:30 previo si <12:00; start-4h si >=12:00
         if (autocancelDisabled) → skip('autocancel_disabled')
-        if (!lead.phone) → markManualFollowUp; alert; skip('no_phone')
+        if (!lead.phone) → markManualFollowUp; alert; skip('no_phone')   // nunca anular sin WhatsApp
         res = await calcom.cancel(uid, reason)
         if (!res.ok) → alert; skip('cancel_failed')
         persist { estado:'VISITA_ANULADA', visitAutoCancelledAt, bookingStatus:'cancelled', ... }
-        send template cancel (si phone); send email admin + email lead si no phone
+        send template cancel (phone garantizado por la guarda anterior)
     else if (msUntil <= 24h):
         if (lead.visitReminder24SentAt) → skip('already_reminded')
         if (lead.visitReminder24AttemptedAt && now - attempted < 15min) → skip('in_flight')
         if (!lead.phone) → markManualFollowUp; alert; skip('no_phone')
         persist visitReminder24AttemptedAt
-        res = await meta.sendTemplate(confirm)
+        res = await meta.sendTemplate(confirm)     // 3 params: nombre, fechaHora, dirección
         if (res.success) persist sent flags
         else persist failure count; clear attempt after backoff
     else skip('not_due')
@@ -270,18 +270,35 @@ for (c of candidates.slice(0, MAX_ACTIONS=20)):
 | Acción | Marca previa | Marca final | Reintento |
 | :--- | :--- | :--- | :--- |
 | H-24 | `visitReminder24AttemptedAt` | `visitReminder24SentAt`, `visitReminder24Template`, `awaitingConfirmation=true` | Si falla, `visitReminder24Failures++`, limpia intento; hasta 3 |
-| H-4 | `visitCancellationAttemptedAt` | `visitAutoCancelledAt`, `visitCancellationTemplateSentAt`, `visitCancellationNotifiedAt` | Si Cal.com falla, alerta y no marca; reintenta siguiente hora |
+| Corte (H-4 o 19:30 previo) | `visitCancellationAttemptedAt` | `visitAutoCancelledAt`, `visitCancellationTemplateSentAt`, `visitCancellationNotifiedAt` | Si Cal.com falla, alerta y no marca; reintenta en la siguiente corrida (30 min) |
 | Correo confirmación | `visitConfirmationNotifiedAt` | idem al enviar | 1 reintento en el mismo request |
 
 ### 5.4. Ventana horaria y DST
 
 - `Intl.DateTimeFormat('en-CA', { timeZone:'America/Santiago', hour:'2-digit', hour12:false })` para hora local; minutos 0–59.
-- Ventana `[09:00, 20:00)`; `force=1` omite la ventana.
-- El workflow corre cada hora; en DST el guard sigue correcto porque la hora se evalúa en `America/Santiago`, no en UTC.
+- Ventana `[09:00, 20:00)`; `force=1` o `force=true` omite la ventana.
+- El workflow corre **cada 30 minutos** (`*/30 * * * *`) para capturar el corte de 19:30; en DST el guard sigue correcto porque la hora se evalúa en `America/Santiago`, no en UTC.
+- `cutoff(start)` se calcula con la hora local: `< 12:00` → día anterior 19:30; `>= 12:00` → `start - 4h`. La comparación es `now >= cutoff` y se evalúa antes que el recordatorio H-24.
+
+### 5.4.1. `cutoff` y DST
+
+```js
+function cutoffFor(startISO) {
+  const start = new Date(startISO);
+  const { y, m, d, h } = localParts(start, 'America/Santiago'); // hora local
+  if (h < 12) {
+    const prev = new Date(Date.UTC(y, m - 1, d - 1, 19, 30));
+    return zonedToUtc({ y: prev.getUTCFullYear(), m: prev.getUTCMonth() + 1, d: prev.getUTCDate(), h: 19, min: 30 }, 'America/Santiago');
+  }
+  return new Date(start.getTime() - 4 * 3600 * 1000);
+}
+```
+
+`zonedToUtc` resuelve el offset con dos pasadas de `Intl.DateTimeFormat` (soporta el cambio de horario de Chile). El cálculo se prueba con fechas de invierno y verano.
 
 ### 5.5. Presupuesto y límites
 
-- Máx. 20 acciones por corrida; `Promise.allSettled` con concurrencia 5; timeout global 8,5 s; si queda trabajo → `hasMore:true` (la siguiente hora continúa).
+- Máx. 20 acciones por corrida; `Promise.allSettled` con concurrencia 5; timeout global 8,5 s; si queda trabajo → `hasMore:true` (la siguiente corrida continúa).
 - `scanned` = reservas leídas; `candidates` = fusionadas dentro de 26 h.
 
 ---
@@ -295,7 +312,7 @@ buildVisitEmail(kind, { lead, booking, extras }) → { subject, html }
 sendVisitEmail(kind, payload, { transporter? }) → { success, messageId?, error? }
 ```
 
-`kind`: `confirmed`, `correction_requested`, `correction_received`, `reschedule_requested`, `auto_cancelled_admin`, `auto_cancelled_lead`, `cancel_failed_admin`, `manual_followup_admin`.
+`kind`: `confirmed`, `correction_requested`, `correction_received`, `reschedule_requested`, `auto_cancelled_admin`, `cancel_failed_admin`, `manual_followup_admin`.
 
 ### 6.2. Confirmación (3 botones)
 
@@ -317,10 +334,10 @@ Visita: fecha larga es-CL · dirección · booking UID
 - Transporte: `nodemailer.createTransport({ host:'smtp.zoho.com', port:465, secure:true, auth:{ user: ZOHO_USER, pass: ZOHO_PASS }})`.
 - Si faltan credenciales: `{ success:false, error:'SMTP_NOT_CONFIGURED' }`; el flujo de WhatsApp continúa.
 
-### 6.3. Anulación H-4
+### 6.3. Anulación por corte
 
-- Admin: asunto `⚠️ Visita anulada por falta de confirmación — {nombre} — {fecha}`; cuerpo con datos, UID, “bloque liberado en Cal.com”, enlace de reagenda.
-- Lead sin teléfono: asunto `Tu visita técnica fue anulada — {fecha}`; explica que no se pudo confirmar por WhatsApp y entrega el enlace para reagendar.
+- Admin: asunto `⚠️ Visita anulada por falta de confirmación — {nombre} — {fecha}`; cuerpo con datos, UID, “bloque liberado en Cal.com”, enlace de reagenda y el corte aplicado (19:30 previo para visitas antes de las 12:00; H-4 para visitas desde las 12:00).
+- No se envía correo al lead en esta rama: la anulación solo ocurre si hay teléfono (EARS-041-32) y el aviso al lead es la plantilla `visita_anulada_sin_confirmacion`.
 
 ---
 
@@ -371,7 +388,7 @@ module.exports = async (req, res) => {
   // OPTIONS → 200; métodos GET/POST; resto 405
   // auth Bearer CRON_SECRET (timingSafeEqual) → 401
   // if (!secret) → 503
-  // force = req.query.force === '1'
+  // force = ['1','true'].includes(String(req.query.force || '').toLowerCase())
   // result = await runVisitReminderCycle({ force })
   // 200 { success:true, ...result }
   // catch → 500 { success:false, error:'CRON_FAILED' }
@@ -379,7 +396,7 @@ module.exports = async (req, res) => {
 ```
 
 - Sin CORS abierto (endpoint servidor-a-servidor); `Cache-Control: no-store`.
-- No acepta PII en query; `force` solo booleano.
+- No acepta PII en query; `force` acepta `1` o `true` (booleano).
 - Presupuesto: 9 s; `maxDuration` no configurable en Hobby (10 s), por eso límite interno.
 
 ### 8.2. Workflow
@@ -387,7 +404,7 @@ module.exports = async (req, res) => {
 ```yaml
 name: Visit Reminders
 on:
-  schedule: [{ cron: '0 * * * *' }]
+  schedule: [{ cron: '*/30 * * * *' }]
   workflow_dispatch:
     inputs:
       force: { description: 'Ignorar ventana horaria', default: 'false' }
@@ -436,7 +453,7 @@ jobs:
 
 ## 10. Preflight obligatorio (Fase 0, antes de código)
 
-1. **Meta Business Suite:** crear/aprobar `confirmacion_visita_tecnica` (4 params, 3 quick replies con payloads exactos) y `visita_anulada_sin_confirmacion` (3 params). Capturar evidencia y verificar que los `payload` llegan en `button.payload`.
+1. **Meta Business Suite:** crear/aprobar `confirmacion_visita_tecnica` (**3 params** + advertencia fija + 3 quick replies con textos visibles `Confirmar visita`/`Corregir datos`/`Reagendar`) y `visita_anulada_sin_confirmacion` (3 params). Capturar evidencia y verificar que los textos visibles llegan en `button.text`/`button.payload` (la UI no siempre expone `payload`).
 2. **Cal.com:** confirmar que `CALCOM_API_KEY` tiene permisos de lectura de bookings y cancelación; validar versiones `2026-05-01`/`2026-02-25` con una reserva de prueba; confirmar que `location` trae dirección física (no videollamada).
 3. **Reagenda:** validar `https://cal.com/cuatropuntas.com/visita-tecnica?rescheduleUid=<uid>` con una reserva real.
 4. **SMTP:** verificar `ZOHO_USER`/`ZOHO_PASS` y definir `VISIT_ALERT_EMAIL` con el correo real de Raimundo.
@@ -452,10 +469,10 @@ jobs:
 | Unitario | `tests/spec-041-visit-reminders.spec.js` | `T01` Payload template, whitelist, mock, timeout; `T02` alias de comandos, guarda numérica, normalización |
 | Integración | idem | `T03` Webhook `button`/`interactive`/texto → `VISITA_CONFIRMADA` + correo con 3 botones + doble clic sin duplicado |
 | Integración | idem | `T04` corrección en 2 pasos; `T05` reagenda con `rescheduleUid` |
-| Integración | idem | `T06` Cron auth/ventana/`force`; `T07` H-24 una vez; `T08` H-4 cancel + plantilla + correos; `T09` confirmado skip; `T10` sin teléfono; `T11` Cal.com caído (fallback/degraded), paginación y límites |
+| Integración | idem | `T06` Cron auth/ventana/`force=1|true`; `T07` H-24 una vez; `T08` corte (19:30 previo y H-4) cancel + plantilla + correos; `T09` confirmado skip; `T10` sin teléfono; `T11` Cal.com caído (fallback/degraded), paginación y límites |
 | Contrato | idem | `T12` `fetch` mockeado verifica método, URL, headers (`cal-api-version`), body de cancelación |
 | Regresión | suite completa | `npx playwright test` 240+ tests; `node -c`; guardián 25/0/0; `api/` 11 funciones |
-| Manual/E2E | staging/producción controlada | Reserva de prueba a **+23 h** → `workflow_dispatch force` → plantilla; respuesta “Confirmar visita” desde WhatsApp sandbox → correo con 3 botones; reserva a **+3 h** sin confirmar → anulación + correos; verificar Cal.com liberado |
+| Manual/E2E | staging/producción controlada | Reserva de prueba a **+23 h** → `workflow_dispatch force` → plantilla; respuesta “Confirmar visita” desde WhatsApp sandbox → correo con 3 botones; reserva a **+3 h** sin confirmar → anulación + correos; **visita a las 10:00** sin confirmar ejecutada a las 19:30 del día anterior → anulación; verificar Cal.com liberado |
 
 ---
 
@@ -480,5 +497,6 @@ jobs:
 | 041-22…23 | `lib/visit-flow.js` + `api/webhooks/calcom.js` | T05 |
 | 041-24…35 | `api/cron-visits.js` + `lib/visit-reminders.js` | T06–T10 |
 | 041-36…38 | `lib/leads-state.js` | T02/T03/T06 |
-| 041-39…41 | `lib/visit-notifications.js` | T11 |
+| 041-39…41 | `lib/visit-notifications.js` | T03/T04/T05/T08 |
 | 041-42…45 | workflow + `.env.example` + suite | T12 + regresión |
+| 041-46 | `lib/visit-reminders.js` (`cutoff`) | T08 |
