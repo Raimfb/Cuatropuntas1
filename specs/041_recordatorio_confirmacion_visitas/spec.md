@@ -1,6 +1,6 @@
 # Spec 041: Recordatorio, Confirmación y Anulación Automática de Visitas Técnicas
 
-**Estado:** `DRAFT — PENDIENTE DE APROBACIÓN` (Paso 1 SDD: solo especificación, sin código productivo)  
+**Estado:** `APPROVED — FASE 0 (PREFLIGHT) EN CURSO` (aprobada 2026-12-05; aún sin código productivo)  
 **Fecha:** 2026-12-05  
 **Última consolidación:** 2026-12-05  
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
@@ -35,7 +35,7 @@
 | Fecha/hora legible | ✅ | `bookingDate` (string `es-CL`) | Conservar para correos |
 | Inicio/fin máquina | ❌ | Solo string formateado | Agregar `bookingStartISO`, `bookingEndISO` |
 | Zona horaria | ❌ | Asumir `America/Santiago` | Agregar `bookingTimeZone` |
-| Dirección / ubicación | ❌ | `payload.location` no se persiste | Agregar `bookingLocation` (resolver `location` o `bookingFieldsResponses.address/direccion`) |
+| Dirección / ubicación | ❌ | `payload.location` no se persiste; Cal.com v2 lo expone como string y como objeto `bookingFieldsResponses.location.{value,optionValue}` | Agregar `bookingLocation` (resolver `location` → `bookingFieldsResponses.location.optionValue` → `.value`) |
 | Estado Cal.com | ❌ | No se persiste | Agregar `bookingStatus` (`accepted`, `cancelled`, …) |
 | Teléfono del lead | ✅/parcial | `responses.phone`/`telefono`/`attendee.phoneNumber` | Reutilizar; puede faltar (ver §2.7) |
 | Email/nombre del lead | ✅ | `attendees[0]` | Reutilizar |
@@ -208,14 +208,14 @@ Referencias oficiales: [Get all bookings](https://cal.com/docs/api-reference/v2/
 
 ---
 
-## 4. Decisiones que requieren aprobación explícita
+## 4. Decisiones Aprobadas (2026-12-05)
 
-1. **Ventana de despacho 09:00–20:00 todos los días (incluye fin de semana):** necesaria para enviar H-24 de una visita de lunes (domingo) y evitar mensajes nocturnos; el workflow corre **cada 30 minutos** y el endpoint aplica el guard. Alternativa: lunes–sábado, asumiendo pérdida de recordatorios de lunes.
-2. **Lead sin teléfono:** no se envía plantilla y **no se anula automáticamente** (no puede confirmar por WhatsApp); se alerta a Raimundo para llamada manual.
-3. **Corrección:** se registra y se notifica; **no** se actualiza Cal.com automáticamente (evita mover reservas sin control humano).
-4. **Enlace de reagendamiento:** se usa el patrón público `CALCOM_BOOKING_URL?rescheduleUid={uid}`; debe validarse en preflight con una reserva real.
-5. **Versiones Cal.com:** `2026-05-01` (listar) y `2026-02-25` (cancelar) según documentación vigente; parametrizadas por env para cambios del proveedor.
-6. **Destinatario de correos y botones:** `VISIT_ALERT_EMAIL` debe configurarse con el correo real de Raimundo; si no, cae a `ADMIN_EMAIL`/`contacto@`. Los botones 1 y 2 abren el chat con **el teléfono del lead** y el texto prellenado se presenta como Raimundo (el número real del Director ya se entrega al lead en la respuesta de WhatsApp de EARS-041-15); no se enlaza al propio número de Raimundo.
+1. **Ventana de despacho 09:00–20:00 todos los días (incluye fin de semana):** aprobada; necesaria para enviar H-24 de una visita de lunes (domingo) y evitar mensajes nocturnos; el workflow corre **cada 30 minutos** y el endpoint aplica el guard.
+2. **Lead sin teléfono:** aprobada; no se envía plantilla y **no se anula automáticamente** (no puede confirmar por WhatsApp); se alerta a Raimundo para llamada manual.
+3. **Corrección:** aprobada; se registra y se notifica; **no** se actualiza Cal.com automáticamente (evita mover reservas sin control humano).
+4. **Enlace de reagendamiento:** aprobado; se usa el patrón público `CALCOM_BOOKING_URL?rescheduleUid={uid}`; validado en F0.5 con una reserva real.
+5. **Versiones Cal.com:** aprobadas; `2026-05-01` (listar) y `2026-02-25` (cancelar) verificadas en F0.3; parametrizadas por env para cambios del proveedor.
+6. **Destinatario de correos y botones:** aprobada; `VISIT_ALERT_EMAIL` configurado inicialmente a `contacto@cuatropuntas.com` (cambiar si Raimundo usa otro buzón). Los botones 1 y 2 abren el chat con **el teléfono del lead** y el texto prellenado se presenta como Raimundo; el número real del Director se entrega al lead en la respuesta de WhatsApp de EARS-041-15.
 
 ---
 

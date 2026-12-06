@@ -1,6 +1,6 @@
 # Tasks 041: Recordatorio, Confirmación y Anulación Automática de Visitas Técnicas
 
-**Estado:** `DRAFT — PENDIENTE DE APROBACIÓN`  
+**Estado:** `APPROVED — FASE 0 (PREFLIGHT) EN CURSO`  
 **Regla de compuerta:** No se escribe código en `api/`, `lib/` ni `tests/` hasta que la spec y este plan sean aprobados explícitamente (Paso 1 SDD).  
 **Referencias:** [`spec.md`](spec.md) · [`plan.md`](plan.md)
 
@@ -12,16 +12,13 @@
   - **Verificación:** plantilla en estado *Approved*; un envío de prueba desde Meta devuelve `messages[0].id` y al pulsar cada botón el webhook recibe el texto visible (en `button.text` y, si Meta lo expone, `button.payload`); `normalizeVisitCommand` reconoce ambos.
 - [ ] **F0.2 Meta — plantilla `visita_anulada_sin_confirmacion`:** 3 variables (`nombre`, `fecha/hora`, `enlace`) y sin botones.
   - **Verificación:** aprobada; envío de prueba exitoso.
-- [ ] **F0.3 Cal.com — API key y scopes:** confirmar `CALCOM_API_KEY` con permisos de lectura de bookings y cancelación.
-  - **Verificación:** `GET /v2/bookings?status=upcoming&limit=1` con `cal-api-version: 2026-05-01` responde `200`; `POST /v2/bookings/{uid}/cancel` con `cal-api-version: 2026-02-25` sobre una reserva de prueba responde `200` y libera el bloque.
-- [ ] **F0.4 Cal.com — datos de la reserva:** verificar que una reserva real de `visita-tecnica` trae `start`, `end`, `location` con dirección física y teléfono en `attendees[0].phoneNumber` o `bookingFieldsResponses`.
-  - **Verificación:** registrar un JSON de ejemplo saneado en el issue/PR de implementación.
-- [ ] **F0.5 Reagenda:** validar que `https://cal.com/cuatropuntas.com/visita-tecnica?rescheduleUid=<uid>` abre el flujo de reagendamiento de la reserva correcta.
-  - **Verificación:** captura del flujo con la reserva de prueba.
-- [ ] **F0.6 SMTP y destinatario:** verificar `ZOHO_USER`/`ZOHO_PASS` y definir `VISIT_ALERT_EMAIL` con el correo real de Raimundo (o confirmar `ADMIN_EMAIL`).
-  - **Verificación:** correo de prueba recibido con remitente correcto.
-- [ ] **F0.7 Secretos y cuota:** crear `CRON_SECRET` en Vercel y GitHub Secrets; confirmar 10 funciones actuales en `api/` (el cambio dejará 11/12).
-  - **Verificación:** `vercel env ls`/GitHub Secrets muestran las variables; conteo de funciones documentado.
+- [x] **F0.3 Cal.com — API key y scopes:** confirmar `CALCOM_API_KEY` con permisos de lectura de bookings y cancelación. **Verificado 2026-12-05:** `GET /v2/bookings?status=upcoming` → `200`; `POST /v2/bookings/{uid-inexistente}/cancel` → `404 NotFoundException` (auth y versión `2026-02-25` aceptadas). La cancelación real de una reserva se valida en `T10.2` para no afectar bookings reales.
+- [x] **F0.4 Cal.com — datos de la reserva:** verificar que una reserva real de `visita-tecnica` trae `start`, `end`, `location` con dirección física y teléfono. **Verificado 2026-12-05:** 1 reserva upcoming (`accepted`), `start`/`end`/`duration=60`, `location` físico (string), `attendee.phoneNumber` de 11 dígitos, `bookingFieldsResponses` con `notes` (95 chars) y `location` como objeto `{value, optionValue}`; `location === optionValue`.
+  - **Verificación:** JSON saneado en `scratch/f0-booking-fields.js` (no se commitea PII).
+- [x] **F0.5 Reagenda:** validar `https://cal.com/cuatropuntas.com/visita-tecnica?rescheduleUid=<uid>` con una reserva real. **Verificado 2026-12-05:** la página abre con título “Reprogramar Visita Técnica” y muestra “Hora anterior: sábado, 12 de diciembre de 2026, 12:00 p.m.”.
+- [x] **F0.6 SMTP y destinatario:** `verify()` OK y correo de prueba aceptado (`accepted:1`, `rejected:0`). `VISIT_ALERT_EMAIL` configurado en Vercel Production como `contacto@cuatropuntas.com` (cambiar si Raimundo usa otro buzón).
+  - **Verificación:** messageId devuelto por Zoho; sin rebote inmediato.
+- [ ] **F0.7 Secretos y cuota:** **parcial 2026-12-05** — 10 funciones confirmadas en `api/`; `CALCOM_API_KEY` agregada a Vercel Production; `CRON_SECRET` ya existe en Vercel Production (secreto no legible por CLI). **Pendiente:** copiar el valor de `CRON_SECRET` desde Vercel al GitHub Secret `CRON_SECRET` antes del deploy (no rotarlo: invalidaría los tokens de unsubscribe de nurturing).
 
 ## Fase 1 — Estado y persistencia (`lib/leads-state.js`)
 

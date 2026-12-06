@@ -34,7 +34,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 | 037 | [`blindaje_agente_concierge_8_capas`](037_blindaje_agente_concierge_8_capas/spec.md) | Ecosistema SDR/concierge, FSM de leads y blindaje en 8 capas | IMPLEMENTED | 2026-12-03 | `015`, `023`, `040` (`REQ-040-01`), `029` (`EARS-029-08`) |
 | 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + importador histórico | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 039 | [`cotizador_adjuntos_drive_visita`](039_cotizador_adjuntos_drive_visita/spec.md) | Cotizador *quote-first*, adjuntos a Google Drive y claridad in situ | IMPLEMENTED | 2026-12-04 | — (independiente) |
-| 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación H-4 con liberación de bloque Cal.com | **DRAFT — PENDIENTE DE APROBACIÓN** | 2026-12-05 | — (independiente) |
+| 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación por corte (19:30 previo / H-4) con liberación de bloque Cal.com | **APPROVED — FASE 0 (PREFLIGHT)** | 2026-12-05 | — (independiente) |
 
 ---
 
@@ -135,4 +135,4 @@ node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre p
 
 **Estado de referencia 2026-12-04:** `node -c` 0 fallos · Playwright **240/240** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`).
 
-**Spec `041` en diseño:** la creación de `spec.md`/`plan.md`/`tasks.md` **no altera** la suite ni la cuota de funciones hasta su aprobación e implementación; el conteo de referencia (240 tests / 10 funciones) se mantiene.
+**Spec `041` aprobada (Fase 0):** la spec fue aprobada 2026-12-05 junto con sus 5 decisiones; el preflight técnico F0.3–F0.7 está ejecutado (Cal.com, reagenda, SMTP, cuota) y quedan pendientes las 2 plantillas Meta y copiar `CRON_SECRET` a GitHub Secrets. No altera la suite ni la cuota hasta la implementación.

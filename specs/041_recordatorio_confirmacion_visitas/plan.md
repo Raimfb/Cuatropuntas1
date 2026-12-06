@@ -2,7 +2,7 @@
 
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Fecha:** 2026-12-05  
-**Estado:** `DRAFT — PENDIENTE DE APROBACIÓN`  
+**Estado:** `APPROVED — FASE 0 (PREFLIGHT) EN CURSO`  
 **Referencia Spec:** [`spec.md`](spec.md)  
 **Metodología:** SDD / EARS — este plan no se ejecuta hasta aprobación de la spec.
 
@@ -194,7 +194,7 @@ Content-Type: application/json
 | `bookingStartISO` | `start` |
 | `bookingEndISO` | `end` |
 | `bookingTimeZone` | `attendees[0].timeZone` o `America/Santiago` |
-| `bookingLocation` | `location` (si es URL de videollamada → usar `comunaHuman`); fallback `bookingFieldsResponses.address` / `direccion` |
+| `bookingLocation` | `location` (string físico; si es URL de videollamada → usar `comunaHuman`); fallback `bookingFieldsResponses.location.optionValue` → `.value` (verificado en F0.4: objeto `{value, optionValue}`) |
 | `bookingStatus` | `status` |
 | teléfono | `attendees[0].phoneNumber` → `bookingFieldsResponses.phone`/`telefono` → `lead.phone` |
 | email | `attendees[0].email` → `lead.email` |
@@ -500,3 +500,20 @@ jobs:
 | 041-39…41 | `lib/visit-notifications.js` | T03/T04/T05/T08 |
 | 041-42…45 | workflow + `.env.example` + suite | T12 + regresión |
 | 041-46 | `lib/visit-reminders.js` (`cutoff`) | T08 |
+
+---
+
+## 14. Resultados Fase 0 (2026-12-05)
+
+| Ítem | Resultado | Evidencia / nota |
+| :--- | :--- | :--- |
+| F0.1–F0.2 Meta | **Pendiente** (Raimundo) | Plantillas `confirmacion_visita_tecnica` (3 variables + advertencia fija + 3 textos visibles) y `visita_anulada_sin_confirmacion` (3 variables). |
+| F0.3 API key/versiones | **OK** | `GET /v2/bookings?status=upcoming` → `200`; eventos `visita-tecnica` id `6800545`; cancelación con UID inexistente → `404` (auth/version `2026-02-25` aceptadas). |
+| F0.4 Estructura reserva | **OK** | 1 reserva upcoming `accepted`, inicio/fin ISO, `duration=60`, `location` físico (28 chars), teléfono de 11 dígitos, `notes` 95 chars; `bookingFieldsResponses.location = { value, optionValue }` y `location === optionValue`. |
+| F0.5 Reagenda | **OK** | `?rescheduleUid=<uid>` abre “Reprogramar Visita Técnica” y muestra “Hora anterior: sábado, 12 de diciembre de 2026, 12:00 p.m.”. |
+| F0.6 SMTP | **OK** | `verify()` correcto; correo de prueba aceptado (`accepted:1`, `rejected:0`); `VISIT_ALERT_EMAIL=contacto@cuatropuntas.com` en Vercel. |
+| F0.7 Cuota/secretos | **Parcial** | 10 funciones en `api/`; `CALCOM_API_KEY` agregada a Vercel Production; `CRON_SECRET` existe en Vercel (secreto no legible); **falta copiarlo a GitHub Secrets** antes del deploy. |
+
+**Hallazgo de implementación:** `bookingFieldsResponses.location` no es un string sino `{ value, optionValue }`; el mapeo debe preferir `booking.location` (string físico) y caer a `.optionValue` → `.value`. La reserva verificada inicia exactamente a las 12:00 local, por lo que usa la rama H-4 (no el corte de 19:30).
+
+**Bloqueos para cerrar F0:** (1) aprobación de las 2 plantillas en Meta; (2) copiar `CRON_SECRET` de Vercel a GitHub Secrets (sin rotarlo, para no invalidar tokens de unsubscribe).
