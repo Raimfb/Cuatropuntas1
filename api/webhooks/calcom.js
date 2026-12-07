@@ -139,14 +139,31 @@ module.exports = async (req, res) => {
         if (triggerEvent === 'BOOKING_CANCELLED' || triggerEvent === 'booking.cancelled') {
             const cancelledLead = await findLeadForBooking(payload);
             if (cancelledLead) {
-                leadsState.updateLeadState(cancelledLead.phone || cancelledLead.email, 'VISITA_ANULADA', {
+                const rawPhone = cancelledLead.phone && !String(cancelledLead.phone).includes('@')
+                    ? leadsState.normalizePhone(cancelledLead.phone)
+                    : '';
+                const lookupKey = rawPhone || cancelledLead.email;
+                const freshLead = (lookupKey ? await leadsState.hydrateLeadState(lookupKey, { bypassCache: true }) : null) || cancelledLead;
+                const nextLead = {
+                    ...freshLead,
+                    estado: 'VISITA_ANULADA',
                     bookingStatus: 'cancelled',
                     awaitingConfirmation: false,
                     awaitingVisitCorrection: false,
                     visitLastActionAt: Date.now(),
-                    visitCancellationReason: 'BOOKING_CANCELLED'
-                });
-                await leadsState.flushLeadState(cancelledLead.phone || cancelledLead.email);
+                    visitCancellationReason: (freshLead.visitAutoCancelledAt && freshLead.visitCancellationReason)
+                        ? freshLead.visitCancellationReason
+                        : 'BOOKING_CANCELLED'
+                };
+                const targetPhone = freshLead.phone && !String(freshLead.phone).includes('@')
+                    ? leadsState.normalizePhone(freshLead.phone)
+                    : rawPhone;
+                if (targetPhone) {
+                    leadsState.setLeadState(targetPhone, nextLead);
+                    await leadsState.flushLeadState(targetPhone);
+                } else if (freshLead.email) {
+                    await leadsState.persistEmailLead(freshLead.email, nextLead);
+                }
             }
             return res.status(200).json({ success: true, message: 'Reserva cancelada sincronizada' });
         }

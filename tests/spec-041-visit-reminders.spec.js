@@ -27,7 +27,11 @@ const ORIGINAL_ENV = {
     ZOHO_PASS: process.env.ZOHO_PASS,
     VISIT_ALERT_EMAIL: process.env.VISIT_ALERT_EMAIL,
     CRON_SECRET: process.env.CRON_SECRET,
-    CALCOM_API_KEY: process.env.CALCOM_API_KEY
+    CALCOM_API_KEY: process.env.CALCOM_API_KEY,
+    KV_REST_API_URL: process.env.KV_REST_API_URL,
+    KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN
 };
 
 function restoreEnv() {
@@ -39,6 +43,10 @@ function restoreEnv() {
 
 function setTestEnv() {
     delete process.env.WHATSAPP_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
     process.env.ZOHO_USER = 'qa@cuatropuntas.test';
     process.env.ZOHO_PASS = 'qa_pass';
     process.env.VISIT_ALERT_EMAIL = 'admin@cuatropuntas.test';
@@ -215,6 +223,9 @@ test.describe('Spec 041 — Recordatorio, confirmación y anulación de visitas'
 
             const texts = metaClient.getSentMessages().map((message) => message.text);
             expect(texts.some((text) => text.includes('+56 9 7909 2027'))).toBe(true);
+            expect(texts.some((text) => text.includes('Raimundo'))).toBe(true);
+            expect(texts.some((text) => text.includes('acceso al lugar'))).toBe(true);
+            expect(texts.some((text) => /Director Técnico/i.test(text))).toBe(false);
             expect(texts.some((text) => /avisaremos cuando esté cerca/i.test(text))).toBe(true);
 
             expect(mailer.mails).toHaveLength(1);
@@ -553,5 +564,94 @@ test.describe('Spec 041 — Recordatorio, confirmación y anulación de visitas'
         expect(rescheduled.bookingStartISO).toBe('2026-12-20T13:00:00.000Z');
         expect(rescheduled.bookingLocation).toBe('Av. Nueva 789');
         expect(rescheduled.visitConfirmedAt).toBeNull();
+    });
+
+    test('T14: cold-start serverless preserva bookingId, bookingStartISO y datos al enviar H-24', async () => {
+        leadsState.resetStateStore();
+        const startISO = '2026-12-08T00:30:00.000Z';
+        const now = new Date('2026-12-07T02:00:00.000Z').getTime(); // 22.5h antes
+        const remoteLead = {
+            phone: PHONE,
+            name: 'Raimundo Prueba',
+            email: 'prueba@cuatropuntas.com',
+            estado: 'VISITA_AGENDADA',
+            bookingId: 'bk_cold_start_01',
+            bookingStartISO: startISO,
+            bookingEndISO: '2026-12-08T01:30:00.000Z',
+            bookingLocation: 'Av. Apoquindo 4700, Las Condes',
+            bookingStatus: 'accepted'
+        };
+        const coldState = {
+            ...leadsState,
+            scanAllLeadRecords: async () => [{ key: `lead:${PHONE}`, data: { ...remoteLead } }]
+        };
+        const deps = {
+            leadsState: coldState,
+            calcom: {
+                listUpcoming: async () => ({
+                    ok: true,
+                    data: [{
+                        uid: 'bk_cold_start_01',
+                        start: startISO,
+                        end: '2026-12-08T01:30:00.000Z',
+                        status: 'accepted',
+                        location: 'Av. Apoquindo 4700, Las Condes',
+                        attendees: [{ name: 'Raimundo Prueba', email: 'prueba@cuatropuntas.com', phoneNumber: `+${PHONE}`, timeZone: 'America/Santiago' }]
+                    }]
+                })
+            },
+            metaClient: { sendWhatsAppTemplate: async () => ({ success: true }) },
+            notifications: { sendVisitEmail: async () => ({ success: true }) }
+        };
+
+        const result = await reminders.runVisitReminderCycle({
+            now,
+            force: true,
+            deps,
+            config: { calcomKey: 'k' }
+        });
+        expect(result.reminders).toHaveLength(1);
+        const persisted = leadsState.getLeadState(PHONE);
+        expect(persisted).toBeTruthy();
+        expect(persisted.bookingId).toBe('bk_cold_start_01');
+        expect(persisted.bookingStartISO).toBe(startISO);
+        expect(persisted.bookingLocation).toBe('Av. Apoquindo 4700, Las Condes');
+        expect(persisted.name).toBe('Raimundo Prueba');
+        expect(persisted.email).toBe('prueba@cuatropuntas.com');
+        expect(persisted.awaitingConfirmation).toBe(true);
+        expect(persisted.visitReminder24SentAt).toBe(now);
+    });
+
+    test('T15: BOOKING_CANCELLED tras auto-anulación preserva visitAutoCancelledAt, timestamps y razón', async () => {
+        const autoReason = 'Anulación automática: visita no confirmada antes del corte (Spec 041)';
+        const ts = 1796612550000;
+        makeLead({
+            estado: 'VISITA_ANULADA',
+            bookingId: 'bk_auto_race',
+            bookingStatus: 'cancelled',
+            visitAutoCancelledAt: ts,
+            visitCancellationTemplateSentAt: ts + 100,
+            visitCancellationNotifiedAt: ts + 200,
+            visitCancellationReason: autoReason
+        });
+        const res = {
+            statusCode: 200,
+            body: null,
+            status(code) { this.statusCode = code; return this; },
+            json(payload) { this.body = payload; return this; },
+            send() { return this; }
+        };
+        await calcomHandler({
+            method: 'POST',
+            body: { triggerEvent: 'BOOKING_CANCELLED', payload: { uid: 'bk_auto_race' } }
+        }, res);
+        expect(res.statusCode).toBe(200);
+        const lead = leadsState.getLeadState(PHONE);
+        expect(lead.estado).toBe('VISITA_ANULADA');
+        expect(lead.bookingStatus).toBe('cancelled');
+        expect(lead.visitAutoCancelledAt).toBe(ts);
+        expect(lead.visitCancellationTemplateSentAt).toBe(ts + 100);
+        expect(lead.visitCancellationNotifiedAt).toBe(ts + 200);
+        expect(lead.visitCancellationReason).toBe(autoReason);
     });
 });

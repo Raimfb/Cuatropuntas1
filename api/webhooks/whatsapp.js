@@ -97,8 +97,8 @@ module.exports = async (req, res) => {
 
                             console.log(`📩 [WHATSAPP WEBHOOK] Mensaje entrante de ${from}: "${userText}"`);
 
-                            // 0. Hidratación bilateral desde Redis/KV en entorno serverless
-                            const hydratedLead = await leadsState.hydrateLeadState(from);
+                            // 0. Hidratación bilateral desde Redis/KV en entorno serverless (bypassCache para reflejar cambios de cron/calcom)
+                            const hydratedLead = await leadsState.hydrateLeadState(from, { bypassCache: true });
                             const currentLead = hydratedLead || leadsState.getLeadState(from);
 
                             // 1. COMANDOS DE VISITA (Spec 041): antes de reset, silencio IA y SDR

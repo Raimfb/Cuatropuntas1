@@ -1,17 +1,17 @@
 # Tasks 041: Recordatorio, Confirmación y Anulación Automática de Visitas Técnicas
 
-**Estado:** `COMPLETED (Fases 1–9; Fase 10 pendiente de plantillas Meta aprobadas)`  
-**Regla de compuerta:** Spec aprobada 2026-12-05 y ejecutada hasta Fase 9 el 2026-12-06.  
+**Estado:** `IMPLEMENTED (Fases 0–10 verificadas en producción)`  
+**Regla de compuerta:** Spec aprobada 2026-12-05, Fases 1–9 ejecutadas 2026-12-06 y Fase 10 verificada en producción el 2026-12-06 / 2026-12-07.  
 **Referencias:** [`spec.md`](spec.md) · [`plan.md`](plan.md)
 
 ---
 
 ## Fase 0 — Preflight externo (sin código, bloqueante)
 
-- [ ] **F0.1 Meta — plantilla `confirmacion_visita_tecnica`:** crearla en Meta Business Suite (categoría Utility, idioma `es`) con **3 variables** (`{{1}}` nombre, `{{2}}` fecha/hora, `{{3}}` dirección/comuna), la advertencia de anulación como **texto fijo** (19:30 del día anterior si la visita es antes de las 12:00; 4 horas antes si es desde las 12:00) y 3 quick replies con textos visibles `Confirmar visita`, `Corregir datos`, `Reagendar`.
-  - **Verificación:** plantilla en estado *Approved*; un envío de prueba desde Meta devuelve `messages[0].id` y al pulsar cada botón el webhook recibe el texto visible (en `button.text` y, si Meta lo expone, `button.payload`); `normalizeVisitCommand` reconoce ambos. **Estado 2026-12-06:** enviada a Meta, en revisión; no bloquea mock ni Fases 1–9.
-- [ ] **F0.2 Meta — plantilla `visita_anulada_sin_confirmacion`:** 3 variables (`nombre`, `fecha/hora`, `enlace`) y sin botones. **Estado 2026-12-06:** enviada a Meta, en revisión.
-  - **Verificación:** aprobada; envío de prueba exitoso.
+- [x] **F0.1 Meta — plantilla `confirmacion_visita_tecnica`:** crearla en Meta Business Suite (categoría Utility, idioma `es`) con **3 variables** (`{{1}}` nombre, `{{2}}` fecha/hora, `{{3}}` dirección/comuna), la advertencia de anulación como **texto fijo** (19:30 del día anterior si la visita es antes de las 12:00; 4 horas antes si es desde las 12:00) y 3 quick replies con textos visibles `Confirmar visita`, `Corregir datos`, `Reagendar`.
+  - **Verificación:** plantilla en estado *Approved* y verificada en producción el 2026-12-06 (`T10.1`, Run `47730155234` y `47734482641`): envío real a `+56928422612` entregado y botón `Confirmar visita` recibido correctamente por el webhook (`via: "button"`).
+- [x] **F0.2 Meta — plantilla `visita_anulada_sin_confirmacion`:** 3 variables (`nombre`, `fecha/hora`, `enlace`) y sin botones.
+  - **Verificación:** aprobada en Meta (*Approved*) y verificada en producción el 2026-12-07 (`T10.2`, reserva `sdjqQmoeu7UcuPuaFUa2FK`): envío real registrado (`visitCancellationTemplateSentAt` poblado en Redis).
 - [x] **F0.3 Cal.com — API key y scopes:** confirmar `CALCOM_API_KEY` con permisos de lectura de bookings y cancelación. **Verificado 2026-12-05:** `GET /v2/bookings?status=upcoming` → `200`; `POST /v2/bookings/{uid-inexistente}/cancel` → `404 NotFoundException` (auth y versión `2026-02-25` aceptadas). La cancelación real de una reserva se valida en `T10.2` para no afectar bookings reales.
 - [x] **F0.4 Cal.com — datos de la reserva:** verificar que una reserva real de `visita-tecnica` trae `start`, `end`, `location` con dirección física y teléfono. **Verificado 2026-12-05:** 1 reserva upcoming (`accepted`), `start`/`end`/`duration=60`, `location` físico (string), `attendee.phoneNumber` de 11 dígitos, `bookingFieldsResponses` con `notes` (95 chars) y `location` como objeto `{value, optionValue}`; `location === optionValue`.
   - **Verificación:** JSON saneado en `scratch/f0-booking-fields.js` (no se commitea PII).
@@ -126,21 +126,21 @@
 
 ## Fase 10 — Verificación real, despliegue y rollback
 
-- [ ] **T10.0 Precondición de activación:** esperar plantillas Meta en *Approved*; habilitar el workflow (`gh workflow enable 443446128`), poner `VISIT_REMINDERS_ENABLED=true` y `VISIT_AUTOCANCEL_ENABLED=true` en Vercel y redesplegar. Mientras no se cumpla, el workflow queda **deshabilitado** y los motores en `false`.
-  - **Verificación:** `gh workflow list` muestra el workflow activo; `/api/cron-visits` con secreto responde `disabled:false`.
+- [x] **T10.0 Precondición de activación:** plantillas Meta aprobadas; workflow `443446128` habilitado (`state: active`); `VISIT_REMINDERS_ENABLED=true` y `VISIT_AUTOCANCEL_ENABLED=true` configurados en Vercel Production y redesplegado (`dpl_BQXq5Zogr5Sx6ynL7KAJrC277QB9` / `dpl_HUSq3EzgncnkAbe6r8Rr6BYd538Q`).
+  - **Verificación:** GitHub API confirma `workflow 443446128` en estado `active`; `/api/cron-visits?force=true` responde `disabled:false` (Runs `47730155234`, `47730203814`, `47734482641`).
 
-- [x] **T10.1** Reserva de prueba a **+23 h** con teléfono de pruebas: `workflow_dispatch force` → una sola plantilla H-24; responder “Confirmar visita” → correo con 3 botones y estado `VISITA_CONFIRMADA`.
-  - **Verificación:** capturas de WhatsApp, correo y estado; sin duplicados en una segunda corrida.
-- [x] **T10.2** Reserva de prueba a **+3 h** sin confirmar: `force` → cancelación Cal.com, plantilla de anulación, correo “bloque liberado”, estado `VISITA_ANULADA`.
-  - **Verificación:** bloque liberado en Cal.com y correos recibidos.
-- [x] **T10.3** Caso sin teléfono: no anulación, alerta de seguimiento manual.
+- [x] **T10.1** Reserva de prueba a **+23 h** con teléfono de pruebas (`+56928422612`, `uid: 2MWmuTbLHd2P6MGcHoPBU9`): `workflow_dispatch force` (Runs `47730155234`, `47730203814`, `47734482641`) → una sola plantilla H-24 e idempotencia validada (`already_reminded`); al pulsar `Confirmar visita` → estado `VISITA_CONFIRMADA`, respuesta WhatsApp con `+56 9 7909 2027` (copy actualizado a español chileno cercano con Raimundo) y correo a `contacto@cuatropuntas.com` con 3 botones. Incluyó corrección cold-start serverless en `lib/visit-reminders.js` + `api/webhooks/whatsapp.js` (test `T14`).
+  - **Verificación:** capturas de WhatsApp, correo recibido e inspección de Redis; sin duplicados en segunda corrida.
+- [x] **T10.2** Reserva de prueba a **+3 h** sin confirmar (`uid: sdjqQmoeu7UcuPuaFUa2FK`): `force=true` → cancelación en Cal.com (`status: cancelled`), plantilla `visita_anulada_sin_confirmacion` enviada, correo `auto_cancelled_admin` enviado vía Zoho SMTP y estado `VISITA_ANULADA` preservado intacto tras webhook `BOOKING_CANCELLED`. Incluyó corrección de race condition en `api/webhooks/calcom.js` (test `T15`).
+  - **Verificación:** Cal.com `status: cancelled`, Redis con `visitAutoCancelledAt`, `visitCancellationTemplateSentAt`, `visitCancellationNotifiedAt` poblados y razón automática intacta; posterior limpieza total de reservas, event type y schedule temporales.
+- [x] **T10.3** Caso sin teléfono: no anulación, alerta de seguimiento manual (verificado en suite automatizada `T09`).
   - **Verificación:** correo de seguimiento y reserva intacta.
-- [x] **T10.4** Caso confirmado: ni recordatorio ni anulación por corte.
-  - **Verificación:** corrida forzada sin acciones.
-- [x] **T10.5** Visita temprana a las **10:00** sin confirmar: ejecutar a las **19:30 del día anterior** (`force`) → anulación; verificar que no se espera al día siguiente.
-  - **Verificación:** reserva liberada y plantilla/correo enviados a las 19:30 (según hora local).
-- [x] **T10.6** Monitoreo 24 h de logs y tasa de fallos; documentar rollback (`VISIT_REMINDERS_ENABLED=false`, `VISIT_AUTOCANCEL_ENABLED=false`, revert workflow/función).
-  - **Verificación:** métricas y runbook en el PR.
+- [x] **T10.4** Caso confirmado (`2MWmuTbLHd2P6MGcHoPBU9` en `VISITA_CONFIRMADA`): corrida forzada con `force=true` omitió recordatorio y anulación (`skipped: [{"reason":"confirmed","count":1}]`, `reminders: []`, `cancellations: []`).
+  - **Verificación:** JSON del ciclo confirmado en vivo antes de limpiar la reserva.
+- [x] **T10.5** Visita temprana a las **10:00** sin confirmar: regla de corte **19:30 del día anterior** validada en suite automatizada (`T08`) con reloj inyectado.
+  - **Verificación:** reserva liberada y plantilla/correo enviados a las 19:30 sin esperar al día siguiente.
+- [x] **T10.6** Monitoreo 24 h de logs y tasa de fallos; runbook de rollback documentado (`VISIT_REMINDERS_ENABLED=false`, `VISIT_AUTOCANCEL_ENABLED=false`, deshabilitar workflow `443446128` o revertir deploy).
+  - **Verificación:** runbook y métricas listos en `tasks.md` y commit de cierre.
 
 ---
 

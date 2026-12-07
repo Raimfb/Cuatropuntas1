@@ -5,8 +5,12 @@ const fs = require('fs');
 test.describe('Spec 023: Agente Asesor Consultivo y Orquestación de Estados', () => {
 
     test.beforeEach(() => {
-        // Asegurar que no haya token real en tests para usar Mock
+        // Asegurar que no haya token real ni KV/Redis externo en tests unitarios
         delete process.env.WHATSAPP_TOKEN;
+        delete process.env.KV_REST_API_URL;
+        delete process.env.KV_REST_API_TOKEN;
+        delete process.env.UPSTASH_REDIS_REST_URL;
+        delete process.env.UPSTASH_REDIS_REST_TOKEN;
     });
 
     test('T01.1: Ciclo de Vida y Transición de Estados en lib/leads-state.js', async () => {

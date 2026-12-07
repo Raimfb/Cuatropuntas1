@@ -66,7 +66,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 
 ---
 
-## 3. Suites de Prueba (37 archivos · 253 tests)
+## 3. Suites de Prueba (37 archivos · 255 tests)
 
 | Spec | Suites principales |
 | :--- | :--- |
@@ -129,10 +129,10 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 ```bash
 node -c api/quote.js                          # sintaxis de cada .js intervenido
-npx playwright test                           # 37 suites / 253 tests
+npx playwright test                           # 37 suites / 255 tests
 node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre producción
 ```
 
-**Estado de referencia 2026-12-06:** `node -c` 0 fallos · Playwright **253/253** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`) · **11/12 funciones** (Spec 041 incluida).
+**Estado de referencia 2026-12-06:** `node -c` 0 fallos · Playwright **255/255** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Metalcom/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`) · **11/12 funciones** (Spec 041 incluida).
 
-**Spec `041` implementada:** Fases 1–9 completadas (plantillas Meta, botones WhatsApp, confirmación/corrección/reagenda, cron H-24/corte 19:30 y workflow cada 30 min). Fase 10 pendiente hasta que las 2 plantillas Meta pasen a *Approved*; `CRON_SECRET` ya configurado en Vercel y GitHub Secrets.
+**Spec `041` implementada y verificada en producción (2026-12-06):** Fases 0–10 completadas (plantillas Meta aprobadas, flags `VISIT_REMINDERS_ENABLED=true` y `VISIT_AUTOCANCEL_ENABLED=true` en Vercel Production, pruebas reales H-24, confirmación, H-4 e idempotencia verificadas sin afectar reservas reales, copy chileno cercano y workflow `443446128` activo cada 30 min).
