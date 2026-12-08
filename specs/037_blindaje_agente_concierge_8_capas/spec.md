@@ -136,3 +136,10 @@ El ecosistema conversacional de **Constructora Cuatropuntas SpA** atiende tanto 
 2. `tests/conversational-advisor.spec.js` verifica los 4 estados de la FSM, `canBotReply` (`true` en nuevos/expirados/activos, `false` solo en `VISITA_AGENDADA`), comando `reset`/`#reset`, TTL 14 días, webhook Cal.com con entrega de `+56 9 7909 2027` e hidratación dual teléfono/email, y priorización de `sistemaComercial` en `lib/agent-consultor.js`.
 3. `tests/spec-037-conversational-concierge-evals.spec.js` valida las 8 capas de extremo a extremo, la resolución por defecto de `'gemini-3.5-flash-lite'`, la herramienta `consultar_subsidio_minvu` en `api/mcp.js`, los guardrails anti-injection/anti-fugas y la ausencia total de modelos Gemini heredados deprecados y del número purgado `63482439`.
 4. La cuota de funciones en `api/` se mantiene estrictamente en `<= 12` (Vercel Hobby).
+
+---
+
+## Enmienda 2026-12-08 (URLs Limpias SDR y Endurecimiento REST en Upstash KV)
+
+- Se retiraron las extensiones `.html` en el mapa de 8 rutas canónicas de `api/chat.js`, `lib/whatsapp-ai.js` y sus aserciones en `tests/conversational-sdr.spec.js` (alineación estricta con `[EARS-015-02]` y `Spec 026`).
+- Se migraron `syncRemoteKv`, `fetchRemoteKv` y `deleteRemoteKv` en `lib/leads-state.js` al transporte JSON `POST /` (`kvCommand` con arreglos `SET`/`GET`/`DEL`), evitando interpolar identificadores (`lead:${key}`) dentro de rutas URL de Upstash REST.

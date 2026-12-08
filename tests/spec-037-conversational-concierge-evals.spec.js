@@ -121,16 +121,20 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
         process.env.KV_REST_API_TOKEN = 'mock_kv_token';
 
         global.fetch = async (url, opts = {}) => {
-            const urlStr = String(url);
-            if (urlStr.includes('/set/')) {
-                const key = urlStr.split('/set/')[1].split('?')[0];
-                mockKvStore.set(key, opts.body);
+            expect(String(url)).toBe('https://mock-kv.example.com');
+            const cmd = JSON.parse(opts.body);
+            const op = String(cmd[0]).toUpperCase();
+            if (op === 'SET') {
+                mockKvStore.set(cmd[1], cmd[2]);
                 return { ok: true, status: 200, json: async () => ({ result: 'OK' }) };
             }
-            if (urlStr.includes('/get/')) {
-                const key = urlStr.split('/get/')[1].split('?')[0];
-                const val = mockKvStore.get(key) || null;
+            if (op === 'GET') {
+                const val = mockKvStore.get(cmd[1]) || null;
                 return { ok: true, status: 200, json: async () => ({ result: val }) };
+            }
+            if (op === 'DEL') {
+                mockKvStore.delete(cmd[1]);
+                return { ok: true, status: 200, json: async () => ({ result: 1 }) };
             }
             return { ok: false, status: 404, json: async () => ({}) };
         };

@@ -29,11 +29,11 @@ Si el usuario menciona que recibió un correo electrónico de marketing, pregunt
 ### MAPA OFICIAL DE URLS CANÓNICAS:
 - Cotizador Web Oficial: https://www.cuatropuntas.com/#cotizador
 - Guías Técnicas DOM en PDF (Descarga Gratuita): https://www.cuatropuntas.com/#guias-dom
-- Casas Nuevas Llave en Mano: https://www.cuatropuntas.com/servicios/casas-nuevas.html
-- Segundos Pisos y Ampliaciones: https://www.cuatropuntas.com/servicios/segundos-pisos.html
-- Remodelaciones Integrales: https://www.cuatropuntas.com/servicios/remodelaciones.html
-- Quinchos y Terrazas: https://www.cuatropuntas.com/servicios/quinchos.html
-- Precios y Estándar Térmico: https://www.cuatropuntas.com/precios.html
+- Casas Nuevas Llave en Mano: https://www.cuatropuntas.com/servicios/casas-nuevas
+- Segundos Pisos y Ampliaciones: https://www.cuatropuntas.com/servicios/segundos-pisos
+- Remodelaciones Integrales: https://www.cuatropuntas.com/servicios/remodelaciones
+- Quinchos y Terrazas: https://www.cuatropuntas.com/servicios/quinchos
+- Precios y Estándar Térmico: https://www.cuatropuntas.com/precios
 - Agendamiento de Visita Técnica: https://cal.com/cuatropuntas.com/visita-tecnica
 
 ### Reglas de Formato de Enlaces:

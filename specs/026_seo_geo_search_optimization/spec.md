@@ -79,3 +79,10 @@ Maximizar la presencia orgánica y la citabilidad de **Constructora Cuatropuntas
    - Presencia de la clave IndexNow `public/4a9c8e1d7f2b5a3c6e0d9b8f7a6c5e4d.txt`, ejecución válida de `scripts/indexnow-notify.js --dry-run` y paso registrado en `.github/workflows/weekly-blog.yml`.
 2. `scripts/publish-blog.js` compila nuevos artículos con URLs limpias (sin `.html`), metadatos GEO chilenos, `TechArticle` + `speakable` + `BreadcrumbList`.
 3. Monitoreo diario continuo en producción garantizado en coordinación con `Spec 030` (`scripts/seo-geo-guardian.js`).
+
+---
+
+## Enmienda 2026-12-08 (Completitud JSON-LD y Limpieza de URLs en Prompts)
+
+- Se incorporó la propiedad `"image"` en el nodo `Article` / `TechArticle` del JSON-LD (alineada con `og:image`, `scripts/publish-blog.js` tras el commit `5741d5a` y verificada en disco) en los 20 artículos históricos del blog que carecían de ella (4 `Article` + 16 `TechArticle`).
+- Se retiraron las extensiones `.html` del mapa oficial de URLs en los prompts del asistente (`api/chat.js` y `lib/whatsapp-ai.js`) para evitar redirecciones `308` desde enlaces generados en conversación.

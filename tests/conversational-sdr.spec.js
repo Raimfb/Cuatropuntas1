@@ -24,11 +24,11 @@ test.describe('Spec 015: Asistente Conversacional como SDR de Embudo y Derivaci√
 
         // 3. Mapa can√≥nico de URLs
         expect(content).toContain('https://www.cuatropuntas.com/#cotizador');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/remodelaciones.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/quinchos.html');
-        expect(content).toContain('https://www.cuatropuntas.com/precios.html');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/remodelaciones');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/quinchos');
+        expect(content).toContain('https://www.cuatropuntas.com/precios');
         expect(content).toContain('https://cal.com/cuatropuntas.com/visita-tecnica');
 
         // 4. Formato de WhatsApp (1 solo asterisco, texto plano)
@@ -50,11 +50,11 @@ test.describe('Spec 015: Asistente Conversacional como SDR de Embudo y Derivaci√
 
         // 3. Mapa can√≥nico de URLs
         expect(content).toContain('https://www.cuatropuntas.com/#cotizador');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/remodelaciones.html');
-        expect(content).toContain('https://www.cuatropuntas.com/servicios/quinchos.html');
-        expect(content).toContain('https://www.cuatropuntas.com/precios.html');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/remodelaciones');
+        expect(content).toContain('https://www.cuatropuntas.com/servicios/quinchos');
+        expect(content).toContain('https://www.cuatropuntas.com/precios');
         expect(content).toContain('https://cal.com/cuatropuntas.com/visita-tecnica');
     });
 
