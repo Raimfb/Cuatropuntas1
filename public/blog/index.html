@@ -10,7 +10,7 @@
     <meta name="description" content="Guías prácticas sobre precios por m² (UF), normativa OGUC, subsidios MINVU y decisiones de arquitectura para construir o ampliar tu casa en Santiago.">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="author" content="Constructora Cuatropuntas SpA">
-    <meta name="theme-color" content="#1a202c">
+    <meta name="theme-color" content="#0E1A24">
         <link rel="canonical" href="https://www.cuatropuntas.com/blog">
     <link rel="alternate" type="text/markdown" title="Índice Técnico de Artículos en Markdown" href="/blog">
     <link rel="oauth-protected-resource" href="/.well-known/oauth-protected-resource">
@@ -37,9 +37,13 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1a202c',
-                        secondary: '#c05621',
-                        accent: '#dd6b20',
+                        primary: '#0E1A24',
+                        secondary: '#00B4F0',
+                        accent: '#00B4F0',
+                        'brand-black': '#05080B',
+                        'brand-slate': '#0E1A24',
+                        'brand-cyan': '#00B4F0',
+                        'brand-white': '#FFFFFF',
                     }
                 }
             }
@@ -143,7 +147,7 @@
                     </div>
                     <a href="/precios" class="text-gray-600 hover:text-primary transition-colors font-medium">Precios</a>
                     <a href="/blog" class="text-gray-600 hover:text-primary transition-colors font-medium">Blog</a>
-                    <a href="/#contacto" class="bg-secondary text-white px-5 py-2.5 rounded-md font-bold hover:bg-orange-700 transition shadow-lg transform hover:-translate-y-0.5">Cotizar Gratis</a>
+                    <a href="/#contacto" class="bg-secondary text-brand-black px-5 py-2.5 rounded-md font-bold hover:bg-secondary/85 transition shadow-lg transform hover:-translate-y-0.5">Cotizar Gratis</a>
                 </div>
 
                 <!-- Mobile Menu Button (Hamburger) -->
@@ -177,7 +181,7 @@
             </div>
             <a href="/precios" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2 border-b border-gray-100">Precios</a>
             <a href="/blog" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2 border-b border-gray-100">Blog</a>
-            <a href="/#contacto" onclick="toggleMobileMenu()" class="block bg-secondary text-white text-center font-bold py-3 rounded-md shadow-md mt-4">Cotizar Gratis</a>
+            <a href="/#contacto" onclick="toggleMobileMenu()" class="block bg-secondary text-brand-black text-center font-bold py-3 rounded-md shadow-md mt-4 hover:bg-secondary/85 transition">Cotizar Gratis</a>
         </div>
     </nav>
 
@@ -198,25 +202,25 @@
     </script>
 
     <!-- ===== Hero Header ===== -->
-    <header class="pt-32 pb-16 bg-gradient-to-b from-slate-900 to-primary text-white">
+    <header class="pt-32 pb-16 bg-primary text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <span class="inline-block bg-secondary/20 text-orange-400 font-semibold px-4 py-1.5 rounded-full text-sm mb-4 border border-secondary/30">
+            <span class="inline-block bg-secondary/20 text-secondary font-semibold px-4 py-1.5 rounded-full text-sm mb-4 border border-secondary/30">
                 Conocimiento Técnico & Arquitectura para Chile
             </span>
             <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-6">
                 Blog de Construcción & Arquitectura
             </h1>
-            <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto font-normal leading-relaxed mb-6">
+            <p class="text-lg md:text-xl text-white/[0.72] max-w-3xl mx-auto font-normal leading-relaxed mb-6">
                 Respuestas claras sobre presupuestos en UF/m², normativas DOM, permisos de edificación y diferencias entre sistemas constructivos.
             </p>
-            <div id="blog-pricing-disclaimer" role="note" class="max-w-3xl mx-auto mb-8 px-4 py-3 rounded-lg bg-slate-800/70 border border-slate-700/80 text-xs sm:text-sm text-gray-300 leading-relaxed text-left sm:text-center">
-                <strong class="text-white font-semibold">*Nota sobre valores referenciales:</strong> Los precios en UF/m² y estimaciones presupuestarias publicados en los artículos de este blog corresponden exclusivamente a las condiciones de mercado vigentes en la fecha de publicación indicada en cada entrada, por lo que pueden haber variado a la fecha actual. Para obtener una estimación actualizada según su proyecto y comuna en la RM, utilice nuestro <a href="/#contacto" class="text-orange-400 font-semibold underline hover:text-orange-300 transition">Cotizador Paramétrico Oficial</a>.
+            <div id="blog-pricing-disclaimer" role="note" class="max-w-3xl mx-auto mb-8 px-4 py-3 rounded-lg bg-brand-black/40 border border-white/15 text-xs sm:text-sm text-white/[0.72] leading-relaxed text-left sm:text-center">
+                <strong class="text-white font-semibold">*Nota sobre valores referenciales:</strong> Los precios en UF/m² y estimaciones presupuestarias publicados en los artículos de este blog corresponden exclusivamente a las condiciones de mercado vigentes en la fecha de publicación indicada en cada entrada, por lo que pueden haber variado a la fecha actual. Para obtener una estimación actualizada según su proyecto y comuna en la RM, utilice nuestro <a href="/#contacto" class="text-secondary font-semibold underline hover:text-secondary/80 transition">Cotizador Paramétrico Oficial</a>.
             </div>
             
             <!-- Buscador y Filtros -->
             <div class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
                 <input type="text" id="searchInput" placeholder="Buscar por tema (ej: Metalcon, permisos, precios...)" class="flex-grow px-5 py-3.5 rounded-lg text-gray-900 outline-none focus:ring-2 focus:ring-secondary text-base shadow-md">
-                <button onclick="filterPosts()" class="bg-secondary hover:bg-orange-700 text-white font-bold px-7 py-3.5 rounded-lg transition shadow-md">
+                <button onclick="filterPosts()" class="bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-7 py-3.5 rounded-lg transition shadow-md">
                     Buscar
                 </button>
             </div>
@@ -707,14 +711,14 @@
     </main>
 
     <!-- ===== CTA Cotizador Banner ===== -->
-    <section class="bg-gradient-to-r from-primary via-slate-900 to-primary text-white py-14 border-t border-gray-800">
+    <section class="bg-primary text-white py-14 border-t border-white/10">
         <div class="max-w-5xl mx-auto px-4 text-center">
             <h2 class="text-3xl font-extrabold mb-4">¿Tienes un proyecto en mente en Santiago o la RM?</h2>
-            <p class="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">
+            <p class="text-white/[0.72] text-lg mb-8 max-w-2xl mx-auto">
                     Usa nuestro cotizador en línea para obtener una estimación inicial de inversión en UF y recibir el detalle por correo.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a href="/#cotizador" class="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-orange-700 text-white font-bold px-8 py-4 rounded-lg transition shadow-lg text-lg">
+                <a href="/#cotizador" class="inline-flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-8 py-4 rounded-lg transition shadow-lg text-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
                     Cotizar mi Proyecto Ahora
                 </a>
@@ -727,7 +731,7 @@
     </section>
 
     <!-- ===== Footer ===== -->
-    <footer class="bg-primary text-gray-400 py-12 border-t border-gray-800">
+    <footer class="bg-brand-black text-white/[0.72] py-12 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
             <div>
                 <a href="/" aria-label="Cuatropuntas — Constructora en Santiago" class="flex items-center gap-2.5">
@@ -768,7 +772,7 @@
                 </p>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-500 border-t border-gray-800 pt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-white/[0.72] border-t border-white/10 pt-8">
             &copy; 2026 Constructora Cuatropuntas SpA. Todos los derechos reservados.
         </div>
     </footer>

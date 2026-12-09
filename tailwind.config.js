@@ -4,10 +4,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#1a202c',
-        secondary: '#c05621',
-        accent: '#f7fafc',
-        'legal-gold': '#b7791f',
+        primary: '#0E1A24',
+        secondary: '#00B4F0',
+        accent: '#00B4F0',
+        'brand-black': '#05080B',
+        'brand-slate': '#0E1A24',
+        'brand-cyan': '#00B4F0',
+        'brand-white': '#FFFFFF',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],

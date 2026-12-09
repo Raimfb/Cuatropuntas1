@@ -101,22 +101,22 @@ ${details}
 Asistente Virtual Cuatropuntas
             `,
             html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
-                <h2 style="color: #c05621; border-bottom: 2px solid #1a202c; padding-bottom: 10px;">Nueva Solicitud Cotización Web</h2>
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid rgba(14,26,36,0.14); border-radius: 8px; background-color: #FFFFFF; color: #05080B;">
+                <h2 style="color: #0E1A24; border-bottom: 2px solid #00B4F0; padding-bottom: 10px;">Nueva Solicitud Cotización Web</h2>
                 
-                <h3 style="color: #1a202c; margin-top: 20px;">Detalles del Cliente</h3>
+                <h3 style="color: #0E1A24; margin-top: 20px;">Detalles del Cliente</h3>
                 <p><strong>Nombre:</strong> ${name}</p>
-                <p><strong>Teléfono:</strong> <a href="tel:${phone}">${phone}</a></p>
+                <p><strong>Teléfono:</strong> <a href="tel:${phone}" style="color: #0E1A24;">${phone}</a></p>
                 <p><strong>Comuna:</strong> ${commune}</p>
                 
-                <h3 style="color: #1a202c; margin-top: 20px;">Información del Proyecto</h3>
+                <h3 style="color: #0E1A24; margin-top: 20px;">Información del Proyecto</h3>
                 <p><strong>Tipo de Proyecto:</strong> ${type}</p>
                 <p><strong>Detalles adicionales:</strong></p>
-                <div style="background-color: #f7fafc; padding: 15px; border-left: 4px solid #c05621; border-radius: 4px;">
+                <div style="background-color: rgba(14,26,36,0.04); padding: 15px; border-left: 4px solid #00B4F0; border-radius: 4px;">
                     ${details.replace(/\n/g, '<br>')}
                 </div>
                 
-                <p style="margin-top: 30px; font-size: 12px; color: #718096; border-top: 1px solid #eee; padding-top: 10px;">
+                <p style="margin-top: 30px; font-size: 12px; color: rgba(14,26,36,0.72); border-top: 1px solid rgba(14,26,36,0.14); padding-top: 10px;">
                     Notificación automática enviada desde cuatropuntas.com
                 </p>
             </div>

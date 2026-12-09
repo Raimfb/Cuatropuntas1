@@ -588,33 +588,35 @@ async function generatePdfBuffer(data) {
     });
 
     // 1. Encabezado Institucional
-    doc.rect(45, 45, 522, 4).fill('#c05621'); // Barra decorativa terracota
+    doc.rect(45, 45, 522, 4).fill('#00B4F0'); // Barra acento cian oficial
 
     // Marca y Subtítulo
-    doc.fontSize(17).font('Helvetica-Bold').fillColor('#1a365d').text('CONSTRUCTORA CUATROPUNTAS', 45, 56);
-    doc.fontSize(8.5).font('Helvetica').fillColor('#718096').text('Arquitectura, Ingeniería & Construcción Habitacional  |  www.cuatropuntas.com', 45, 75);
+    doc.fontSize(17).font('Helvetica-Bold').fillColor('#0E1A24').text('CONSTRUCTORA CUATROPUNTAS', 45, 56);
+    doc.save().fontSize(8.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24').text('Arquitectura, Ingeniería & Construcción Habitacional  |  www.cuatropuntas.com', 45, 75).restore();
 
     // Metadatos a la derecha
     const fechaEmision = new Date().toLocaleDateString('es-CL');
-    doc.fontSize(8).font('Helvetica-Bold').fillColor('#4a5568').text(`Fecha: ${fechaEmision}`, 400, 56, { width: 167, align: 'right' });
-    doc.fontSize(8).font('Helvetica').fillColor('#718096').text('Validez referencia: 30 días', 400, 69, { width: 167, align: 'right' });
+    doc.save().fontSize(8).font('Helvetica-Bold').fillOpacity(0.72).fillColor('#0E1A24').text(`Fecha: ${fechaEmision}`, 400, 56, { width: 167, align: 'right' }).restore();
+    doc.save().fontSize(8).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24').text('Validez referencia: 30 días', 400, 69, { width: 167, align: 'right' }).restore();
 
     // Línea divisoria
-    doc.strokeColor('#e2e8f0').lineWidth(1).moveTo(45, 88).lineTo(567, 88).stroke();
+    doc.save().strokeOpacity(0.18).strokeColor('#0E1A24').lineWidth(1).moveTo(45, 88).lineTo(567, 88).stroke().restore();
 
     // 2. Título Principal y Datos del Cliente
-    doc.fontSize(11.5).font('Helvetica-Bold').fillColor('#1a202c').text('DIAGNÓSTICO Y ESTIMACIÓN REFERENCIAL DE PROYECTO', 45, 96);
-    doc.fontSize(8.5).font('Helvetica').fillColor('#4a5568')
-       .text(`Cliente: ${nombre}   |   Email: ${email}   |   Santiago de Chile`, 45, 111);
+    doc.fontSize(11.5).font('Helvetica-Bold').fillColor('#05080B').text('DIAGNÓSTICO Y ESTIMACIÓN REFERENCIAL DE PROYECTO', 45, 96);
+    doc.save().fontSize(8.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text(`Cliente: ${nombre}   |   Email: ${email}   |   Santiago de Chile`, 45, 111)
+       .restore();
 
     // 3. Ficha Resumen del Proyecto
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('1. Parámetros Técnicos del Proyecto', 45, 126);
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('1. Parámetros Técnicos del Proyecto', 45, 126);
 
     const cardTop = 138;
     const cardHeight = espaciosComercial ? 64 : 52;
-    doc.roundedRect(45, cardTop, 522, cardHeight, 4).fillAndStroke('#f8fafc', '#e2e8f0');
+    doc.save().fillOpacity(0.04).roundedRect(45, cardTop, 522, cardHeight, 4).fill('#0E1A24').restore();
+    doc.save().strokeOpacity(0.18).roundedRect(45, cardTop, 522, cardHeight, 4).stroke('#0E1A24').restore();
     
-    doc.fillColor('#2d3748').fontSize(8).font('Helvetica');
+    doc.fillColor('#0E1A24').fontSize(8).font('Helvetica');
     doc.text(`• Tipo de Obra: ${tipo}`, 55, cardTop + 8);
     if (espaciosComercial) {
         doc.text(`• Recintos: ${espaciosComercial}`, 55, cardTop + 20, { width: 235 });
@@ -641,32 +643,35 @@ async function generatePdfBuffer(data) {
     const notasPdf = sanitizeNotesForPdf(data.notas);
     let notasPdfHeight = 0;
     if (notasPdf) {
-        doc.fontSize(7).font('Helvetica').fillColor('#4a5568');
+        doc.save().fontSize(7).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24');
         doc.text(`Observaciones del lead: ${notasPdf}`, 45, cardTop + cardHeight + 6, { width: 522, height: 18, ellipsis: true, lineGap: 1 });
+        doc.restore();
         notasPdfHeight = 22;
     }
 
     // 4. Inversión Estimada Referencial
     const sec2Top = cardTop + cardHeight + 8 + notasPdfHeight;
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('2. Estimación Económica Referencial (Sin IVA)', 45, sec2Top);
-    doc.fontSize(7.5).font('Helvetica').fillColor('#4a5568')
-       .text('Rango paramétrico preliminar calculado según m², tipo de obra y sistema constructivo:', 45, sec2Top + 12);
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('2. Estimación Económica Referencial (Sin IVA)', 45, sec2Top);
+    doc.save().fontSize(7.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('Rango paramétrico preliminar calculado según m², tipo de obra y sistema constructivo:', 45, sec2Top + 12)
+       .restore();
 
     const priceBoxTop = sec2Top + 24;
     const priceSubnote = factorComuna > 1
         ? 'Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago.'
         : 'Presupuesto definitivo cerrado a suma alzada sujeto a evaluación técnica en terreno.';
-    doc.roundedRect(45, priceBoxTop, 522, 34, 4).fillAndStroke('#fffaf5', '#fed7aa');
-    doc.fillColor('#c05621').fontSize(14).font('Helvetica-Bold')
+    doc.save().fillOpacity(0.12).roundedRect(45, priceBoxTop, 522, 34, 4).fill('#00B4F0').restore();
+    doc.save().strokeOpacity(0.45).roundedRect(45, priceBoxTop, 522, 34, 4).stroke('#00B4F0').restore();
+    doc.fillColor('#05080B').fontSize(14).font('Helvetica-Bold')
        .text(`${minUF} UF  —  ${maxUF} UF (sin IVA)`, 45, priceBoxTop + 6, { width: 522, align: 'center' });
-    doc.fontSize(factorComuna > 1 ? 6.4 : 7).font('Helvetica').fillColor('#9c4221')
+    doc.fontSize(factorComuna > 1 ? 6.4 : 7).font('Helvetica').fillColor('#0E1A24')
        .text(priceSubnote, 45, priceBoxTop + 22, { width: 522, align: 'center' });
 
     // 5. Bloque Garantía y Seguridad Contractual (Art. 18 LGUC) - Espaciado Dinámico
     const sec3Top = priceBoxTop + 40;
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('3. Garantía y Seguridad Contractual (Art. 18 LGUC)', 45, sec3Top);
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('3. Garantía y Seguridad Contractual (Art. 18 LGUC)', 45, sec3Top);
     
-    doc.fontSize(7.5).font('Helvetica').fillColor('#4a5568');
+    doc.save().fontSize(7.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24');
     let curY = sec3Top + 14;
     const sec3Bullets = [
         '• Contrato a Suma Alzada: Presupuesto cerrado e inalterable sobre el 100% de las partidas acordadas: total certeza sin cobros sorpresa.',
@@ -680,12 +685,14 @@ async function generatePdfBuffer(data) {
         doc.text(bullet, 45, curY, { width: 522, lineGap: 1.5 });
         curY += doc.heightOfString(bullet, { width: 522, lineGap: 1.5 }) + 3;
     }
+    doc.restore();
 
     // 6. Infografía: Metodología Cuatropuntas en 4 Pasos
     const sec4Top = curY + 2;
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('Metodología de Ejecución en 4 Pasos', 45, sec4Top);
-    doc.fontSize(7.5).font('Helvetica').fillColor('#718096')
-       .text('Proceso estructurado de ingeniería para garantizar plazos, costos y calidad en obra:', 45, sec4Top + 12);
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('Metodología de Ejecución en 4 Pasos', 45, sec4Top);
+    doc.save().fontSize(7.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('Proceso estructurado de ingeniería para garantizar plazos, costos y calidad en obra:', 45, sec4Top + 12)
+       .restore();
 
     const gridY = sec4Top + 24;
     const cardW = 124.5;
@@ -700,45 +707,49 @@ async function generatePdfBuffer(data) {
 
     for (let i = 0; i < 4; i++) {
         const boxX = 45 + i * (cardW + gap);
-        doc.roundedRect(boxX, gridY, cardW, cardH, 4).fillAndStroke('#f8fafc', '#cbd5e1');
-        doc.fillColor('#1a365d').fontSize(8).font('Helvetica-Bold').text(stepsData[i].title, boxX + 6, gridY + 6, { width: cardW - 12 });
-        doc.fillColor('#4a5568').fontSize(6.5).font('Helvetica').text(stepsData[i].desc, boxX + 6, gridY + 18, { width: cardW - 12, lineGap: 1 });
+        doc.save().fillOpacity(0.04).roundedRect(boxX, gridY, cardW, cardH, 4).fill('#0E1A24').restore();
+        doc.save().strokeOpacity(0.20).roundedRect(boxX, gridY, cardW, cardH, 4).stroke('#0E1A24').restore();
+        doc.fillColor('#0E1A24').fontSize(8).font('Helvetica-Bold').text(stepsData[i].title, boxX + 6, gridY + 6, { width: cardW - 12 });
+        doc.save().fillOpacity(0.72).fillColor('#0E1A24').fontSize(6.5).font('Helvetica').text(stepsData[i].desc, boxX + 6, gridY + 18, { width: cardW - 12, lineGap: 1 }).restore();
     }
 
     curY = gridY + cardH + 8;
 
     // Notas de Alcance Condicionales (si aplica)
     if (notasAlcance && notasAlcance.length > 0) {
-        doc.fontSize(7.5).font('Helvetica-Bold').fillColor('#c05621').text(`Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):`, 45, curY);
+        doc.fontSize(7.5).font('Helvetica-Bold').fillColor('#0E1A24').text(`Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):`, 45, curY);
         curY += 10;
-        doc.fontSize(6.8).font('Helvetica').fillColor('#4a5568');
+        doc.save().fontSize(6.8).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24');
         for (const nota of notasAlcance) {
             doc.text(`• ${nota}`, 55, curY, { width: 505, lineGap: 1 });
             curY += doc.heightOfString(`• ${nota}`, { width: 505, lineGap: 1 }) + 2;
         }
+        doc.restore();
         curY += 2;
     }
 
     // 7. Siguiente Paso — Coordinar Visita Técnica en Terreno
     const sec5Top = curY + 4;
-    doc.fontSize(10).font('Helvetica-Bold').fillColor('#1a202c').text('4. Siguiente Paso — Visita Técnica en Terreno', 45, sec5Top);
-    doc.fontSize(7.5).font('Helvetica').fillColor('#4a5568')
-       .text('Para evaluar en terreno las condiciones de tu propiedad (deslindes, cotas, suelo, preexistencias y DOM) y estructurar tu presupuesto definitivo a suma alzada, te invitamos a agendar una visita técnica:', 45, sec5Top + 12, { width: 522 });
+    doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('4. Siguiente Paso — Visita Técnica en Terreno', 45, sec5Top);
+    doc.save().fontSize(7.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('Para evaluar en terreno las condiciones de tu propiedad (deslindes, cotas, suelo, preexistencias y DOM) y estructurar tu presupuesto definitivo a suma alzada, te invitamos a agendar una visita técnica:', 45, sec5Top + 12, { width: 522 })
+       .restore();
 
     const ctaY = sec5Top + 32;
     // Columna Izquierda: Botón interactivo Cal.com y texto
     const btnW = 325;
     const btnH = 32;
-    doc.roundedRect(45, ctaY, btnW, btnH, 6).fill('#c05621');
-    doc.fillColor('#ffffff').fontSize(10).font('Helvetica-Bold')
+    doc.roundedRect(45, ctaY, btnW, btnH, 6).fill('#00B4F0');
+    doc.fillColor('#05080B').fontSize(10).font('Helvetica-Bold')
        .text('AGENDAR VISITA TÉCNICA A TERRENO', 45, ctaY + 10, { 
            width: btnW, 
            align: 'center' 
        });
     doc.link(45, ctaY, btnW, btnH, calendarUrl);
 
-    doc.fontSize(7).font('Helvetica').fillColor('#718096')
-       .text('Haz clic en el botón o escanea el código QR contiguo para coordinar tu cita en Cal.com.\nConsultas y coordinación directa a contacto@cuatropuntas.com', 45, ctaY + 36, { width: btnW });
+    doc.save().fontSize(7).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('Haz clic en el botón o escanea el código QR contiguo para coordinar tu cita en Cal.com.\nConsultas y coordinación directa a contacto@cuatropuntas.com', 45, ctaY + 36, { width: btnW })
+       .restore();
 
     // Columna Derecha: Código QR Vectorial
     const qrSize = 58;
@@ -749,7 +760,7 @@ async function generatePdfBuffer(data) {
     const cellSize = qrSize / moduleCount;
 
     doc.save();
-    doc.fillColor('#1a365d');
+    doc.fillColor('#0E1A24');
     for (let r = 0; r < moduleCount; r++) {
         for (let c = 0; c < moduleCount; c++) {
             if (qrMatrix[r][c]) {
@@ -759,13 +770,15 @@ async function generatePdfBuffer(data) {
     }
     doc.restore();
 
-    doc.fontSize(6.5).font('Helvetica-Bold').fillColor('#4a5568')
-       .text('📱 Escanear con smartphone', qrX - 20, qrY + qrSize + 4, { width: qrSize + 40, align: 'center' });
+    doc.save().fontSize(6.5).font('Helvetica-Bold').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('📱 Escanear con smartphone', qrX - 20, qrY + qrSize + 4, { width: qrSize + 40, align: 'center' })
+       .restore();
 
     // 8. Pie de Página
-    doc.strokeColor('#e2e8f0').lineWidth(1).moveTo(45, 718).lineTo(567, 718).stroke();
-    doc.fontSize(7).font('Helvetica').fillColor('#a0aec0')
-       .text('Constructora Cuatropuntas SpA · Santiago de Chile · www.cuatropuntas.com · contacto@cuatropuntas.com · Documento técnico referencial conforme a Ley 21.305 y LGUC.', 45, 726, { width: 522, align: 'center' });
+    doc.save().strokeOpacity(0.18).strokeColor('#0E1A24').lineWidth(1).moveTo(45, 718).lineTo(567, 718).stroke().restore();
+    doc.save().fontSize(7).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
+       .text('Constructora Cuatropuntas SpA · Santiago de Chile · www.cuatropuntas.com · contacto@cuatropuntas.com · Documento técnico referencial conforme a Ley 21.305 y LGUC.', 45, 726, { width: 522, align: 'center' })
+       .restore();
 
     doc.end();
     return await pdfPromise;
@@ -843,8 +856,8 @@ function generateEmailData(data) {
         : 'Como referencia orientativa: una casa nueva de 50 a 100 m² toma entre 3 y 5 meses de obra en terreno; una ampliación o segundo piso, entre 2 y 4 meses; y un quincho completo, entre 4 y 8 semanas (adicional al diseño previo y revisión municipal DOM cuando corresponda).';
 
     const faqEmailHtml = `
-        <div style="background-color:#fffaf5; border:1px solid #fed7aa; border-radius:8px; padding:18px; margin:24px 0; color:#4a5568; line-height:1.55;">
-            <h3 style="margin:0 0 14px 0; color:#1a202c; font-size:16px;">Preguntas Frecuentes de Nuestros Clientes</h3>
+        <div style="background-color:rgba(0,180,240,0.08); border:1px solid rgba(0,180,240,0.35); border-radius:8px; padding:18px; margin:24px 0; color:#0E1A24; line-height:1.55;">
+            <h3 style="margin:0 0 14px 0; color:#05080B; font-size:16px;">Preguntas Frecuentes de Nuestros Clientes</h3>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo funciona el diagnóstico técnico en terreno?</strong><br>Construimos 100% <em>in situ</em> a medida (no vendemos casas prefabricadas modulares). Coordinamos una inspección en tu propiedad para evaluar deslindes, cotas, estado del suelo o muros preexistentes, empalmes de servicios y factibilidad municipal ante la DOM.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo se manejan los imprevistos en obra?</strong><br>Trabajamos con presupuestos cerrados a suma alzada sobre las partidas contratadas. Si surge un vicio oculto no visible al inicio (ej. necesidad de retiro de asbesto por norma o refuerzo de cimientos previos), se emite un informe técnico y cotización previa aprobada por ti.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cuánto demora la obra?</strong><br>${faqTimelineAnswer}</p>
@@ -853,29 +866,29 @@ function generateEmailData(data) {
     `;
 
     const html = `
-    <div style="font-family: Arial, Helvetica, sans-serif; max-width: 620px; margin: auto; padding: 24px; color: #2d3748; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
+    <div style="font-family: Arial, Helvetica, sans-serif; max-width: 620px; margin: auto; padding: 24px; color: #05080B; background-color: #FFFFFF; border: 1px solid rgba(14,26,36,0.14); border-radius: 12px;">
         <!-- Header -->
-        <div style="text-align: center; border-bottom: 2px solid #c05621; padding-bottom: 16px; margin-bottom: 20px;">
-            <h1 style="color: #1a365d; margin: 0; font-size: 22px; letter-spacing: 0.5px;">CONSTRUCTORA CUATROPUNTAS</h1>
-            <p style="color: #c05621; font-weight: bold; margin: 4px 0 0 0; font-size: 13px;">Arquitectura, Ingeniería & Construcción Habitacional</p>
+        <div style="text-align: center; border-bottom: 3px solid #00B4F0; padding-bottom: 16px; margin-bottom: 20px;">
+            <h1 style="color: #0E1A24; margin: 0; font-size: 22px; letter-spacing: 0.5px;">CONSTRUCTORA CUATROPUNTAS</h1>
+            <p style="color: rgba(14,26,36,0.72); font-weight: bold; margin: 4px 0 0 0; font-size: 13px;">Arquitectura, Ingeniería & Construcción Habitacional</p>
         </div>
 
         <!-- Saludo cálido y validación de proyecto -->
         <p style="font-size: 16px; margin-bottom: 12px;">Estimado(a) <strong>${safeFirstName}</strong>,</p>
-        <p style="font-size: 15px; line-height: 1.6; color: #4a5568; margin-top: 0;">
+        <p style="font-size: 15px; line-height: 1.6; color: #0E1A24; margin-top: 0;">
             Agradecemos tu interés en cotizar con nosotros. Planificar tu <strong>${commercial.isAmpliacion ? (pisosNum === 2 ? `Ampliación en 2º Piso (Sobreelevación) de ${areaNum} m²` : `Ampliación en 1º Piso de ${areaNum} m²`) : `${safeTipo} de ${areaNum} m²`}</strong> en <strong>${safeComunaHuman}</strong> es una decisión fundamental para tu patrimonio familiar. En Cuatropuntas ejecutamos proyectos 100% <em>in situ</em> con respaldo técnico, rigor de ingeniería y total transparencia contractual.
         </p>
 
         ${solicitaVisita ? `
-        <div style="background-color: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: #9a3412;">
+        <div style="background-color: rgba(0,180,240,0.10); border: 1px solid rgba(0,180,240,0.35); border-radius: 6px; padding: 12px 16px; margin: 14px 0; font-size: 13.5px; color: #0E1A24;">
             <strong>Solicitud de Visita Técnica registrada:</strong> Nuestro equipo recibió tu solicitud. Si aún no escoges tu horario, haz clic en el botón de agendamiento al final de este correo.
         </div>
         ` : ''}
 
         <!-- Tarjeta Resumen Visual Inmediato -->
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #c05621; border-radius: 6px; padding: 18px; margin: 20px 0;">
-            <h3 style="margin: 0 0 10px 0; color: #1a202c; font-size: 16px;">Ficha de Estimación Referencial</h3>
-            <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #4a5568;">
+        <div style="background-color: rgba(14,26,36,0.04); border: 1px solid rgba(14,26,36,0.14); border-left: 4px solid #00B4F0; border-radius: 6px; padding: 18px; margin: 20px 0;">
+            <h3 style="margin: 0 0 10px 0; color: #05080B; font-size: 16px;">Ficha de Estimación Referencial</h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #0E1A24;">
                 <tr><td style="padding: 4px 0; width: 40%;"><strong>Proyecto:</strong></td><td>${commercial.noPisos ? `${safeTipo} (${areaNum} m²)` : (commercial.isAmpliacion ? `Ampliación (${areaNum} m² - Ubicación: ${escapeHtml(commercial.pisosComercial)})` : `${safeTipo} (${areaNum} m² - ${escapeHtml(commercial.pisosComercial)})`)}</td></tr>
                 ${safeEspacios ? `<tr><td style="padding: 4px 0;"><strong>Recintos a remodelar:</strong></td><td>${safeEspacios}</td></tr>` : ''}
                 <tr><td style="padding: 4px 0;"><strong>Sistema Constructivo:</strong></td><td>${safeSistemaComercial} (${safeTerminaciones})</td></tr>
@@ -883,75 +896,75 @@ function generateEmailData(data) {
                 <tr><td style="padding: 4px 0;"><strong>Planos / Permiso DOM:</strong></td><td>${escapeHtml(permisosData.label)}</td></tr>
                 <tr>
                     <td style="padding: 8px 0 4px 0;"><strong>Inversión Estimada:</strong></td>
-                    <td style="padding: 8px 0 4px 0;"><span style="color: #c05621; font-size: 18px; font-weight: bold;">${minUF} a ${maxUF} UF</span> <span style="font-size: 12px; color: #718096;">(sin IVA)</span></td>
+                    <td style="padding: 8px 0 4px 0;"><span style="background-color: rgba(0,180,240,0.18); color: #05080B; padding: 2px 8px; border-radius: 4px; font-size: 18px; font-weight: bold;">${minUF} a ${maxUF} UF</span> <span style="font-size: 12px; color: rgba(14,26,36,0.72);">(sin IVA)</span></td>
                 </tr>
             </table>
-            <p style="margin: 10px 0 0 0; font-size: 12px; color: #718096;">
+            <p style="margin: 10px 0 0 0; font-size: 12px; color: rgba(14,26,36,0.72);">
                 <strong>Alcance Municipal DOM:</strong> ${escapeHtml(permisosData.notePdf)}${factorComuna > 1 ? '<br><strong>Nota sobre estimación:</strong> Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago, aspectos que revisaremos personalmente en la visita a terreno.' : ''}<br>
                 *Valores paramétricos calculados según m², tipo de obra y sistema constructivo. Adjunto encontrarás el documento PDF oficial con el desglose técnico y código QR de agendamiento.
             </p>
         </div>
 
         ${safeNotasHtml ? `
-        <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 14px 16px; margin: 16px 0; font-size: 13.5px; color: #334155;">
-            <strong style="display:block; margin-bottom:6px; color:#0f172a;">Observaciones registradas en tu solicitud:</strong>
+        <div style="background-color: rgba(14,26,36,0.04); border: 1px solid rgba(14,26,36,0.22); border-radius: 6px; padding: 14px 16px; margin: 16px 0; font-size: 13.5px; color: #0E1A24;">
+            <strong style="display:block; margin-bottom:6px; color:#05080B;">Observaciones registradas en tu solicitud:</strong>
             <div style="line-height: 1.55;">${safeNotasHtml}</div>
         </div>
         ` : ''}
 
         ${notasAlcance && notasAlcance.length > 0 ? `
         <!-- Notas de Alcance Técnico Condicionales -->
-        <div style="background-color: #fffaf0; border: 1px solid #feebc8; border-left: 4px solid #dd6b20; border-radius: 6px; padding: 16px; margin: 20px 0;">
-            <h4 style="margin: 0 0 8px 0; color: #9c4221; font-size: 14px;">Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})</h4>
-            ${notasAlcance.map(nota => `<p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #7b341e;">• ${escapeHtml(nota)}</p>`).join('')}
-            <p style="margin: 4px 0 0 0; font-size: 11.5px; color: #9c4221; font-style: italic;">*Detalle referencial preliminar. Las especificaciones y cubicaciones exactas se definen y valorizan en la propuesta definitiva tras la visita técnica en terreno.</p>
+        <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-left: 4px solid #00B4F0; border-radius: 6px; padding: 16px; margin: 20px 0;">
+            <h4 style="margin: 0 0 8px 0; color: #05080B; font-size: 14px;">Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})</h4>
+            ${notasAlcance.map(nota => `<p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #0E1A24;">• ${escapeHtml(nota)}</p>`).join('')}
+            <p style="margin: 4px 0 0 0; font-size: 11.5px; color: rgba(14,26,36,0.72); font-style: italic;">*Detalle referencial preliminar. Las especificaciones y cubicaciones exactas se definen y valorizan en la propuesta definitiva tras la visita técnica en terreno.</p>
         </div>
         ` : ''}
 
         <!-- Bloque Cero Sobrecostos y Garantía Legal Art. 18 LGUC -->
-        <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: 8px; padding: 18px; margin: 24px 0;">
-            <h3 style="margin: 0 0 12px 0; color: #166534; font-size: 16px;">Compromiso Cero Sobrecostos y Garantía Legal Art. 18 LGUC</h3>
-            <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #15803d;">
+        <div style="background-color: rgba(14,26,36,0.04); border: 1px solid rgba(14,26,36,0.14); border-left: 4px solid #0E1A24; border-radius: 8px; padding: 18px; margin: 24px 0;">
+            <h3 style="margin: 0 0 12px 0; color: #05080B; font-size: 16px;">Compromiso Cero Sobrecostos y Garantía Legal Art. 18 LGUC</h3>
+            <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #0E1A24;">
                 • <strong>Contrato a Suma Alzada con Itemizado Detallado:</strong> Tu presupuesto definitivo es cerrado e inalterable sobre el 100% de las partidas, planos y especificaciones acordadas en el contrato. Total transparencia sin cobros imprevistos ni costos ocultos durante la obra.
             </p>
-            <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #15803d;">
+            <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #0E1A24;">
                 • <strong>Respaldo y Garantía Legal (Art. 18 de la LGUC):</strong> Todas nuestras obras cuentan con el marco legal de garantías más riguroso de Chile:
                 <br>&nbsp;&nbsp;— <strong>10 años</strong> en estructura soportante (fundaciones, muros portantes y techumbre).
                 <br>&nbsp;&nbsp;— <strong>5 años</strong> en elementos constructivos e instalaciones (redes de agua potable, electricidad y alcantarillado).
                 <br>&nbsp;&nbsp;— <strong>3 años</strong> en terminaciones y revestimientos superficiales.
             </p>
-            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #15803d;">
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #0E1A24;">
                 • <strong>Protocolo Transparente ante Imprevistos:</strong> ${isRemodelacion ? 'En remodelaciones y recintos húmedos, inspeccionamos redes preexistentes. Si surge alguna anomalía oculta no visible, emitimos un informe técnico pericial y presupuesto complementario aprobado previamente por ti antes de ejecutar.' : 'Si en la obra surgen preexistencias o vicios no visibles preliminarmente (ej. refuerzos de cimientos o retiro normado de asbesto), nuestro equipo emite informe técnico y cotización complementaria con tu aprobación previa.'}
             </p>
         </div>
 
         <!-- Cláusula Honesta de Capacidad Operativa -->
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin: 20px 0; font-size: 13.5px; color: #4a5568; line-height: 1.55;">
+        <div style="background-color: rgba(14,26,36,0.04); border: 1px solid rgba(14,26,36,0.14); border-radius: 8px; padding: 14px 18px; margin: 20px 0; font-size: 13.5px; color: #0E1A24; line-height: 1.55;">
             <strong>Supervisión Técnica Directa y Cupos Limitados:</strong> Para asegurar la presencia permanente de nuestros directores de obra en faena y un estricto control de calidad, limitamos el inicio simultáneo de proyectos a un <strong>máximo de 3 a 4 faenas por mes</strong>.
         </div>
 
         <!-- Explicación del Siguiente Paso (Diagnóstico Técnico de Factibilidad en Terreno) -->
-        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 18px; margin: 24px 0;">
-            <h3 style="margin: 0 0 8px 0; color: #1e3a8a; font-size: 16px;">¿Cómo pasamos de esta estimación a tu proyecto definitivo?</h3>
-            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #1e40af;">
+        <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-radius: 8px; padding: 18px; margin: 24px 0;">
+            <h3 style="margin: 0 0 8px 0; color: #05080B; font-size: 16px;">¿Cómo pasamos de esta estimación a tu proyecto definitivo?</h3>
+            <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #0E1A24;">
                 Para estructurar tu <strong>presupuesto definitivo cerrado a suma alzada</strong> y congelar los valores de tu obra, el siguiente paso es coordinar un <strong>Diagnóstico Técnico de Factibilidad en Terreno</strong>. En esta inspección, nuestro equipo de ingeniería y arquitectura audita en tu propiedad deslindes, cotas, tipo de suelo o muros preexistentes, empalmes de servicios y viabilidad normativa ante la DOM.
             </p>
         </div>
 
         <!-- LLAMADO A LA ACCIÓN PRINCIPAL (VISITA TÉCNICA) -->
         <div style="text-align: center; margin: 28px 0 20px 0;">
-            <a href="${calendarUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #c05621; color: #ffffff; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <a href="${calendarUrl}" target="_blank" rel="noopener noreferrer" style="background-color: #00B4F0; color: #05080B; padding: 16px 32px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block;">
                 Agendar Visita Técnica a Terreno
             </a>
-            <p style="font-size: 12px; color: #718096; margin-top: 12px;">Atención técnica y coordinación de visitas en terreno: Lunes a Viernes de 09:00 a 18:30 hrs</p>
+            <p style="font-size: 12px; color: rgba(14,26,36,0.72); margin-top: 12px;">Atención técnica y coordinación de visitas en terreno: Lunes a Viernes de 09:00 a 18:30 hrs</p>
         </div>
 
         ${faqEmailHtml}
 
         <!-- Footer -->
-        <div style="text-align: center; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 24px;">
-            <p style="margin: 0; font-size: 13px; color: #718096; font-weight: bold;">Constructora Cuatropuntas SpA</p>
-            <p style="margin: 4px 0 0 0; font-size: 12px; color: #718096;">Santiago de Chile · <a href="https://www.cuatropuntas.com" style="color: #c05621; text-decoration: none;">www.cuatropuntas.com</a></p>
+        <div style="text-align: center; border-top: 1px solid rgba(14,26,36,0.14); padding-top: 16px; margin-top: 24px;">
+            <p style="margin: 0; font-size: 13px; color: rgba(14,26,36,0.72); font-weight: bold;">Constructora Cuatropuntas SpA</p>
+            <p style="margin: 4px 0 0 0; font-size: 12px; color: rgba(14,26,36,0.72);">Santiago de Chile · <a href="https://www.cuatropuntas.com" style="color: #0E1A24; font-weight: 600; text-decoration: underline;">www.cuatropuntas.com</a></p>
         </div>
     </div>
     `;
@@ -1012,52 +1025,52 @@ function generateAdminEmailData(data = {}) {
     if (solicitaVisita) {
         const hasValidFolder = driveResult && driveResult.enabled && isSafeDriveUrl(driveResult.folderUrl);
         const filesListHtml = attachments.length > 0
-            ? `<ul style="margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; color: #334155;">${attachments.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
-            : `<p style="margin: 6px 0 0 0; font-size: 12.5px; color: #475569;">El prospecto solicitó visita técnica sin adjuntar archivos adicionales (carpeta creada con copia de la cotización PDF).</p>`;
+            ? `<ul style="margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; color: #0E1A24;">${attachments.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
+            : `<p style="margin: 6px 0 0 0; font-size: 12.5px; color: rgba(14,26,36,0.72);">El prospecto solicitó visita técnica sin adjuntar archivos adicionales (carpeta creada con copia de la cotización PDF).</p>`;
 
         const driveActionHtml = hasValidFolder
             ? `<div style="margin-top: 12px;">
-                    <a href="${escapeHtml(driveResult.folderUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #1d4ed8; color: #ffffff; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; display: inline-block;">
+                    <a href="${escapeHtml(driveResult.folderUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #0E1A24; color: #FFFFFF; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; display: inline-block;">
                         Abrir Carpeta en Google Drive (${escapeHtml(driveResult.folderName || buildQuoteFolderName(nombre, cleanComunaShort))})
                     </a>
                </div>`
-            : `<p style="margin: 10px 0 0 0; font-size: 12px; color: #9a3412;"><strong>Aviso Drive interno:</strong> ${driveResult && driveResult.status === 'disabled' ? 'Integración Google Drive Apps Script aún no configurada en variables de entorno.' : `No se pudo crear automáticamente la carpeta en Drive (${escapeHtml((driveResult && (driveResult.detail || driveResult.status)) || 'sin detalle')}).`}</p>`;
+            : `<p style="margin: 10px 0 0 0; font-size: 12px; color: #0E1A24;"><strong>Aviso Drive interno:</strong> ${driveResult && driveResult.status === 'disabled' ? 'Integración Google Drive Apps Script aún no configurada en variables de entorno.' : `No se pudo crear automáticamente la carpeta en Drive (${escapeHtml((driveResult && (driveResult.detail || driveResult.status)) || 'sin detalle')}).`}</p>`;
 
         driveSectionHtml = `
-        <div style="background-color: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1d4ed8; border-radius: 8px; padding: 14px 16px; margin: 16px 0;">
-            <p style="margin: 0; font-weight: bold; color: #1e3a8a; font-size: 14px;">SOLICITA VISITA TÉCNICA EN TERRENO</p>
+        <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-left: 4px solid #00B4F0; border-radius: 8px; padding: 14px 16px; margin: 16px 0;">
+            <p style="margin: 0; font-weight: bold; color: #05080B; font-size: 14px;">SOLICITA VISITA TÉCNICA EN TERRENO</p>
             ${filesListHtml}
             ${driveActionHtml}
         </div>`;
     }
 
     const html = `
-    <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #ffffff; border: 2px solid #c05621; border-radius: 8px; max-width: 600px;">
-        <h2 style="color: #c05621; margin-top: 0;">NUEVO CLIENTE HA COTIZADO EN LA WEB</h2>
+    <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #FFFFFF; border: 2px solid #00B4F0; border-radius: 8px; max-width: 600px;">
+        <h2 style="color: #0E1A24; margin-top: 0;">NUEVO CLIENTE HA COTIZADO EN LA WEB</h2>
         <p>El sistema automático ha emitido y enviado una estimación referencial de <strong>${escapeHtml(minUF)} a ${escapeHtml(maxUF)} UF</strong> al siguiente prospecto:</p>
         ${driveSectionHtml}
         <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
-            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold; width: 30%;">Nombre:</td><td style="padding: 8px;">${safeNombre}</td></tr>
-            <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${safeEmail}">${safeEmail}</a></td></tr>
-            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="tel:${safeTelefono}">${safeTelefono}</a></td></tr>
+            <tr style="background-color: rgba(14,26,36,0.04);"><td style="padding: 8px; font-weight: bold; width: 30%;">Nombre:</td><td style="padding: 8px;">${safeNombre}</td></tr>
+            <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${safeEmail}" style="color: #0E1A24;">${safeEmail}</a></td></tr>
+            <tr style="background-color: rgba(14,26,36,0.04);"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="tel:${safeTelefono}" style="color: #0E1A24;">${safeTelefono}</a></td></tr>
             <tr><td style="padding: 8px; font-weight: bold;">Proyecto:</td><td style="padding: 8px;"><strong>${safeResumen}</strong></td></tr>
-            ${safeEspacios ? `<tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Recintos Remodelar:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${safeEspacios}</td></tr>` : ''}
-            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Terminaciones:</td><td style="padding: 8px;">${safeTerminaciones}</td></tr>
+            ${safeEspacios ? `<tr style="background-color: rgba(0,180,240,0.12);"><td style="padding: 8px; font-weight: bold; color: #05080B;">Recintos Remodelar:</td><td style="padding: 8px; font-weight: bold; color: #05080B;">${safeEspacios}</td></tr>` : ''}
+            <tr style="background-color: rgba(14,26,36,0.04);"><td style="padding: 8px; font-weight: bold;">Terminaciones:</td><td style="padding: 8px;">${safeTerminaciones}</td></tr>
             <tr><td style="padding: 8px; font-weight: bold;">Ubicación:</td><td style="padding: 8px;">${safeComuna}</td></tr>
-            <tr style="background-color: #fef3c7;"><td style="padding: 8px; font-weight: bold; color: #92400e;">Estado DOM / Planos:</td><td style="padding: 8px; font-weight: bold; color: #92400e;">${safeAdminBadge}</td></tr>
-            <tr style="background-color: #f7fafc;"><td style="padding: 8px; font-weight: bold;">Rango UF:</td><td style="padding: 8px; color: #c05621; font-weight: bold;">${escapeHtml(minUF)} a ${escapeHtml(maxUF)} UF (sin IVA)</td></tr>
-            ${safeNotasHtml ? `<tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Observaciones Lead:</td><td style="padding: 8px; font-size: 13px; color: #1e293b;">${safeNotasHtml}</td></tr>` : ''}
+            <tr style="background-color: rgba(0,180,240,0.12);"><td style="padding: 8px; font-weight: bold; color: #05080B;">Estado DOM / Planos:</td><td style="padding: 8px; font-weight: bold; color: #05080B;">${safeAdminBadge}</td></tr>
+            <tr style="background-color: rgba(14,26,36,0.04);"><td style="padding: 8px; font-weight: bold;">Rango UF:</td><td style="padding: 8px; color: #0E1A24; font-weight: bold;">${escapeHtml(minUF)} a ${escapeHtml(maxUF)} UF (sin IVA)</td></tr>
+            ${safeNotasHtml ? `<tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Observaciones Lead:</td><td style="padding: 8px; font-size: 13px; color: #05080B;">${safeNotasHtml}</td></tr>` : ''}
             ${notasAlcance && notasAlcance.length > 0 ? `
-            <tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Notas Alcance:</td><td style="padding: 8px; font-size: 12px; color: #4a5568;">${notasAlcance.map(n => escapeHtml(n)).join('<br><br>')}</td></tr>
+            <tr><td style="padding: 8px; font-weight: bold; vertical-align: top;">Notas Alcance:</td><td style="padding: 8px; font-size: 12px; color: rgba(14,26,36,0.72);">${notasAlcance.map(n => escapeHtml(n)).join('<br><br>')}</td></tr>
             ` : ''}
         </table>
 
         <!-- BOTÓN 1-TOUCH WHATSAPP PARA CONTACTO RÁPIDO DESDE EL CELULAR -->
         <div style="text-align: center; margin: 24px 0;">
-            <a href="${escapeHtml(adminReplyWaUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #25D366; color: #ffffff; padding: 14px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.15);">
+            <a href="${escapeHtml(adminReplyWaUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #00B4F0; color: #05080B; padding: 14px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block;">
                 ESCRIBIR A ${safeFirstName} POR WHATSAPP
             </a>
-            <p style="font-size: 12px; color: #718096; margin-top: 8px;">Abre WhatsApp con mensaje de saludo e invitación a reunión técnica pre-redactado</p>
+            <p style="font-size: 12px; color: rgba(14,26,36,0.72); margin-top: 8px;">Abre WhatsApp con mensaje de saludo e invitación a reunión técnica pre-redactado</p>
         </div>
     </div>
     `;

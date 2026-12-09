@@ -565,7 +565,7 @@ async function dispatchCriticalAlerts(criticalFindings, summaryMarkdown, options
                     <td style="padding: 8px; border: 1px solid #feb2b2; font-weight: bold; color: #9b2c2c;">${f.layer}</td>
                     <td style="padding: 8px; border: 1px solid #feb2b2; font-family: monospace;">${f.target}</td>
                     <td style="padding: 8px; border: 1px solid #feb2b2;">${f.message}</td>
-                    <td style="padding: 8px; border: 1px solid #feb2b2; color: #2d3748;">${f.remediation || 'Revisar configuración y despliegue.'}</td>
+                    <td style="padding: 8px; border: 1px solid #feb2b2; color: #0E1A24;">${f.remediation || 'Revisar configuración y despliegue.'}</td>
                 </tr>
             `).join('');
 
@@ -586,7 +586,7 @@ async function dispatchCriticalAlerts(criticalFindings, summaryMarkdown, options
                         ${rowsHtml}
                     </tbody>
                 </table>
-                <p style="font-size: 12px; color: #718096;">Generado automáticamente por Spec 030 (seo-geo-guardian.js).</p>
+                <p style="font-size: 12px; color: rgba(14,26,36,0.72);">Generado automáticamente por Spec 030 (seo-geo-guardian.js).</p>
             </div>
             `;
 

@@ -23,7 +23,7 @@ POSTS_JSON_PATH = os.path.join(PUBLIC_DIR, "blog", "posts.json")
 OUTPUT_DIR = os.path.join(PUBLIC_DIR, "blog", "social")
 LOGO_PATH = os.path.join(PUBLIC_DIR, "logo.png")
 
-# Palabras clave por defecto para resaltar en color cyan/naranja
+# Palabras clave por defecto para resaltar en color cian oficial #00B4F0
 HIGHLIGHT_KEYWORDS = {
     "uf", "m²", "uf/m²", "metalcom", "metalcon", "sip", "albañilería", "dom", 
     "permiso", "permisos", "regularizar", "presupuesto", "contrato", "suma", 
@@ -53,7 +53,7 @@ def resolve_font(size):
 def create_card(title, background_img_path, output_path, domain="cuatropuntas.com"):
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     canvas_size = (1080, 1080)
-    canvas = Image.new("RGBA", canvas_size, (15, 20, 28, 255))
+    canvas = Image.new("RGBA", canvas_size, (5, 8, 11, 255))
 
     # 1. Cargar y ajustar imagen de fondo manteniendo proporción y centrado
     if background_img_path and os.path.exists(background_img_path):
@@ -80,7 +80,7 @@ def create_card(title, background_img_path, output_path, domain="cuatropuntas.co
     for y in range(grad_start, grad_end):
         progress = (y - grad_start) / (grad_end - grad_start)
         alpha = int(250 * (progress ** 1.35))
-        draw_grad.line([(0, y), (canvas_size[0], y)], fill=(12, 17, 24, alpha))
+        draw_grad.line([(0, y), (canvas_size[0], y)], fill=(14, 26, 36, alpha))
     
     canvas = Image.alpha_composite(canvas, gradient)
     draw = ImageDraw.Draw(canvas)
@@ -121,7 +121,7 @@ def create_card(title, background_img_path, output_path, domain="cuatropuntas.co
     start_y = canvas_size[1] - total_text_height - domain_area_height - 60
 
     WHITE = (255, 255, 255, 255)
-    CYAN_ACCENT = (56, 189, 248, 255) # Color cyan característico estilo Bío Bío
+    CYAN_ACCENT = (0, 180, 240, 255) # Acento oficial Cuatropuntas #00B4F0
 
     for i, line_words in enumerate(lines):
         y = start_y + (i * line_height)
@@ -147,7 +147,7 @@ def create_card(title, background_img_path, output_path, domain="cuatropuntas.co
             print(f"Advertencia cargando logo: {e}", file=sys.stderr)
 
     text_x = margin_x + logo_size + 16
-    draw.text((text_x, domain_y), domain, fill=(245, 245, 245, 255), font=font_domain)
+    draw.text((text_x, domain_y), domain, fill=(255, 255, 255, 255), font=font_domain)
 
     # 6. Guardar en JPEG alta calidad
     final = canvas.convert("RGB")

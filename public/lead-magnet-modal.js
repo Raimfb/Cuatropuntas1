@@ -58,7 +58,7 @@
                 align-items: center;
                 justify-content: center;
                 padding: 12px;
-                background: rgba(15, 23, 42, 0.72);
+                background: rgba(5, 8, 11, 0.72);
                 backdrop-filter: blur(4px);
                 box-sizing: border-box;
             }
@@ -75,18 +75,18 @@
                 overflow-y: auto;
                 background: #ffffff;
                 border-radius: 14px;
-                box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
-                border: 1px solid #e2e8f0;
+                box-shadow: 0 24px 48px rgba(5, 8, 11, 0.36);
+                border: 1px solid rgba(14, 26, 36, 0.14);
                 position: relative;
                 font-family: 'Inter', system-ui, -apple-system, sans-serif;
             }
             .lm-header {
-                background: #1a365d;
-                color: #ffffff;
+                background: #0E1A24;
+                color: #FFFFFF;
                 padding: 20px 44px 18px 22px;
                 border-top-left-radius: 13px;
                 border-top-right-radius: 13px;
-                border-bottom: 3px solid #c05621;
+                border-bottom: 3px solid #00B4F0;
             }
             .lm-badge {
                 display: inline-block;
@@ -94,7 +94,7 @@
                 font-weight: 700;
                 letter-spacing: 0.05em;
                 text-transform: uppercase;
-                color: #fbd38d;
+                color: #00B4F0;
                 margin-bottom: 6px;
             }
             .lm-title {
@@ -102,7 +102,7 @@
                 font-size: 18px;
                 line-height: 1.3;
                 font-weight: 800;
-                color: #ffffff;
+                color: #FFFFFF;
             }
             .lm-close {
                 position: absolute;
@@ -113,7 +113,7 @@
                 border: none;
                 border-radius: 9999px;
                 background: rgba(255, 255, 255, 0.14);
-                color: #ffffff;
+                color: #FFFFFF;
                 font-size: 18px;
                 line-height: 1;
                 cursor: pointer;
@@ -126,13 +126,13 @@
             }
             .lm-body {
                 padding: 20px 22px 22px;
-                color: #1a202c;
+                color: #05080B;
             }
             .lm-desc {
                 margin: 0 0 16px;
                 font-size: 14px;
                 line-height: 1.5;
-                color: #4a5568;
+                color: rgba(14, 26, 36, 0.72);
             }
             .lm-field {
                 margin-bottom: 14px;
@@ -141,21 +141,21 @@
                 display: block;
                 font-size: 13px;
                 font-weight: 600;
-                color: #2d3748;
+                color: #0E1A24;
                 margin-bottom: 5px;
             }
             .lm-input {
                 width: 100%;
                 padding: 10px 12px;
-                border: 1px solid #cbd5e1;
+                border: 1px solid rgba(14, 26, 36, 0.25);
                 border-radius: 8px;
                 font-size: 15px;
-                color: #1a202c;
-                background: #ffffff;
+                color: #05080B;
+                background: #FFFFFF;
             }
             .lm-input:focus {
-                outline: 2px solid #c05621;
-                border-color: #c05621;
+                outline: 2px solid #00B4F0;
+                border-color: #00B4F0;
             }
             .lm-error {
                 margin: 0 0 12px;
@@ -175,15 +175,15 @@
                 padding: 12px 16px;
                 border: none;
                 border-radius: 8px;
-                background: #c05621;
-                color: #ffffff;
+                background: #00B4F0;
+                color: #05080B;
                 font-size: 15px;
                 font-weight: 700;
                 cursor: pointer;
                 transition: background 0.15s ease;
             }
             .lm-submit:hover:not(:disabled) {
-                background: #9c4221;
+                background: rgba(0, 180, 240, 0.85);
             }
             .lm-submit:disabled {
                 opacity: 0.65;
@@ -193,11 +193,11 @@
                 margin: 12px 0 0;
                 font-size: 11.5px;
                 line-height: 1.45;
-                color: #64748b;
+                color: rgba(14, 26, 36, 0.72);
                 text-align: center;
             }
             .lm-privacy a {
-                color: #c05621;
+                color: #0E1A24;
                 text-decoration: underline;
             }
             .lm-success {
@@ -209,9 +209,9 @@
             }
             .lm-success-badge {
                 display: inline-block;
-                background: #ecfdf5;
-                color: #065f46;
-                border: 1px solid #a7f3d0;
+                background: rgba(0, 180, 240, 0.12);
+                color: #0E1A24;
+                border: 1px solid rgba(0, 180, 240, 0.35);
                 font-size: 12px;
                 font-weight: 700;
                 padding: 4px 10px;
@@ -222,13 +222,13 @@
                 margin: 0 0 8px;
                 font-size: 18px;
                 font-weight: 800;
-                color: #1a365d;
+                color: #0E1A24;
             }
             .lm-success-text {
                 margin: 0 0 16px;
                 font-size: 13.5px;
                 line-height: 1.5;
-                color: #4a5568;
+                color: rgba(14, 26, 36, 0.72);
             }
             .lm-actions {
                 display: flex;
@@ -240,23 +240,23 @@
                 width: 100%;
                 padding: 12px 16px;
                 border-radius: 8px;
-                background: #1a365d;
-                color: #ffffff !important;
+                background: #0E1A24;
+                color: #FFFFFF !important;
                 font-size: 14px;
                 font-weight: 700;
                 text-decoration: none;
             }
             .lm-download-btn:hover {
-                background: #0f294a;
+                background: #05080B;
             }
             .lm-cta-quote {
                 display: inline-block;
                 width: 100%;
                 padding: 10px 16px;
                 border-radius: 8px;
-                border: 1px solid #c05621;
-                color: #c05621 !important;
-                background: #fffaf5;
+                border: 1px solid #0E1A24;
+                color: #0E1A24 !important;
+                background: rgba(0, 180, 240, 0.08);
                 font-size: 13.5px;
                 font-weight: 700;
                 text-decoration: none;

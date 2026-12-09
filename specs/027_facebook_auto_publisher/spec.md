@@ -18,7 +18,7 @@
 | :--- | :--- | :--- |
 | **Spec 027 (Original)** | Mantenida independiente (`Aprobado / En Ejecución` → `IMPLEMENTED`) | Se actualizan los parámetros técnicos para reflejar al 100% la implementación vigente en producción. |
 | **Catálogo dinámico (antes "17 artículos")** | Actualizado | Se reemplaza la cifra fija histórica de "17 artículos" por lectura dinámica del catálogo completo en `public/blog/posts.json`. |
-| **`REQ-FB-02` (Composición Visual)** | Alineado a `scripts/generate-facebook-card.py` | Gradiente oscuro cuadrático/exponencial (`alpha = int(250 * progress**1.35)`) desde `y = 300` hasta `y = 1080` sobre lienzo `1080x1080`, con acento **cyan `#38bdf8` (`(56, 189, 248)`)** sobre palabras clave y términos numéricos (se purga la mención a naranja `#f97316` que no se usa en el script). |
+  - `REQ-FB-02` (Composición Visual) | Alineado a `scripts/generate-facebook-card.py` | Gradiente oscuro cuadrático/exponencial sobre `#05080B` (`(5, 8, 11)`) con velo `#0E1A24` (`(14, 26, 36, alpha)`) desde `y = 300` hasta `y = 1080` sobre lienzo `1080x1080`, con acento **cian oficial `#00B4F0` (`(0, 180, 240)`)** sobre palabras clave y términos numéricos.
 | **`REQ-FB-05` (URL Canónica)** | Corregido según `Spec 026 (ex-028)` | **Derogado:** sufijo `.html` en la URL del blog. Prevalece la URL limpia canónica `https://www.cuatropuntas.com/blog/posts/[slug]` (`scripts/publish-facebook.js:58`). |
 
 ---
@@ -27,7 +27,7 @@
 
 Constructora Cuatropuntas SpA mantiene un catálogo editorial dinámico en `public/blog/posts.json` (alimentado semanalmente por el pipeline autónomo de `Spec 004`). Este sistema distribuye automáticamente dichos artículos en la Página oficial de Facebook (`386393411716633` — *Cuatropuntas, Arquitectura, construcción y Remodelaciones*) siguiendo tres pilares:
 
-1. **Formato visual de alto impacto tipo Radio Bío Bío:** Tarjeta cuadrada `1080x1080` JPEG con fotografía de fondo del artículo, gradiente oscuro inferior, titular entre comillas con palabras clave resaltadas en cyan `#38bdf8` y pie institucional con `public/logo.png` y el dominio `cuatropuntas.com`.
+1. **Formato visual de alto impacto tipo Radio Bío Bío:** Tarjeta cuadrada `1080x1080` JPEG con fotografía de fondo del artículo, velo oscuro inferior (`#0E1A24`), titular entre comillas con palabras clave resaltadas en cian oficial `#00B4F0` y pie institucional con `public/logo.png` y el dominio `cuatropuntas.com`.
 2. **Copy minimalista de intriga técnica:** Titular limpio (sin sufijo `— Cuatropuntas` / `| Cuatropuntas`), gancho de 1 oración, enlace canónico limpio sin `.html` al artículo, WhatsApp oficial `+56 9 2738 4075` (cero menciones al número purgado `63482439`) y hashtags de construcción.
 3. **Calendario dual con transición automática a estado estable:**
    - **Martes (`--mode=tuesday-backlog`):** Publica el artículo más antiguo pendiente del catálogo dinámico `public/blog/posts.json` hasta poner el backlog al día.
@@ -41,10 +41,10 @@ Constructora Cuatropuntas SpA mantiene un catálogo editorial dinámico en `publ
 ### 2.1. Generación de Tarjetas Visuales (Python Pillow — `scripts/generate-facebook-card.py`)
 
 - **REQ-FB-01 (Formato y Dimensiones):** **Cuando** se procese un artículo para Facebook, el generador **deberá** exportar una imagen cuadrada de exactamente `1080x1080` píxeles en formato JPEG (`RGB`, `quality=92`, `optimize=True`) en `public/blog/social/[slug].jpg` (o ruta `--output`).
-- **REQ-FB-02 (Composición Visual Estilo Radio Bío Bío):** La tarjeta generada **deberá** componerse sobre un lienzo RGBA `1080x1080` (`(15, 20, 28, 255)`) con:
+- **REQ-FB-02 (Composición Visual Estilo Radio Bío Bío):** La tarjeta generada **deberá** componerse sobre un lienzo RGBA `1080x1080` (`(5, 8, 11, 255)` / `#05080B`) con:
   1. Imagen de fondo del artículo escalada proporcionalmente (`LANCZOS`) y recortada al centro.
-  2. Gradiente oscuro inferior con curva de opacidad progresiva (`alpha = int(250 * progress**1.35)`) cubriendo desde `y = 300` hasta `y = 1080` (~72% inferior del lienzo).
-  3. Titular con *word wrapping* (margen horizontal `70 px`, fuente `46 px`, entre comillas si no comienza con `"` ni `¿`) donde toda palabra en `HIGHLIGHT_KEYWORDS` o que contenga dígitos se resalta en **cyan `#38bdf8` (`(56, 189, 248)`)** y el resto en blanco `#ffffff`.
+  2. Gradiente oscuro inferior (`(14, 26, 36, alpha)` / `#0E1A24`) con curva de opacidad progresiva (`alpha = int(250 * progress**1.35)`) cubriendo desde `y = 300` hasta `y = 1080` (~72% inferior del lienzo).
+  3. Titular con *word wrapping* (margen horizontal `70 px`, fuente `46 px`, entre comillas si no comienza con `"` ni `¿`) donde toda palabra en `HIGHLIGHT_KEYWORDS` o que contenga dígitos se resalta en **cian `#00B4F0` (`(0, 180, 240)`)** y el resto en blanco `#ffffff`.
   4. Pie de marca en `y = 995` (`1080 - 85`) con el isotipo oficial [`public/logo.png`](../../public/logo.png) (`54x54`) y el texto `cuatropuntas.com` (`34 px`).
 - **REQ-FB-03 (Resolución Multiplataforma de Fuentes):** `resolve_font()` **deberá** buscar secuencialmente `Segoe UI Bold` / `Arial Bold` en Windows y `DejaVuSans-Bold` / `LiberationSans-Bold` / `FreeSansBold` en Linux/GitHub Actions, con fallback seguro a `ImageFont.load_default()`.
 

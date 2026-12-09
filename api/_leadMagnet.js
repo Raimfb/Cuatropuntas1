@@ -61,22 +61,22 @@ async function sendGuideBackupEmail({ nombre, email, guideInfo, sourcePage }) {
 
     const firstName = nombre.split(' ')[0] || nombre;
     const htmlUser = `
-        <div style="font-family: Arial, sans-serif; color: #1a202c; max-width: 600px; margin: 0 auto; line-height: 1.55;">
-            <div style="background: #1a365d; color: #ffffff; padding: 20px 24px; border-radius: 8px 8px 0 0;">
-                <p style="margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #fbd38d;">Constructora Cuatropuntas SpA</p>
-                <h2 style="margin: 6px 0 0; font-size: 20px;">Aquí tienes tu guía técnica DOM en PDF</h2>
+        <div style="font-family: Arial, sans-serif; color: #05080B; max-width: 600px; margin: 0 auto; line-height: 1.55;">
+            <div style="background: #0E1A24; color: #FFFFFF; padding: 20px 24px; border-radius: 8px 8px 0 0; border-bottom: 3px solid #00B4F0;">
+                <p style="margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #00B4F0;">Constructora Cuatropuntas SpA</p>
+                <h2 style="margin: 6px 0 0; font-size: 20px; color: #FFFFFF;">Aquí tienes tu guía técnica DOM en PDF</h2>
             </div>
-            <div style="border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 8px 8px; background: #ffffff;">
+            <div style="border: 1px solid rgba(14,26,36,0.14); border-top: none; padding: 24px; border-radius: 0 0 8px 8px; background: #FFFFFF;">
                 <p>Hola <strong>${firstName}</strong>,</p>
                 <p>Tal como solicitaste en nuestro sitio web, adjuntamos tu copia en PDF de <strong>${guideInfo.title}</strong>.</p>
                 <p style="margin: 18px 0;">
-                    <a href="https://www.cuatropuntas.com${guideInfo.downloadUrl}" style="display: inline-block; background: #c05621; color: #ffffff; text-decoration: none; padding: 11px 18px; border-radius: 6px; font-weight: bold;">Descargar PDF nuevamente</a>
+                    <a href="https://www.cuatropuntas.com${guideInfo.downloadUrl}" style="display: inline-block; background: #00B4F0; color: #05080B; text-decoration: none; padding: 11px 18px; border-radius: 6px; font-weight: bold;">Descargar PDF nuevamente</a>
                 </p>
-                <p style="font-size: 14px; color: #4a5568;">¿Ya tienes terreno o proyecto definido en la Región Metropolitana? Calcula un presupuesto preliminar por comuna o agenda una visita técnica en terreno:</p>
-                <ul style="font-size: 14px; color: #2d3748;">
-                    <li><strong>Cotizador Oficial:</strong> <a href="https://www.cuatropuntas.com/#contacto">www.cuatropuntas.com/#contacto</a></li>
-                    <li><strong>Visita Técnica en Terreno:</strong> <a href="https://cal.com/cuatropuntas.com/visita-tecnica">cal.com/cuatropuntas.com/visita-tecnica</a></li>
-                    <li><strong>WhatsApp:</strong> <a href="https://wa.me/56927384075">+56 9 2738 4075</a></li>
+                <p style="font-size: 14px; color: rgba(14,26,36,0.72);">¿Ya tienes terreno o proyecto definido en la Región Metropolitana? Calcula un presupuesto preliminar por comuna o agenda una visita técnica en terreno:</p>
+                <ul style="font-size: 14px; color: #0E1A24;">
+                    <li><strong>Cotizador Oficial:</strong> <a href="https://www.cuatropuntas.com/#contacto" style="color: #0E1A24; font-weight: 600;">www.cuatropuntas.com/#contacto</a></li>
+                    <li><strong>Visita Técnica en Terreno:</strong> <a href="https://cal.com/cuatropuntas.com/visita-tecnica" style="color: #0E1A24; font-weight: 600;">cal.com/cuatropuntas.com/visita-tecnica</a></li>
+                    <li><strong>WhatsApp:</strong> <a href="https://wa.me/56927384075" style="color: #0E1A24; font-weight: 600;">+56 9 2738 4075</a></li>
                 </ul>
             </div>
         </div>

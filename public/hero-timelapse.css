@@ -30,14 +30,14 @@
 .hero-media-video-frame {
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: #000;
+    background: #05080B;
     border-radius: 0.75rem;
     overflow: hidden;
 }
 
 .hero-media-caption {
     margin: 0.75rem 0 0;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.72);
     font-size: 0.875rem;
     line-height: 1.4;
     letter-spacing: 0.02em;

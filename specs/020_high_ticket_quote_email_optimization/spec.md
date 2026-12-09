@@ -50,7 +50,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
   - Para garantizar `pageCount === 1` (`Spec 039`), las observaciones libres del lead (`notas` / `#qNotas`) **NO DEBEN** renderizarse en el PDF.
 - **[EARS-020-02] Encabezado, Datos del Cliente y Saneamiento Anti-Loop (`ex-Spec 022`):**
   - El PDF **NO DEBE** contener ningún número telefónico móvil (`+56 9...`), enlace `wa.me` ni mención a WhatsApp en ninguna sección.
-  - La cabecera **DEBE** incluir barra terracota `#c05621`, marca `CONSTRUCTORA CUATROPUNTAS`, fecha de emisión `es-CL`, `Validez referencia: 30 días`, título `DIAGNÓSTICO Y ESTIMACIÓN REFERENCIAL DE PROYECTO` y línea de cliente sin teléfono: `Cliente: ${nombre}   |   Email: ${email}   |   Santiago de Chile`.
+  - La cabecera **DEBE** incluir barra cian `#00B4F0`, marca `CONSTRUCTORA CUATROPUNTAS` (`#0E1A24`), fecha de emisión `es-CL`, `Validez referencia: 30 días`, título `DIAGNÓSTICO Y ESTIMACIÓN REFERENCIAL DE PROYECTO` y línea de cliente sin teléfono: `Cliente: ${nombre}   |   Email: ${email}   |   Santiago de Chile`.
   - El pie de página (`y = 718 / 726`) **DEBE** consignar únicamente: `Constructora Cuatropuntas SpA · Santiago de Chile · www.cuatropuntas.com · contacto@cuatropuntas.com · Documento técnico referencial conforme a Ley 21.305 y LGUC.`
 - **[EARS-020-03] Sección 1 — Parámetros Técnicos Coherentes (`ex-Spec 029 / 029.1 / 035`):**
   - Bajo `"1. Parámetros Técnicos del Proyecto"`, la tarjeta (`cardHeight = 64` con `espacios_remodelar`, `52` sin ellos) **DEBE** mostrar:
@@ -68,7 +68,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
   - Renderizar el bloque titulado `"Metodología de Ejecución en 4 Pasos"` (sin prefijo numérico) con 4 tarjetas horizontales (`1. Diagnóstico`, `2. Presupuesto`, `3. Contrato`, `4. Recepción` usando `permisosData.step4Pdf`).
   - **CUANDO** `notasAlcance.length > 0`, renderizar `"Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):"` avanzando cada viñeta con `doc.heightOfString(..., { width: 505, lineGap: 1 }) + 2`.
 - **[EARS-020-07] Sección 4 — CTA Interactivo Cal.com y Código QR Vectorial (`api/_qrMatrix.js`):**
-  - Renderizar `"4. Siguiente Paso — Visita Técnica en Terreno"` con botón terracota `#c05621` (`AGENDAR VISITA TÉCNICA A TERRENO`) y anotación nativa `doc.link(45, ctaY, 325, 32, calendarUrl)`, texto `"Consultas y coordinación directa a contacto@cuatropuntas.com"` y un **Código QR Vectorial** (`58 × 58 pt`, `#1a365d`) trazado con rectángulos exactos desde `generateQrMatrix(calendarUrl)` en `api/_qrMatrix.js` (implementación pura JS sin dependencias externas, corrección de errores nivel `M`).
+  - Renderizar `"4. Siguiente Paso — Visita Técnica en Terreno"` con botón cian `#00B4F0` y texto `#05080B` (`AGENDAR VISITA TÉCNICA A TERRENO`) y anotación nativa `doc.link(45, ctaY, 325, 32, calendarUrl)`, texto `"Consultas y coordinación directa a contacto@cuatropuntas.com"` y un **Código QR Vectorial** (`58 × 58 pt`, `#0E1A24`) trazado con rectángulos exactos desde `generateQrMatrix(calendarUrl)` en `api/_qrMatrix.js` (implementación pura JS sin dependencias externas, corrección de errores nivel `M`).
 
 ### 2.2. Correo Transaccional High-Ticket al Cliente (`generateEmailData` / `mailToClient`)
 
@@ -81,7 +81,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
     - Fila `Sistema Constructivo:`: `${safeSistemaComercial} (${safeTerminaciones})`.
     - Filas `Sector de la obra:`, `Planos / Permiso DOM:` (`permisosData.label`) e `Inversión Estimada:` (`${minUF} a ${maxUF} UF (sin IVA)`).
     - Pie de tabla con `Alcance Municipal DOM: ${permisosData.notePdf}` y, solo si `factorComuna > 1`, la nota estimativa prudente sin anillos ni porcentajes.
-  - **CUANDO** `solicitaVisita === true`, mostrar banner naranja confirmando registro de la solicitud de visita técnica. **CUANDO** existan `notas`, mostrar caja `"Observaciones registradas en tu solicitud:"` escapada. **CUANDO** `notasAlcance.length > 0`, mostrar bloque `"Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})"`.
+  - **CUANDO** `solicitaVisita === true`, mostrar banner acento cian confirmando registro de la solicitud de visita técnica. **CUANDO** existan `notas`, mostrar caja `"Observaciones registradas en tu solicitud:"` escapada. **CUANDO** `notasAlcance.length > 0`, mostrar bloque `"Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})"`.
   - **NUNCA** exponer `driveFolderUrl`, `folderId` ni rutas internas de Google Drive al cliente.
 - **[EARS-020-10] Narrativa High-Ticket, FAQ y CTA Único Anti-Loop Día 0 (`ex-Spec 022`):**
   - El cuerpo HTML **DEBE** incluir:

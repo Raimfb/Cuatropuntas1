@@ -281,16 +281,16 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">¿Qué tipo de proyecto deseas cotizar?</label>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4" id="tipoCardsContainer" role="radiogroup" aria-label="Tipo de Proyecto">
                                 <!-- Card 1: Casa Nueva -->
-                                <button type="button" data-tipo-card="Casa Nueva" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Casa Nueva' ? 'border-2 border-secondary bg-amber-50/70 shadow-sm ring-1 ring-secondary' : 'border-slate-300 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Casa Nueva' ? 'true' : 'false'}">
+                                <button type="button" data-tipo-card="Casa Nueva" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Casa Nueva' ? 'border-2 border-secondary bg-secondary/10 shadow-sm ring-1 ring-secondary' : 'border-primary/20 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Casa Nueva' ? 'true' : 'false'}">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Casa Nueva' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Casa Nueva' ? 'bg-secondary text-brand-black' : 'bg-primary/[0.06] text-primary/[0.72]'}">
                                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                                                     <polyline points="9 22 9 12 15 12 15 22"></polyline>
                                                 </svg>
                                             </div>
-                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Casa Nueva' ? 'bg-secondary text-white border-secondary' : 'border-slate-300 bg-white text-transparent'}">
+                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Casa Nueva' ? 'bg-secondary text-brand-black border-secondary' : 'border-primary/20 bg-white text-transparent'}">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             </div>
                                         </div>
@@ -300,17 +300,17 @@
                                 </button>
 
                                 <!-- Card 2: Ampliacion -->
-                                <button type="button" data-tipo-card="Ampliacion" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Ampliacion' ? 'border-2 border-secondary bg-amber-50/70 shadow-sm ring-1 ring-secondary' : 'border-slate-300 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Ampliacion' ? 'true' : 'false'}">
+                                <button type="button" data-tipo-card="Ampliacion" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Ampliacion' ? 'border-2 border-secondary bg-secondary/10 shadow-sm ring-1 ring-secondary' : 'border-primary/20 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Ampliacion' ? 'true' : 'false'}">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Ampliacion' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Ampliacion' ? 'bg-secondary text-brand-black' : 'bg-primary/[0.06] text-primary/[0.72]'}">
                                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
                                                     <polyline points="2 17 12 22 22 17"></polyline>
                                                     <polyline points="2 12 12 17 22 12"></polyline>
                                                 </svg>
                                             </div>
-                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Ampliacion' ? 'bg-secondary text-white border-secondary' : 'border-slate-300 bg-white text-transparent'}">
+                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Ampliacion' ? 'bg-secondary text-brand-black border-secondary' : 'border-primary/20 bg-white text-transparent'}">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             </div>
                                         </div>
@@ -320,17 +320,17 @@
                                 </button>
 
                                 <!-- Card 3: Remodelacion -->
-                                <button type="button" data-tipo-card="Remodelacion" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Remodelacion' ? 'border-2 border-secondary bg-amber-50/70 shadow-sm ring-1 ring-secondary' : 'border-slate-300 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Remodelacion' ? 'true' : 'false'}">
+                                <button type="button" data-tipo-card="Remodelacion" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Remodelacion' ? 'border-2 border-secondary bg-secondary/10 shadow-sm ring-1 ring-secondary' : 'border-primary/20 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Remodelacion' ? 'true' : 'false'}">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Remodelacion' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Remodelacion' ? 'bg-secondary text-brand-black' : 'bg-primary/[0.06] text-primary/[0.72]'}">
                                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                                                     <line x1="3" y1="9" x2="21" y2="9"></line>
                                                     <line x1="9" y1="21" x2="9" y2="9"></line>
                                                 </svg>
                                             </div>
-                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Remodelacion' ? 'bg-secondary text-white border-secondary' : 'border-slate-300 bg-white text-transparent'}">
+                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Remodelacion' ? 'bg-secondary text-brand-black border-secondary' : 'border-primary/20 bg-white text-transparent'}">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             </div>
                                         </div>
@@ -340,10 +340,10 @@
                                 </button>
 
                                 <!-- Card 4: Quincho -->
-                                <button type="button" data-tipo-card="Quincho" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Quincho' ? 'border-2 border-secondary bg-amber-50/70 shadow-sm ring-1 ring-secondary' : 'border-slate-300 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Quincho' ? 'true' : 'false'}">
+                                <button type="button" data-tipo-card="Quincho" class="tipo-card text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-secondary hover:shadow-md ${defaultTipo === 'Quincho' ? 'border-2 border-secondary bg-secondary/10 shadow-sm ring-1 ring-secondary' : 'border-primary/20 bg-white'}" role="radio" aria-checked="${defaultTipo === 'Quincho' ? 'true' : 'false'}">
                                     <div>
                                         <div class="flex items-center justify-between mb-3">
-                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Quincho' ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600'}">
+                                            <div class="w-10 h-10 rounded-lg flex items-center justify-center tipo-icon-wrap transition-colors ${defaultTipo === 'Quincho' ? 'bg-secondary text-brand-black' : 'bg-primary/[0.06] text-primary/[0.72]'}">
                                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M3 4h18"></path>
                                                     <path d="M4 4v16"></path>
@@ -354,7 +354,7 @@
                                                     <path d="M2 9h20"></path>
                                                 </svg>
                                             </div>
-                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Quincho' ? 'bg-secondary text-white border-secondary' : 'border-slate-300 bg-white text-transparent'}">
+                                            <div class="tipo-check-indicator w-5 h-5 rounded-full border flex items-center justify-center transition-all ${defaultTipo === 'Quincho' ? 'bg-secondary text-brand-black border-secondary' : 'border-primary/20 bg-white text-transparent'}">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                             </div>
                                         </div>
@@ -373,10 +373,10 @@
                         <div id="espaciosRemodelarContainer" class="${defaultTipo === 'Remodelacion' ? '' : 'hidden '}transition-all duration-300" style="${defaultTipo === 'Remodelacion' ? '' : 'display: none;'}">
                             <label for="espacios-remodelar" class="block text-sm font-medium text-gray-700 mb-1">Espacio o espacios a remodelar</label>
                             <div class="flex flex-wrap gap-2 mb-2.5" id="remodelaChipsContainer">
-                                <button type="button" data-remodela-chip="Baño completo" class="remodela-chip text-xs bg-slate-100 hover:bg-orange-50 hover:text-secondary hover:border-orange-300 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 transition font-medium cursor-pointer shadow-xs">Baño Completo</button>
-                                <button type="button" data-remodela-chip="Cocina integral" class="remodela-chip text-xs bg-slate-100 hover:bg-orange-50 hover:text-secondary hover:border-orange-300 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 transition font-medium cursor-pointer shadow-xs">Cocina Integral</button>
-                                <button type="button" data-remodela-chip="Baño y Cocina" class="remodela-chip text-xs bg-slate-100 hover:bg-orange-50 hover:text-secondary hover:border-orange-300 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 transition font-medium cursor-pointer shadow-xs">Baño y Cocina</button>
-                                <button type="button" data-remodela-chip="Living y dormitorios" class="remodela-chip text-xs bg-slate-100 hover:bg-orange-50 hover:text-secondary hover:border-orange-300 text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 transition font-medium cursor-pointer shadow-xs">Living / Dormitorios</button>
+                                <button type="button" data-remodela-chip="Baño completo" class="remodela-chip text-xs bg-primary/[0.06] hover:bg-secondary/15 hover:text-primary hover:border-secondary/40 text-primary px-3 py-1.5 rounded-full border border-primary/15 transition font-medium cursor-pointer shadow-xs">Baño Completo</button>
+                                <button type="button" data-remodela-chip="Cocina integral" class="remodela-chip text-xs bg-primary/[0.06] hover:bg-secondary/15 hover:text-primary hover:border-secondary/40 text-primary px-3 py-1.5 rounded-full border border-primary/15 transition font-medium cursor-pointer shadow-xs">Cocina Integral</button>
+                                <button type="button" data-remodela-chip="Baño y Cocina" class="remodela-chip text-xs bg-primary/[0.06] hover:bg-secondary/15 hover:text-primary hover:border-secondary/40 text-primary px-3 py-1.5 rounded-full border border-primary/15 transition font-medium cursor-pointer shadow-xs">Baño y Cocina</button>
+                                <button type="button" data-remodela-chip="Living y dormitorios" class="remodela-chip text-xs bg-primary/[0.06] hover:bg-secondary/15 hover:text-primary hover:border-secondary/40 text-primary px-3 py-1.5 rounded-full border border-primary/15 transition font-medium cursor-pointer shadow-xs">Living / Dormitorios</button>
                             </div>
                             <input type="text" id="espacios-remodelar" name="espacios_remodelar" class="w-full px-4 py-3 rounded-md border border-gray-300 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition" placeholder="Ej: Cocina y baño, o dormitorio y living, o baño y comedor...">
                             <span class="text-xs text-gray-500 mt-1 block">Indícanos si incluye zonas húmedas (baño, cocina) o recintos secos para ajustar el alcance técnico.</span>
@@ -399,7 +399,7 @@
                         </div>
                     </div>
                     <div class="mt-6 flex justify-end">
-                        <button type="button" onclick="nextStep(2)" class="px-6 py-3 bg-primary text-white font-bold rounded-md hover:bg-gray-800 transition shadow-md">Siguiente &rarr;</button>
+                        <button type="button" onclick="nextStep(2)" class="px-6 py-3 bg-primary text-white font-bold rounded-md hover:bg-brand-black transition shadow-md">Siguiente &rarr;</button>
                     </div>
                 </div>
 
@@ -439,21 +439,21 @@
                     </div>
                     <div class="mt-6 flex justify-between">
                         <button type="button" onclick="nextStep(1)" class="px-6 py-3 border border-gray-300 text-gray-600 font-bold rounded-md hover:bg-gray-50 transition">&larr; Anterior</button>
-                        <button type="button" onclick="nextStep(3)" class="px-6 py-3 bg-primary text-white font-bold rounded-md hover:bg-gray-800 transition shadow-md">Siguiente &rarr;</button>
+                        <button type="button" onclick="nextStep(3)" class="px-6 py-3 bg-primary text-white font-bold rounded-md hover:bg-brand-black transition shadow-md">Siguiente &rarr;</button>
                     </div>
                 </div>
 
                 <!-- Step 3: Contacto -->
                 <div id="step3" class="step-container hidden transition-opacity duration-300 opacity-0" style="display: none;">
                     <h3 class="text-lg font-bold mb-4">¿A dónde enviamos tu cotización?</h3>
-                    <div id="step3RemodelacionResumen" class="hidden mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 leading-relaxed" style="display: none;"></div>
-                    <div id="step3QuinchoResumen" class="hidden mb-4 p-4 bg-orange-50 border border-orange-200 rounded-lg text-xs text-gray-800 leading-relaxed" style="display: none;">
-                        <div class="font-bold text-orange-900 mb-1 flex items-center gap-1.5">
+                    <div id="step3RemodelacionResumen" class="hidden mb-4 p-3.5 bg-secondary/10 border border-secondary/35 rounded-lg text-xs text-primary leading-relaxed" style="display: none;"></div>
+                    <div id="step3QuinchoResumen" class="hidden mb-4 p-4 bg-secondary/10 border border-secondary/35 rounded-lg text-xs text-primary leading-relaxed" style="display: none;">
+                        <div class="font-bold text-primary mb-1 flex items-center gap-1.5">
                             <span>Alcance de la Estimación para Quincho:</span>
                         </div>
                         <div class="space-y-1.5">
-                            <p><strong class="text-green-800">✓ Incluye:</strong> Cobertizo o techumbre, radier afinado, parrilla en obra con refractarios y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo.</p>
-                            <p><strong class="text-amber-800">⚠ No incluye (adicionales):</strong> Conexiones de agua potable, desagües a alcantarillado, canalización eléctrica ni muebles bajo mesón (se presupuestan en terreno según factibilidad).</p>
+                            <p><strong class="text-primary">✓ Incluye:</strong> Cobertizo o techumbre, radier afinado, parrilla en obra con refractarios y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo.</p>
+                            <p><strong class="text-primary/80">⚠ No incluye (adicionales):</strong> Conexiones de agua potable, desagües a alcantarillado, canalización eléctrica ni muebles bajo mesón (se presupuestan en terreno según factibilidad).</p>
                         </div>
                     </div>
                     <div class="space-y-4">
@@ -478,9 +478,9 @@
                             <style>
                                 #solicitaVisitaContainer .visit-choice-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
                                 @media (min-width: 640px) { #solicitaVisitaContainer .visit-choice-grid { grid-template-columns: 1fr 1fr; } }
-                                #solicitaVisitaContainer .visit-choice-card { cursor: pointer; display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.375rem; background: #ffffff; }
-                                #solicitaVisitaContainer .visit-choice-card:hover { border-color: #c05621; }
-                                #visitAttachmentsContainer { border: 1.5px dashed #cbd5e1; padding: 1rem; border-radius: 0.5rem; background: #f9fafb; }
+                                #solicitaVisitaContainer .visit-choice-card { cursor: pointer; display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.75rem; border: 1px solid rgba(14, 26, 36, 0.20); border-radius: 0.375rem; background: #FFFFFF; }
+                                #solicitaVisitaContainer .visit-choice-card:hover { border-color: #00B4F0; }
+                                #visitAttachmentsContainer { border: 1.5px dashed rgba(14, 26, 36, 0.25); padding: 1rem; border-radius: 0.5rem; background: rgba(14, 26, 36, 0.03); }
                                 #visitAttachmentsContainer .visit-upload-trigger { cursor: pointer; }
                                 #visitAttachmentsList .visit-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
                             </style>
@@ -511,7 +511,7 @@
                             </p>
                             <div id="visitDropzone" class="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white border border-gray-200 rounded-md">
                                 <span class="text-xs text-gray-600">Puedes arrastrar tus archivos aquí o seleccionarlos desde tu equipo.</span>
-                                <label for="visitAttachmentsInput" class="visit-upload-trigger px-3 py-2 bg-primary text-white text-xs font-bold rounded hover:bg-gray-700 transition whitespace-nowrap">
+                                <label for="visitAttachmentsInput" class="visit-upload-trigger px-3 py-2 bg-primary text-white text-xs font-bold rounded hover:bg-brand-black transition whitespace-nowrap">
                                     Seleccionar archivos
                                 </label>
                                 <input type="file" id="visitAttachmentsInput" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.dwg,.dxf,.doc,.docx,.zip" class="hidden">
@@ -526,13 +526,13 @@
                     </p>
                     <div class="mt-6 flex flex-col sm:flex-row justify-between items-center sm:gap-4 gap-4">
                         <button type="button" onclick="nextStep(2)" class="w-full sm:w-auto px-6 py-3 border border-gray-300 text-gray-600 font-bold rounded-md hover:bg-gray-50 transition order-2 sm:order-1">&larr; Anterior</button>
-                        <button type="submit" id="quoteSubmitBtn" class="w-full sm:w-auto px-6 py-4 bg-secondary text-white font-bold rounded-md hover:bg-orange-700 transition shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap order-1 sm:order-2">
+                        <button type="submit" id="quoteSubmitBtn" class="w-full sm:w-auto px-6 py-4 bg-secondary text-brand-black font-bold rounded-md hover:bg-secondary/85 transition shadow-lg transform hover:-translate-y-0.5 whitespace-nowrap order-1 sm:order-2">
                             Obtener Cotización &rarr;
                         </button>
                     </div>
                     <p id="quoteStatus" class="hidden text-sm text-center font-bold mt-4"></p>
                     <div id="quoteUploadRetryBox" class="hidden mt-3 flex flex-col sm:flex-row gap-2 justify-center" style="display: none;">
-                        <button type="button" id="retryUploadsBtn" class="px-4 py-2 bg-secondary text-white text-xs font-bold rounded hover:bg-orange-700 transition">
+                        <button type="button" id="retryUploadsBtn" class="px-4 py-2 bg-secondary text-brand-black text-xs font-bold rounded hover:bg-secondary/85 transition">
                             Reintentar adjuntos pendientes
                         </button>
                         <button type="button" id="continueWithoutUploadsBtn" class="px-4 py-2 border border-gray-300 text-gray-700 text-xs font-bold rounded hover:bg-gray-100 transition">
@@ -543,16 +543,16 @@
 
                 <!-- Success State (CTA Agendamiento) -->
                 <div id="stepSuccess" class="step-container hidden transition-opacity duration-300 opacity-0 text-center py-8" style="display: none;">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-6">
-                        <svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary mb-6">
+                        <svg class="w-8 h-8 text-brand-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-2">¡Cotización enviada con éxito!</h3>
                     <p class="text-gray-600 mb-8">Revisa tu bandeja de entrada o spam. Hemos enviado un presupuesto referencial en PDF a tu correo electrónico.</p>
 
-                    <div id="calendarCTAContainer" class="bg-orange-50 p-6 rounded-lg border border-orange-100 hidden">
+                    <div id="calendarCTAContainer" class="bg-secondary/10 p-6 rounded-lg border border-secondary/35 hidden">
                         <p class="text-lg font-bold text-primary mb-2">Siguiente Paso: Visita a Terreno</p>
                         <p class="text-sm text-gray-700 mb-6">Para preparar un precio cerrado, necesitamos evaluar el terreno y confirmar el alcance del proyecto.</p>
-                        <a href="https://cal.com/cuatropuntas.com/visita-tecnica" id="calendarBtnLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-secondary text-white font-bold text-lg rounded-md hover:bg-orange-600 transition shadow-lg mb-2">
+                        <a href="https://cal.com/cuatropuntas.com/visita-tecnica" id="calendarBtnLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 bg-secondary text-brand-black font-bold text-lg rounded-md hover:bg-secondary/85 transition shadow-lg mb-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             Agendar Visita Técnica a Terreno
                         </a>
@@ -588,28 +588,28 @@
             const check = card.querySelector('.tipo-check-indicator');
 
             if (isMatch) {
-                card.classList.add('border-2', 'border-secondary', 'bg-amber-50/70', 'shadow-sm', 'ring-1', 'ring-secondary');
-                card.classList.remove('border-slate-300', 'bg-white');
+                card.classList.add('border-2', 'border-secondary', 'bg-secondary/10', 'shadow-sm', 'ring-1', 'ring-secondary');
+                card.classList.remove('border-primary/20', 'bg-white');
                 card.setAttribute('aria-checked', 'true');
                 if (iconWrap) {
-                    iconWrap.classList.add('bg-amber-100', 'text-amber-900');
-                    iconWrap.classList.remove('bg-slate-100', 'text-slate-600');
+                    iconWrap.classList.add('bg-secondary', 'text-brand-black');
+                    iconWrap.classList.remove('bg-primary/[0.06]', 'text-primary/[0.72]');
                 }
                 if (check) {
-                    check.classList.add('bg-secondary', 'text-white', 'border-secondary');
-                    check.classList.remove('border-slate-300', 'bg-white', 'text-transparent');
+                    check.classList.add('bg-secondary', 'text-brand-black', 'border-secondary');
+                    check.classList.remove('border-primary/20', 'bg-white', 'text-transparent');
                 }
             } else {
-                card.classList.remove('border-2', 'border-secondary', 'bg-amber-50/70', 'shadow-sm', 'ring-1', 'ring-secondary');
-                card.classList.add('border-slate-300', 'bg-white');
+                card.classList.remove('border-2', 'border-secondary', 'bg-secondary/10', 'shadow-sm', 'ring-1', 'ring-secondary');
+                card.classList.add('border-primary/20', 'bg-white');
                 card.setAttribute('aria-checked', 'false');
                 if (iconWrap) {
-                    iconWrap.classList.remove('bg-amber-100', 'text-amber-900');
-                    iconWrap.classList.add('bg-slate-100', 'text-slate-600');
+                    iconWrap.classList.remove('bg-secondary', 'text-brand-black');
+                    iconWrap.classList.add('bg-primary/[0.06]', 'text-primary/[0.72]');
                 }
                 if (check) {
-                    check.classList.remove('bg-secondary', 'text-white', 'border-secondary');
-                    check.classList.add('border-slate-300', 'bg-white', 'text-transparent');
+                    check.classList.remove('bg-secondary', 'text-brand-black', 'border-secondary');
+                    check.classList.add('border-primary/20', 'bg-white', 'text-transparent');
                 }
             }
         });
@@ -855,7 +855,7 @@
                 if (tipoVal === 'Remodelacion' && espaciosVal) {
                     resumenRemodelaEl.classList.remove('hidden');
                     resumenRemodelaEl.style.display = '';
-                    resumenRemodelaEl.innerHTML = `<strong>Recintos a remodelar:</strong> ${espaciosVal}<br><span class="text-amber-700 text-[11px]">*El presupuesto preliminar desglosará partidas húmedas y secas conforme a estos recintos. La propuesta definitiva se ratifica tras la visita técnica en terreno.</span>`;
+                    resumenRemodelaEl.innerHTML = `<strong>Recintos a remodelar:</strong> ${espaciosVal}<br><span class="text-primary/80 text-[11px]">*El presupuesto preliminar desglosará partidas húmedas y secas conforme a estos recintos. La propuesta definitiva se ratifica tras la visita técnica en terreno.</span>`;
                 } else {
                     resumenRemodelaEl.classList.add('hidden');
                     resumenRemodelaEl.style.display = 'none';
@@ -1288,15 +1288,15 @@
         if (dropzone) {
             dropzone.addEventListener('dragover', function(ev) {
                 ev.preventDefault();
-                this.classList.add('border-secondary', 'bg-orange-50');
+                this.classList.add('border-secondary', 'bg-secondary/10');
             });
             dropzone.addEventListener('dragleave', function(ev) {
                 ev.preventDefault();
-                this.classList.remove('border-secondary', 'bg-orange-50');
+                this.classList.remove('border-secondary', 'bg-secondary/10');
             });
             dropzone.addEventListener('drop', function(ev) {
                 ev.preventDefault();
-                this.classList.remove('border-secondary', 'bg-orange-50');
+                this.classList.remove('border-secondary', 'bg-secondary/10');
                 if (ev.dataTransfer && ev.dataTransfer.files) {
                     addSelectedFiles(ev.dataTransfer.files);
                 }

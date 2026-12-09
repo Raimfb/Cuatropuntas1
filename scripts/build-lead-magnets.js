@@ -7,20 +7,13 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const OUTPUT_DIR = path.join(ROOT_DIR, 'public', 'guias');
 
 const COLORS = {
-    navy: '#1a365d',
-    dark: '#1a202c',
-    terra: '#c05621',
-    terraLight: '#fffaf5',
-    terraBorder: '#fed7aa',
-    slateLight: '#f8fafc',
-    border: '#cbd5e1',
-    text: '#2d3748',
-    muted: '#4a5568',
-    subtle: '#718096',
+    navy: '#0E1A24',
+    dark: '#05080B',
+    cyan: '#00B4F0',
+    white: '#FFFFFF',
     dangerBg: '#fff5f5',
     dangerBorder: '#feb2b2',
-    dangerText: '#9b2c2c',
-    white: '#ffffff'
+    dangerText: '#9b2c2c'
 };
 
 const LINKS = {
@@ -61,44 +54,47 @@ function createLetterDoc(meta) {
  * Dibuja el encabezado institucional superior homologado con el cotizador Cuatropuntas.
  */
 function drawPageHeader(doc, badgeLabel, pageNumber, totalPages) {
-    doc.rect(45, 36, 522, 4).fill(COLORS.terra);
+    doc.rect(45, 36, 522, 4).fill(COLORS.cyan);
 
     doc.fontSize(15).font('Helvetica-Bold').fillColor(COLORS.navy)
         .text('CONSTRUCTORA CUATROPUNTAS SpA', 45, 48);
-    doc.fontSize(8).font('Helvetica').fillColor(COLORS.subtle)
-        .text('Arquitectura, Ingeniería & Construcción Habitacional  |  Región Metropolitana, Chile', 45, 66);
+    doc.save().fontSize(8).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
+        .text('Arquitectura, Ingeniería & Construcción Habitacional  |  Región Metropolitana, Chile', 45, 66)
+        .restore();
 
-    doc.roundedRect(408, 46, 159, 26, 4).fill(COLORS.slateLight);
-    doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.terra)
+    doc.save().fillOpacity(0.05).roundedRect(408, 46, 159, 26, 4).fill(COLORS.navy).restore();
+    doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.navy)
         .text(badgeLabel, 412, 51, { width: 151, align: 'center' });
-    doc.fontSize(7).font('Helvetica').fillColor(COLORS.muted)
-        .text(`Página ${pageNumber} de ${totalPages}  |  Edición 2026`, 412, 61, { width: 151, align: 'center' });
+    doc.save().fontSize(7).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
+        .text(`Página ${pageNumber} de ${totalPages}  |  Edición 2026`, 412, 61, { width: 151, align: 'center' })
+        .restore();
 
-    doc.strokeColor('#e2e8f0').lineWidth(1).moveTo(45, 80).lineTo(567, 80).stroke();
+    doc.save().strokeOpacity(0.18).strokeColor(COLORS.navy).lineWidth(1).moveTo(45, 80).lineTo(567, 80).stroke().restore();
 }
 
 /**
  * Dibuja el pie de página institucional fijo en todas las páginas.
  */
 function drawPageFooter(doc) {
-    doc.strokeColor('#e2e8f0').lineWidth(1).moveTo(45, 734).lineTo(567, 734).stroke();
-    doc.fontSize(7).font('Helvetica').fillColor(COLORS.subtle)
+    doc.save().strokeOpacity(0.18).strokeColor(COLORS.navy).lineWidth(1).moveTo(45, 734).lineTo(567, 734).stroke().restore();
+    doc.save().fontSize(7).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
         .text(
             'Constructora Cuatropuntas SpA · www.cuatropuntas.com · contacto@cuatropuntas.com · WhatsApp +56 9 2738 4075 · Documento técnico referencial RM.',
             45,
             742,
             { width: 522, align: 'center', link: LINKS.website, lineBreak: false }
-        );
+        )
+        .restore();
 }
 
 /**
  * Dibuja un encabezado de sección numerado.
  */
 function drawSectionTitle(doc, y, title, subtitle) {
-    doc.fontSize(11).font('Helvetica-Bold').fillColor(COLORS.navy).text(title, 45, y, { width: 522 });
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(COLORS.dark).text(title, 45, y, { width: 522 });
     let nextY = y + doc.heightOfString(title, { width: 522 }) + 2;
     if (subtitle) {
-        doc.fontSize(8).font('Helvetica').fillColor(COLORS.muted).text(subtitle, 45, nextY, { width: 522 });
+        doc.save().fontSize(8).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy).text(subtitle, 45, nextY, { width: 522 }).restore();
         nextY += doc.heightOfString(subtitle, { width: 522 }) + 6;
     } else {
         nextY += 4;
@@ -114,21 +110,22 @@ function drawQrConversionBox(doc, y, ctaTitle, ctaDesc) {
     const titleH = doc.fontSize(9.6).font('Helvetica-Bold').heightOfString(ctaTitle, { width: titleW });
     const descY = y + 10 + titleH + 3;
     const boxH = Math.max(88, (descY - y) + 52);
-    doc.roundedRect(45, y, 522, boxH, 6).fillAndStroke(COLORS.slateLight, COLORS.border);
+    doc.save().fillOpacity(0.04).roundedRect(45, y, 522, boxH, 6).fill(COLORS.navy).restore();
+    doc.save().strokeOpacity(0.20).roundedRect(45, y, 522, boxH, 6).stroke(COLORS.navy).restore();
 
-    // Franja lateral izquierda terracota
-    doc.rect(45, y, 5, boxH).fill(COLORS.terra);
+    // Franja lateral izquierda cian oficial
+    doc.rect(45, y, 5, boxH).fill(COLORS.cyan);
 
     // Columna de texto y botones
-    doc.fontSize(9.6).font('Helvetica-Bold').fillColor(COLORS.navy)
+    doc.fontSize(9.6).font('Helvetica-Bold').fillColor(COLORS.dark)
         .text(ctaTitle, 58, y + 10, { width: titleW });
-    doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.text)
+    doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.navy)
         .text(ctaDesc, 58, descY, { width: titleW, lineGap: 1.4 });
 
     // Botón 1: Visita Técnica Cal.com
     const btnY = y + boxH - 30;
-    doc.roundedRect(58, btnY, 160, 22, 4).fill(COLORS.terra);
-    doc.fontSize(7.6).font('Helvetica-Bold').fillColor(COLORS.white)
+    doc.roundedRect(58, btnY, 160, 22, 4).fill(COLORS.cyan);
+    doc.fontSize(7.6).font('Helvetica-Bold').fillColor(COLORS.dark)
         .text('Agendar Visita Técnica a Terreno', 58, btnY + 7, { width: 160, align: 'center' });
     doc.link(58, btnY, 160, 22, LINKS.calendar);
 
@@ -139,7 +136,7 @@ function drawQrConversionBox(doc, y, ctaTitle, ctaDesc) {
     doc.link(225, btnY, 114, 22, LINKS.cotizador);
 
     // Texto contacto WhatsApp (una sola línea limpia sin solapar QR)
-    doc.fontSize(7.4).font('Helvetica-Bold').fillColor(COLORS.muted)
+    doc.fontSize(7.4).font('Helvetica-Bold').fillColor(COLORS.navy)
         .text('WhatsApp: +56 9 2738 4075', 347, btnY + 7, { width: 138, align: 'left', link: LINKS.whatsapp, lineBreak: false });
 
     // QR Vectorial derecha
@@ -162,8 +159,9 @@ function drawQrConversionBox(doc, y, ctaTitle, ctaDesc) {
     doc.restore();
     doc.link(qrX, qrY, qrSize, qrSize, LINKS.calendar);
 
-    doc.fontSize(6.3).font('Helvetica-Bold').fillColor(COLORS.subtle)
-        .text('Escanear cita DOM', qrX - 8, qrY + qrSize + 4, { width: qrSize + 16, align: 'center' });
+    doc.save().fontSize(6.3).font('Helvetica-Bold').fillOpacity(0.72).fillColor(COLORS.navy)
+        .text('Escanear cita DOM', qrX - 8, qrY + qrSize + 4, { width: qrSize + 16, align: 'center' })
+        .restore();
 
     return y + boxH;
 }
@@ -185,10 +183,11 @@ async function buildPermisoEdificacionPdf(outputPath) {
     doc.roundedRect(45, 90, 522, 68, 6).fill(COLORS.navy);
     doc.fontSize(15).font('Helvetica-Bold').fillColor(COLORS.white)
         .text('Guía Práctica del Permiso de Edificación en la RM', 60, 102, { width: 492 });
-    doc.fontSize(9.5).font('Helvetica').fillColor('#fbd38d')
+    doc.fontSize(9.5).font('Helvetica').fillColor(COLORS.cyan)
         .text('Cómo evitar multas, paralizaciones municipales y sobrecostos ocultos antes de excavar.', 60, 123, { width: 492 });
-    doc.fontSize(7.8).font('Helvetica').fillColor('#cbd5e1')
-        .text('Aplicable a Casas Nuevas, Ampliaciones y Segundos Pisos en la Región Metropolitana bajo LGUC y OGUC.', 60, 139, { width: 492 });
+    doc.save().fontSize(7.8).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.white)
+        .text('Aplicable a Casas Nuevas, Ampliaciones y Segundos Pisos en la Región Metropolitana bajo LGUC y OGUC.', 60, 139, { width: 492 })
+        .restore();
 
     // Sección 1: Los 4 Hitos Legales en la DOM
     let y = drawSectionTitle(
@@ -224,15 +223,16 @@ async function buildPermisoEdificacionPdf(outputPath) {
     for (const h of hitos) {
         const descH = doc.heightOfString(h.desc, { width: 446, lineGap: 1.4 });
         const cardH = Math.max(54, descH + 26);
-        doc.roundedRect(45, y, 522, cardH, 5).fillAndStroke(COLORS.slateLight, '#e2e8f0');
+        doc.save().fillOpacity(0.04).roundedRect(45, y, 522, cardH, 5).fill(COLORS.navy).restore();
+        doc.save().strokeOpacity(0.18).roundedRect(45, y, 522, cardH, 5).stroke(COLORS.navy).restore();
 
-        doc.roundedRect(53, y + 10, 50, 18, 3).fill(COLORS.terra);
-        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.white)
+        doc.roundedRect(53, y + 10, 50, 18, 3).fill(COLORS.cyan);
+        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.dark)
             .text(h.num, 53, y + 15, { width: 50, align: 'center' });
 
         doc.fontSize(9).font('Helvetica-Bold').fillColor(COLORS.dark)
             .text(h.title, 112, y + 9, { width: 446 });
-        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.text)
+        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.navy)
             .text(h.desc, 112, y + 22, { width: 446, lineGap: 1.4 });
 
         y += cardH + 7;
@@ -269,14 +269,16 @@ async function buildPermisoEdificacionPdf(outputPath) {
     const alcanceBoxH = 118;
     alcances.forEach((item, idx) => {
         const bx = 45 + idx * (colW + colGap);
-        doc.roundedRect(bx, y, colW, alcanceBoxH, 5).fillAndStroke(COLORS.white, COLORS.border);
-        doc.rect(bx, y, colW, 20).fill(idx === 1 ? COLORS.terra : COLORS.navy);
-        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.white)
+        doc.roundedRect(bx, y, colW, alcanceBoxH, 5).fill(COLORS.white);
+        doc.save().strokeOpacity(0.22).roundedRect(bx, y, colW, alcanceBoxH, 5).stroke(COLORS.navy).restore();
+        doc.rect(bx, y, colW, 20).fill(idx === 1 ? COLORS.cyan : COLORS.navy);
+        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(idx === 1 ? COLORS.dark : COLORS.white)
             .text(item.tag, bx + 6, y + 6, { width: colW - 12, align: 'center' });
         doc.fontSize(8.2).font('Helvetica-Bold').fillColor(COLORS.dark)
             .text(item.title, bx + 8, y + 26, { width: colW - 16 });
-        doc.fontSize(7.4).font('Helvetica').fillColor(COLORS.muted)
-            .text(item.text, bx + 8, y + 48, { width: colW - 16, lineGap: 1.4 });
+        doc.save().fontSize(7.4).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
+            .text(item.text, bx + 8, y + 48, { width: colW - 16, lineGap: 1.4 })
+            .restore();
     });
 
     drawPageFooter(doc);
@@ -311,10 +313,11 @@ async function buildPermisoEdificacionPdf(outputPath) {
     for (const pf of prefactibilidades) {
         const textH = doc.heightOfString(pf.text, { width: 492, lineGap: 1.4 });
         const boxH = textH + 28;
-        doc.roundedRect(45, y2, 522, boxH, 5).fillAndStroke(COLORS.terraLight, COLORS.terraBorder);
-        doc.fontSize(8.8).font('Helvetica-Bold').fillColor(COLORS.terra)
+        doc.save().fillOpacity(0.08).roundedRect(45, y2, 522, boxH, 5).fill(COLORS.cyan).restore();
+        doc.save().strokeOpacity(0.35).roundedRect(45, y2, 522, boxH, 5).stroke(COLORS.cyan).restore();
+        doc.fontSize(8.8).font('Helvetica-Bold').fillColor(COLORS.dark)
             .text(`• ${pf.title}`, 57, y2 + 8, { width: 498 });
-        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.text)
+        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.navy)
             .text(pf.text, 57, y2 + 21, { width: 498, lineGap: 1.4 });
         y2 += boxH + 7;
     }
@@ -349,13 +352,15 @@ async function buildPermisoEdificacionPdf(outputPath) {
     const eH = 92;
     etapas.forEach((et, idx) => {
         const ex = 45 + idx * (colW + colGap);
-        doc.roundedRect(ex, y2, colW, eH, 5).fillAndStroke(COLORS.slateLight, COLORS.border);
+        doc.save().fillOpacity(0.04).roundedRect(ex, y2, colW, eH, 5).fill(COLORS.navy).restore();
+        doc.save().strokeOpacity(0.22).roundedRect(ex, y2, colW, eH, 5).stroke(COLORS.navy).restore();
         doc.fontSize(8.2).font('Helvetica-Bold').fillColor(COLORS.navy)
             .text(et.title, ex + 8, y2 + 8, { width: colW - 16 });
-        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.terra)
+        doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.dark)
             .text(et.badge, ex + 8, y2 + 20, { width: colW - 16 });
-        doc.fontSize(7.1).font('Helvetica').fillColor(COLORS.muted)
-            .text(et.text, ex + 8, y2 + 33, { width: colW - 16, lineGap: 1.25 });
+        doc.save().fontSize(7.1).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
+            .text(et.text, ex + 8, y2 + 33, { width: colW - 16, lineGap: 1.25 })
+            .restore();
     });
 
     y2 += eH + 8;
@@ -377,7 +382,7 @@ async function buildPermisoEdificacionPdf(outputPath) {
     ];
 
     let my = y2 + 27;
-    doc.fontSize(7.1).font('Helvetica').fillColor(COLORS.text);
+    doc.fontSize(7.1).font('Helvetica').fillColor(COLORS.navy);
     for (const line of matrixLines) {
         doc.text(line, 55, my, { width: 502 });
         my += doc.heightOfString(line, { width: 502 }) + 2;
@@ -419,10 +424,11 @@ async function buildChecklistRecepcionPdf(outputPath) {
     doc.roundedRect(45, 90, 522, 68, 6).fill(COLORS.navy);
     doc.fontSize(15).font('Helvetica-Bold').fillColor(COLORS.white)
         .text('Checklist Oficial de Recepción Final Municipal (DOM)', 60, 102, { width: 492 });
-    doc.fontSize(9.5).font('Helvetica').fillColor('#fbd38d')
+    doc.fontSize(9.5).font('Helvetica').fillColor(COLORS.cyan)
         .text('Cómo aprobar la inspección municipal a la primera y habilitar tu propiedad para bancos y seguros.', 60, 123, { width: 492 });
-    doc.fontSize(7.8).font('Helvetica').fillColor('#cbd5e1')
-        .text('Guía verificable paso a paso para viviendas nuevas, segundos pisos y ampliaciones en la Región Metropolitana.', 60, 139, { width: 492 });
+    doc.save().fontSize(7.8).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.white)
+        .text('Guía verificable paso a paso para viviendas nuevas, segundos pisos y ampliaciones en la Región Metropolitana.', 60, 139, { width: 492 })
+        .restore();
 
     // Sección 1: Ruta Completa en 6 Pasos
     let y = drawSectionTitle(
@@ -462,14 +468,15 @@ async function buildChecklistRecepcionPdf(outputPath) {
     for (const s of steps) {
         const descH = doc.heightOfString(s.desc, { width: 472, lineGap: 1.4 });
         const boxH = Math.max(54, descH + 26);
-        doc.roundedRect(45, y, 522, boxH, 5).fillAndStroke(COLORS.slateLight, '#e2e8f0');
+        doc.save().fillOpacity(0.04).roundedRect(45, y, 522, boxH, 5).fill(COLORS.navy).restore();
+        doc.save().strokeOpacity(0.18).roundedRect(45, y, 522, boxH, 5).stroke(COLORS.navy).restore();
 
         // Casilla vectorial verificable [ ]
-        doc.roundedRect(57, y + 12, 16, 16, 3).lineWidth(1.5).strokeColor(COLORS.terra).fillAndStroke(COLORS.white, COLORS.terra);
+        doc.roundedRect(57, y + 12, 16, 16, 3).lineWidth(1.5).fillAndStroke(COLORS.white, COLORS.cyan);
 
         doc.fontSize(9).font('Helvetica-Bold').fillColor(COLORS.navy)
             .text(s.paso, 83, y + 9, { width: 472 });
-        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.text)
+        doc.fontSize(7.8).font('Helvetica').fillColor(COLORS.dark)
             .text(s.desc, 83, y + 22, { width: 472, lineGap: 1.4 });
 
         y += boxH + 7;
@@ -518,7 +525,7 @@ async function buildChecklistRecepcionPdf(outputPath) {
 
         doc.fontSize(8.8).font('Helvetica-Bold').fillColor(COLORS.dangerText)
             .text(err.title, 118, y2 + 9, { width: 440 });
-        doc.fontSize(7.7).font('Helvetica').fillColor(COLORS.text)
+        doc.fontSize(7.7).font('Helvetica').fillColor(COLORS.dark)
             .text(err.text, 118, y2 + 22, { width: 440, lineGap: 1.4 });
 
         y2 += boxH + 7;
@@ -551,22 +558,25 @@ async function buildChecklistRecepcionPdf(outputPath) {
     const impH = 104;
     impactos.forEach((imp, idx) => {
         const ix = 45 + idx * (impW + 8);
-        doc.roundedRect(ix, y2, impW, impH, 5).fillAndStroke(COLORS.slateLight, COLORS.border);
+        doc.save().fillOpacity(0.04).roundedRect(ix, y2, impW, impH, 5).fill(COLORS.navy).restore();
+        doc.save().strokeOpacity(0.20).roundedRect(ix, y2, impW, impH, 5).stroke(COLORS.navy).restore();
         doc.rect(ix, y2, impW, 4).fill(COLORS.navy);
         doc.fontSize(8.2).font('Helvetica-Bold').fillColor(COLORS.navy)
             .text(imp.title, ix + 8, y2 + 11, { width: impW - 16 });
-        doc.fontSize(7.4).font('Helvetica').fillColor(COLORS.muted)
-            .text(imp.text, ix + 8, y2 + 34, { width: impW - 16, lineGap: 1.35 });
+        doc.save().fontSize(7.4).font('Helvetica').fillOpacity(0.72).fillColor(COLORS.navy)
+            .text(imp.text, ix + 8, y2 + 34, { width: impW - 16, lineGap: 1.35 })
+            .restore();
     });
 
     y2 += impH + 10;
 
     // Caja Respaldo Cuatropuntas + Alcance DOM Definitivo + Art. 18 LGUC
     const resH = 108;
-    doc.roundedRect(45, y2, 522, resH, 6).fillAndStroke(COLORS.terraLight, COLORS.terraBorder);
-    doc.fontSize(8.8).font('Helvetica-Bold').fillColor(COLORS.navy)
+    doc.save().fillOpacity(0.08).roundedRect(45, y2, 522, resH, 6).fill(COLORS.cyan).restore();
+    doc.save().strokeOpacity(0.35).roundedRect(45, y2, 522, resH, 6).stroke(COLORS.cyan).restore();
+    doc.fontSize(8.8).font('Helvetica-Bold').fillColor(COLORS.dark)
         .text('4. Respaldo Contractual Cuatropuntas: Ciclo DOM Completo, Exclusiones + Art. 18 LGUC', 56, y2 + 8, { width: 500 });
-    doc.fontSize(7.1).font('Helvetica').fillColor(COLORS.text)
+    doc.fontSize(7.1).font('Helvetica').fillColor(COLORS.navy)
         .text(
             '• Ciclo Completo (Idea +8% / Planos -3%) vs Solo Ejecución (-6%): Entregamos Libro de Obras (Art. 1.2.9), Informe del Arquitecto (Art. 5.2.6), Informe de Calidad del Constructor (Art. 5.8.3) y certificaciones SEC TE1/TC6. En etapas integrales gestionamos desde el Permiso hasta el Certificado de Recepción Final Definitiva (en -6% queda bajo patrocinante externo).\n' +
             '• Cláusula de Exclusión DOM: Cubre solo obras ejecutadas por Cuatropuntas según planos aprobados; si el mandante/terceros ejecutan obras anexas no contratadas (quinchos, piscinas, ampliaciones o paisajismo/obras exteriores) o existen preexistencias sin regularizar, Cuatropuntas no tramitará la Recepción Final.\n' +

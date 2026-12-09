@@ -159,3 +159,20 @@ Regla innegociable (Principio VI de la [Constitución](file:///c:/Users/raimu/Do
 * **Madera solo en Quinchos:** Casa Nueva, Ampliación/Segundo Piso y Remodelación mantienen sus sistemas actuales (Metalcom, Panel SIP, Albañilería Armada) y no ofrecen ni aceptan `Madera`.
 
 **Verificación obligatoria:** [`tests/coherencia-total-1a1.spec.js`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/tests/coherencia-total-1a1.spec.js) recorre la matriz categoría × materialidad y falla si un entregable cambia la materialidad, la tarifa, el tipo de proyecto o inyecta texto de otra categoría. Complementa a `tests/spec-031-coherencia-precios-global.spec.js` (`T031.6`).
+
+---
+
+## 8. Paleta de Colores Corporativos (SSOT)
+
+Toda interfaz web, correo HTML transaccional/nurturing, PDF generado y tarjeta gráfica debe utilizar exclusivamente estos **4 colores oficiales** (y sus variaciones de opacidad/alpha para bordes sutiles, superficies atenuadas, estados hover o texto secundario):
+
+| Token / Rol | Hex Oficial | Uso Obligatorio y Contraste |
+| :--- | :--- | :--- |
+| **Black (Base)** | `#05080B` | Fondos oscuros profundos, footer, tipografía oscura de alto contraste (`text-brand-black`), texto sobre botones/badges `#00B4F0`. |
+| **Slate (Profundidad)** | `#0E1A24` | Cabeceras, superficies secundarias oscuras, tarjetas técnicas, encabezados de tablas/correos (`primary` / `brand-slate`). |
+| **Cyan (Acento Principal)** | `#00B4F0` | Botones CTA primarios, estados activos, acentos de marca, enlaces sobre fondo oscuro (`secondary` / `brand-cyan`). |
+| **White** | `#FFFFFF` | Texto principal sobre `#05080B` y `#0E1A24` (`rgba(255,255,255,0.72)` para texto secundario), superficies claras vigentes. |
+
+- **Regla de Contraste Obligatoria:** Sobre botones, badges o fondos `#00B4F0`, utilizar **siempre** texto oscuro `#05080B` (nunca `#FFFFFF` sobre `#00B4F0`). Sobre `#05080B` y `#0E1A24`, usar `#FFFFFF` (y `rgba(255,255,255,0.72)` en texto secundario). En PDFKit, aplicar opacidades únicamente mediante `doc.save().fillOpacity(...) / strokeOpacity(...).restore()`.
+- **Sobriedad Visual:** Prohibido añadir glows neón, sombras cian difuminadas o gradientes llamativos estilo "IA". Mantener superficies planas y alto contraste.
+- **Estados Semánticos Mínimos:** Conservar rojo/verde únicamente donde una alerta de error o flujo de validación lo requiera explícitamente (`public/privacidad.html`, errores en formularios, errores críticos en Checklist DOM PDF y guardián SEO/GEO, `cancel_failed_admin` en visitas).

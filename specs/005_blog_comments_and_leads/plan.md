@@ -128,7 +128,7 @@
   * Campo trampa honeypot invisible.
   * Botón de envío con feedback interactivo (spinner / texto "Publicando...").
 - **Visualización de Lista de Comentarios:**
-  * Renderiza comentarios existentes con avatar/inicial con inicial en círculo terracota (`#c05621`), nombre de usuario, fecha legible en español ("Hace X días" o formato "8 Sep 2026") y texto del comentario.
+  * Renderiza comentarios existentes con avatar/inicial en círculo acento cian (`#00B4F0` con inicial `#05080B`), nombre de usuario, fecha legible en español ("Hace X días" o formato "8 Sep 2026") y texto del comentario.
   * Si el autor contiene `"Cuatropuntas"`, muestra badge especial `"Equipo Técnico Cuatropuntas"`.
   * Lista vacía: Estado ilustrado motivador *"Aún no hay consultas en este artículo. ¡Sé el primero en preguntar a nuestros constructores!"*.
 

@@ -86,21 +86,21 @@ DATOS DEL LEAD (Meta WhatsApp Funnel)
                 to: email,
                 subject: `¡Bienvenido a Cuatropuntas, ${nombre.split(' ')[0]}! Tu proyecto ha sido recibido con éxito`,
                 html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; rounded: 12px; background-color: #ffffff;">
-                    <div style="text-align: center; margin-bottom: 24px;">
-                        <h1 style="color: #1a365d; margin: 0; font-size: 24px;">CONSTRUCTORA CUATROPUNTAS</h1>
-                        <p style="color: #c05621; font-weight: bold; margin-top: 4px;">Ingeniería & Construcción Habitacional</p>
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid rgba(14,26,36,0.14); border-radius: 12px; background-color: #FFFFFF;">
+                    <div style="text-align: center; margin-bottom: 24px; border-bottom: 3px solid #00B4F0; padding-bottom: 14px;">
+                        <h1 style="color: #0E1A24; margin: 0; font-size: 24px;">CONSTRUCTORA CUATROPUNTAS</h1>
+                        <p style="color: rgba(14,26,36,0.72); font-weight: bold; margin-top: 4px;">Ingeniería & Construcción Habitacional</p>
                     </div>
 
-                    <p style="font-size: 16px; color: #2d3748;">Hola <strong>${nombre}</strong>,</p>
+                    <p style="font-size: 16px; color: #05080B;">Hola <strong>${nombre}</strong>,</p>
 
-                    <p style="font-size: 15px; color: #4a5568; line-height: 1.6;">
+                    <p style="font-size: 15px; color: #0E1A24; line-height: 1.6;">
                         Hemos verificado con éxito los antecedentes técnicos de tu proyecto en sector <strong>${comuna || 'Región Metropolitana'}</strong>. Tu solicitud ha ingresado a nuestra lista prioritaria de factibilidad.
                     </p>
 
-                    <div style="background-color: #f7fafc; border-left: 4px solid #c05621; padding: 16px; margin: 20px 0; border-radius: 4px;">
-                        <h3 style="margin: 0 0 8px 0; color: #1a202c; font-size: 16px;">Resumen Ficha Técnica:</h3>
-                        <ul style="margin: 0; padding-left: 20px; color: #4a5568; font-size: 14px;">
+                    <div style="background-color: rgba(14,26,36,0.04); border-left: 4px solid #00B4F0; padding: 16px; margin: 20px 0; border-radius: 4px;">
+                        <h3 style="margin: 0 0 8px 0; color: #05080B; font-size: 16px;">Resumen Ficha Técnica:</h3>
+                        <ul style="margin: 0; padding-left: 20px; color: #0E1A24; font-size: 14px;">
                             <li><strong>Tipo de Proyecto:</strong> ${lead_type}</li>
                             <li><strong>Dominio Terreno:</strong> ${terreno_propio}</li>
                             <li><strong>Comuna:</strong> ${comuna || 'RM'}</li>
@@ -109,20 +109,20 @@ DATOS DEL LEAD (Meta WhatsApp Funnel)
                     </div>
 
                     <div style="text-align: center; margin: 32px 0;">
-                        <p style="font-size: 15px; color: #2d3748; font-weight: bold; margin-bottom: 12px;">Recursos Técnicos DOM Exclusivos:</p>
-                        <a href="${lead_magnet_url}" target="_blank" rel="noopener noreferrer" style="background-color: #c05621; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <p style="font-size: 15px; color: #05080B; font-weight: bold; margin-bottom: 12px;">Recursos Técnicos DOM Exclusivos:</p>
+                        <a href="${lead_magnet_url}" target="_blank" rel="noopener noreferrer" style="background-color: #00B4F0; color: #05080B; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block;">
                             Descargar Guías DOM en PDF
                         </a>
                     </div>
 
-                    <p style="font-size: 14px; color: #718096; line-height: 1.5;">
+                    <p style="font-size: 14px; color: rgba(14,26,36,0.72); line-height: 1.5;">
                         Un ejecutivo técnico de nuestro equipo te contactará directamente por teléfono o WhatsApp al <strong>${telefono || 'tu número registrado'}</strong> para agendar tu evaluación en terreno.
                     </p>
 
-                    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;">
+                    <hr style="border: none; border-top: 1px solid rgba(14,26,36,0.14); margin: 24px 0;">
 
-                    <p style="font-size: 12px; color: #a0aec0; text-align: center;">
-                        Constructora Cuatropuntas SpA · Santiago de Chile · <a href="https://www.cuatropuntas.com" style="color: #c05621; text-decoration: none;">www.cuatropuntas.com</a>
+                    <p style="font-size: 12px; color: rgba(14,26,36,0.72); text-align: center;">
+                        Constructora Cuatropuntas SpA · Santiago de Chile · <a href="https://www.cuatropuntas.com" style="color: #0E1A24; font-weight: 600; text-decoration: underline;">www.cuatropuntas.com</a>
                     </p>
                 </div>
                 `
@@ -134,20 +134,20 @@ DATOS DEL LEAD (Meta WhatsApp Funnel)
                 to: adminEmail,
                 subject: `NUEVO LEAD META WHATSAPP: ${nombre} (${comuna || 'RM'} - ${lead_type})`,
                 html: `
-                <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #fffaf0; border: 2px solid #dd6b20; border-radius: 8px;">
-                    <h2 style="color: #c05621; margin-top: 0;">ALERTA DE LEAD (Meta WhatsApp)</h2>
+                <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #FFFFFF; border: 2px solid #00B4F0; border-radius: 8px; color: #05080B;">
+                    <h2 style="color: #0E1A24; margin-top: 0;">ALERTA DE LEAD (Meta WhatsApp)</h2>
                     <p>Un prospecto acaba de superar el funnel de filtrado estricto con los siguientes datos:</p>
                     <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
-                        <tr style="background-color: #feebc8;"><td style="padding: 8px; font-weight: bold;">Nombre:</td><td style="padding: 8px;">${nombre}</td></tr>
-                        <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${email}">${email}</a></td></tr>
-                        <tr style="background-color: #feebc8;"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="https://wa.me/${(telefono || '').replace(/\D/g, '')}">${telefono}</a></td></tr>
+                        <tr style="background-color: rgba(0,180,240,0.10);"><td style="padding: 8px; font-weight: bold;">Nombre:</td><td style="padding: 8px;">${nombre}</td></tr>
+                        <tr><td style="padding: 8px; font-weight: bold;">Email:</td><td style="padding: 8px;"><a href="mailto:${email}" style="color: #0E1A24;">${email}</a></td></tr>
+                        <tr style="background-color: rgba(0,180,240,0.10);"><td style="padding: 8px; font-weight: bold;">Teléfono:</td><td style="padding: 8px;"><a href="https://wa.me/${(telefono || '').replace(/\D/g, '')}" style="color: #0E1A24;">${telefono}</a></td></tr>
                         <tr><td style="padding: 8px; font-weight: bold;">Avatar:</td><td style="padding: 8px;">${lead_type}</td></tr>
-                        <tr style="background-color: #feebc8;"><td style="padding: 8px; font-weight: bold;">Comuna RM:</td><td style="padding: 8px;">${comuna}</td></tr>
+                        <tr style="background-color: rgba(0,180,240,0.10);"><td style="padding: 8px; font-weight: bold;">Comuna RM:</td><td style="padding: 8px;">${comuna}</td></tr>
                         <tr><td style="padding: 8px; font-weight: bold;">Terreno Propio:</td><td style="padding: 8px;">${terreno_propio}</td></tr>
-                        <tr style="background-color: #feebc8;"><td style="padding: 8px; font-weight: bold;">Subsidio Adjudicado:</td><td style="padding: 8px;">${subsidio_adjudicado}</td></tr>
+                        <tr style="background-color: rgba(0,180,240,0.10);"><td style="padding: 8px; font-weight: bold;">Subsidio Adjudicado:</td><td style="padding: 8px;">${subsidio_adjudicado}</td></tr>
                         <tr><td style="padding: 8px; font-weight: bold;">Superficie:</td><td style="padding: 8px;">${area_estimada} m²</td></tr>
                     </table>
-                    <p style="margin-top: 20px; font-weight: bold; color: #2b6cb0;">Realizar contacto dentro de las próximas 2 horas para coordinar visita técnica.</p>
+                    <p style="margin-top: 20px; font-weight: bold; color: #05080B;">Realizar contacto dentro de las próximas 2 horas para coordinar visita técnica.</p>
                 </div>
                 `
             };

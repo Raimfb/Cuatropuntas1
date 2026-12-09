@@ -125,8 +125,8 @@ function generateHTMLPost(postData) {
     `).join('');
 
     const faqHTML = postData.faq ? `
-        <section class="bg-orange-50 p-6 rounded-2xl border border-orange-200 my-10 space-y-4">
-            <h3 class="text-xl font-bold text-secondary">
+        <section class="bg-secondary/10 p-6 rounded-2xl border border-secondary/35 my-10 space-y-4">
+            <h3 class="text-xl font-bold text-primary">
                 ❓ Pregunta Frecuente Relevante en Chile
             </h3>
             <div class="space-y-2">
@@ -167,9 +167,13 @@ function generateHTMLPost(postData) {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1a202c',
-                        secondary: '#c05621',
-                        accent: '#dd6b20',
+                        primary: '#0E1A24',
+                        secondary: '#00B4F0',
+                        accent: '#00B4F0',
+                        'brand-black': '#05080B',
+                        'brand-slate': '#0E1A24',
+                        'brand-cyan': '#00B4F0',
+                        'brand-white': '#FFFFFF',
                     }
                 }
             }
@@ -254,7 +258,7 @@ function generateHTMLPost(postData) {
                     </div>
                     <a href="/precios" class="text-gray-600 hover:text-primary transition-colors font-medium">Precios</a>
                     <a href="/blog/" class="text-secondary font-bold border-b-2 border-secondary pb-1">Blog</a>
-                    <a href="/#cotizador" class="bg-secondary text-white px-5 py-2.5 rounded-md font-bold hover:bg-orange-700 transition shadow-lg">Cotizar Gratis</a>
+                    <a href="/#cotizador" class="bg-secondary text-brand-black px-5 py-2.5 rounded-md font-bold hover:bg-secondary/85 transition shadow-lg">Cotizar Gratis</a>
                 </div>
                 <div class="flex items-center md:hidden">
                     <button onclick="toggleMobileMenu()" type="button" aria-label="Abrir menú de navegación" class="text-gray-700 hover:text-primary focus:outline-none p-2">
@@ -284,7 +288,7 @@ function generateHTMLPost(postData) {
             </div>
             <a href="/precios" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2 border-b border-gray-100">Precios</a>
             <a href="/blog/" onclick="toggleMobileMenu()" class="block text-secondary font-bold py-2 border-b border-gray-100">Blog</a>
-            <a href="/#cotizador" onclick="toggleMobileMenu()" class="block bg-secondary text-white text-center font-bold py-3 rounded-md shadow-md mt-4">Cotizar Gratis</a>
+            <a href="/#cotizador" onclick="toggleMobileMenu()" class="block bg-secondary text-brand-black text-center font-bold py-3 rounded-md shadow-md mt-4 hover:bg-secondary/85 transition">Cotizar Gratis</a>
         </div>
     </nav>
 
@@ -292,7 +296,7 @@ function generateHTMLPost(postData) {
     <article class="pt-32 pb-20 flex-grow">
         <header class="max-w-4xl mx-auto px-4 sm:px-6 mb-12">
             <div class="flex items-center space-x-3 text-sm font-semibold text-secondary mb-4">
-                <span class="bg-orange-100 px-3 py-1 rounded-full">${postData.category}</span>
+                <span class="bg-secondary/15 text-primary border border-secondary/30 px-3 py-1 rounded-full">${postData.category}</span>
                 <span class="text-gray-400">• ${cleanDate}</span>
                 <span class="text-gray-400">• ${postData.readTime}</span>
             </div>
@@ -316,10 +320,10 @@ function generateHTMLPost(postData) {
             <!-- Banner CTA Cotizador -->
             <div class="bg-primary text-white p-8 rounded-2xl text-center space-y-4 shadow-xl mt-12">
                 <h3 class="text-2xl font-extrabold">¿Quieres cotizar tu proyecto en Santiago?</h3>
-                <p class="text-gray-300 text-sm max-w-xl mx-auto">
+                <p class="text-white/[0.72] text-sm max-w-xl mx-auto">
                     Revisa una referencia inicial en UF y define con el equipo las variables que pueden modificar el valor de tu proyecto y su comuna.
                 </p>
-                <a href="/#cotizador" class="inline-block bg-secondary hover:bg-orange-700 text-white font-bold px-8 py-3.5 rounded-lg transition text-base">
+                <a href="/#cotizador" class="inline-block bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-8 py-3.5 rounded-lg transition text-base">
                     📊 Simular Presupuesto en Lógica UF
                 </a>
             </div>
@@ -327,9 +331,9 @@ function generateHTMLPost(postData) {
     </article>
 
     <!-- Footer -->
-    <footer class="bg-primary text-gray-400 py-12 border-t border-gray-800">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-500">
-            &copy; 2026 Constructora Cuatropuntas SpA. Todos los derechos reservados. | <a href="/blog/" class="text-secondary hover:underline">Volver al Blog</a> | <a href="/privacidad" class="text-gray-400 hover:text-white transition">Privacidad</a>
+    <footer class="bg-brand-black text-white/[0.72] py-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-white/[0.72]">
+            &copy; 2026 Constructora Cuatropuntas SpA. Todos los derechos reservados. | <a href="/blog/" class="text-secondary hover:underline">Volver al Blog</a> | <a href="/privacidad" class="text-white/[0.72] hover:text-white transition">Privacidad</a>
         </div>
     </footer>
     <script src="/navigation.js"></script>

@@ -126,7 +126,7 @@
                                 Consulta directamente a nuestros constructores sobre costos, normativas DOM o materiales.
                             </p>
                         </div>
-                        <span class="bg-orange-100 text-secondary text-xs font-bold px-3 py-1.5 rounded-full">
+                        <span class="bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold px-3 py-1.5 rounded-full">
                             ${comments.length} ${comments.length === 1 ? 'consulta' : 'consultas'}
                         </span>
                     </div>
@@ -175,9 +175,9 @@
 
         function renderGateBox() {
             return `
-                <div class="bg-orange-50/70 border border-orange-200 rounded-xl p-6 text-center space-y-5">
+                <div class="bg-secondary/10 border border-secondary/35 rounded-xl p-6 text-center space-y-5">
                     <div class="max-w-xl mx-auto">
-                        <span class="inline-block bg-orange-100 text-secondary p-2 rounded-full mb-3">🔒</span>
+                        <span class="inline-block bg-secondary/20 text-primary p-2 rounded-full mb-3">🔒</span>
                         <h4 class="text-lg font-bold text-gray-900">
                             Únete a la conversación técnica
                         </h4>
@@ -204,9 +204,9 @@
 
                     <!-- Divisor -->
                     <div class="relative flex py-2 items-center max-w-sm mx-auto">
-                        <div class="flex-grow border-t border-orange-200"></div>
+                        <div class="flex-grow border-t border-secondary/35"></div>
                         <span class="flex-shrink mx-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">o bien con tu correo</span>
-                        <div class="flex-grow border-t border-orange-200"></div>
+                        <div class="flex-grow border-t border-secondary/35"></div>
                     </div>
 
                     <!-- Formulario Alternativo Tradicional -->
@@ -225,7 +225,7 @@
                                 Acepto recibir novedades técnicas y estimaciones de costos conforme a la <a href="/privacidad" target="_blank" rel="noopener noreferrer" class="text-secondary hover:underline font-medium">Política de Privacidad</a>.
                             </label>
                         </div>
-                        <button type="submit" id="btn-manual-auth" class="w-full bg-secondary hover:bg-orange-700 text-white font-bold py-2.5 px-4 rounded-lg transition text-sm shadow-md mt-2">
+                        <button type="submit" id="btn-manual-auth" class="w-full bg-secondary hover:bg-secondary/85 text-brand-black font-bold py-2.5 px-4 rounded-lg transition text-sm shadow-md mt-2">
                             Identificarme para Comentar
                         </button>
                     </form>
@@ -236,7 +236,7 @@
         function renderAuthenticatedForm() {
             const avatarHtml = currentUser.picture 
                 ? `<img src="${currentUser.picture}" alt="${escapeHtml(currentUser.name)}" class="w-9 h-9 rounded-full border border-gray-200 object-cover">`
-                : `<div class="w-9 h-9 rounded-full bg-secondary text-white font-bold flex items-center justify-center text-sm shadow-sm">${escapeHtml(currentUser.name.charAt(0).toUpperCase())}</div>`;
+                : `<div class="w-9 h-9 rounded-full bg-secondary text-brand-black font-bold flex items-center justify-center text-sm shadow-sm">${escapeHtml(currentUser.name.charAt(0).toUpperCase())}</div>`;
 
             return `
                 <form id="comment-submit-form" class="space-y-4">
@@ -247,7 +247,7 @@
                             <div>
                                 <div class="text-sm font-bold text-primary flex items-center gap-1.5">
                                     <span>${escapeHtml(currentUser.name)}</span>
-                                    <span class="text-[11px] bg-green-100 text-green-800 font-semibold px-2 py-0.5 rounded-full">Suscrito</span>
+                                    <span class="text-[11px] bg-secondary/15 text-primary border border-secondary/30 font-semibold px-2 py-0.5 rounded-full">Suscrito</span>
                                 </div>
                                 <div class="text-xs text-gray-500">${escapeHtml(currentUser.email)}</div>
                             </div>
@@ -285,7 +285,7 @@
                             type="submit" 
                             id="btn-submit-comment" 
                             ${isSubmitting ? 'disabled' : ''} 
-                            class="bg-secondary hover:bg-orange-700 text-white font-bold py-2.5 px-6 rounded-xl transition text-sm shadow-md flex items-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}"
+                            class="bg-secondary hover:bg-secondary/85 text-brand-black font-bold py-2.5 px-6 rounded-xl transition text-sm shadow-md flex items-center gap-2 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}"
                         >
                             ${isSubmitting ? '<span class="animate-spin">⏳</span> Publicando...' : 'Publicar Consulta Técnica'}
                         </button>
@@ -298,7 +298,7 @@
             const isOfficial = (c.name || '').toLowerCase().includes('cuatropuntas') || c.auth_provider === 'official';
             const avatar = c.picture 
                 ? `<img src="${c.picture}" alt="${escapeHtml(c.name)}" class="w-10 h-10 rounded-full border border-gray-200 object-cover flex-shrink-0">`
-                : `<div class="w-10 h-10 rounded-full ${isOfficial ? 'bg-primary' : 'bg-secondary'} text-white font-bold flex items-center justify-center text-sm shadow-sm flex-shrink-0">${escapeHtml((c.name || 'C').charAt(0).toUpperCase())}</div>`;
+                : `<div class="w-10 h-10 rounded-full ${isOfficial ? 'bg-primary text-white' : 'bg-secondary text-brand-black'} font-bold flex items-center justify-center text-sm shadow-sm flex-shrink-0">${escapeHtml((c.name || 'C').charAt(0).toUpperCase())}</div>`;
 
             return `
                 <div class="bg-gray-50/70 border border-gray-100 rounded-xl p-4 sm:p-5 flex gap-4 transition hover:border-gray-200">

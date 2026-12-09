@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --brand-black: #05080B;
+  --brand-slate: #0E1A24;
+  --brand-cyan: #00B4F0;
+  --brand-white: #FFFFFF;
+  --brand-white-muted: rgba(255, 255, 255, 0.72);
+  --brand-slate-muted: rgba(14, 26, 36, 0.72);
+  --brand-border-subtle: rgba(14, 26, 36, 0.14);
+  --brand-cyan-tint: rgba(0, 180, 240, 0.12);
+  --brand-cyan-border: rgba(0, 180, 240, 0.35);
+  --brand-cyan-hover: rgba(0, 180, 240, 0.85);
+}
+
+@layer utilities {
+  header#inicio p.text-orange-200 {
+    color: var(--brand-cyan);
+  }
+}
