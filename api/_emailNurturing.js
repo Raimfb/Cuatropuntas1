@@ -25,6 +25,29 @@ const DEFAULT_MAX_BATCH = 12;
 const DEFAULT_TIME_BUDGET_MS = 6000;
 const MAX_PERMANENT_FAILURES = 2;
 
+const RESERVED_TEST_DOMAINS = new Set([
+    'ejemplo.cl',
+    'ejemplo.com',
+    'example.com',
+    'example.org',
+    'example.net',
+    'test.cl',
+    'test.com',
+    'localhost',
+    'invalid'
+]);
+const RESERVED_TEST_TLDS = ['.example', '.test', '.invalid', '.localhost'];
+
+function isReservedTestEmail(email) {
+    const norm = leadsState.normalizeEmail(email);
+    const atIdx = norm.lastIndexOf('@');
+    if (atIdx < 0) return false;
+    const domain = norm.slice(atIdx + 1).replace(/\.+$/, '');
+    if (!domain) return false;
+    if (RESERVED_TEST_DOMAINS.has(domain)) return true;
+    return RESERVED_TEST_TLDS.some(tld => domain === tld.slice(1) || domain.endsWith(tld));
+}
+
 const CAL_URL = 'https://cal.com/cuatropuntas.com/visita-tecnica';
 const COTIZADOR_URL = 'https://www.cuatropuntas.com/#cotizador';
 const WA_URL = 'https://wa.me/56927384075';
@@ -135,7 +158,7 @@ function classifyQuotedProfile(quoteRec) {
  * Consolida registros `lead:*` por email normalizado, aplica reglas de parada
  * y determina perfil exclusivo + correo pendiente (Día 3 o Día 7).
  */
-function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturingMap = new Map(), nowTs = Date.now()) {
+function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturingMap = new Map(), nowTs = Date.now(), options = {}) {
     const grouped = new Map();
 
     for (const entry of records) {
@@ -148,10 +171,16 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
         grouped.get(email).push(data);
     }
 
+    const blockTestDomains = Boolean(options && options.blockTestDomains);
     const candidates = [];
     const skipped = [];
 
     for (const [email, recs] of grouped.entries()) {
+        if (blockTestDomains && isReservedTestEmail(email)) {
+            skipped.push({ email, reason: 'TEST_DOMAIN_BLOCKED' });
+            continue;
+        }
+
         if (unsubMap.get(email)) {
             skipped.push({ email, reason: 'UNSUBSCRIBED' });
             continue;
@@ -556,7 +585,8 @@ async function runNurturingDispatch({
     nowTs = Date.now(),
     transportFactory = null,
     maxBatch = DEFAULT_MAX_BATCH,
-    timeBudgetMs = DEFAULT_TIME_BUDGET_MS
+    timeBudgetMs = DEFAULT_TIME_BUDGET_MS,
+    blockTestDomains
 } = {}) {
     if (process.env.NURTURING_ENABLED === 'false') {
         return { ok: true, skipped: true, reason: 'NURTURING_DISABLED', sent: 0, previews: [] };
@@ -584,7 +614,12 @@ async function runNurturingDispatch({
             leadsState.getNurturingStatesMap(emails)
         ]);
 
-        const { candidates, skipped } = consolidateAndClassifyLeads(records, unsubMap, nurturingMap, nowTs);
+        const shouldBlockTestDomains = blockTestDomains !== undefined
+            ? Boolean(blockTestDomains)
+            : (!dryRun && !transportFactory);
+        const { candidates, skipped } = consolidateAndClassifyLeads(records, unsubMap, nurturingMap, nowTs, {
+            blockTestDomains: shouldBlockTestDomains
+        });
         const existingNurturingMap = nurturingMap;
 
         const sentItems = [];
@@ -753,7 +788,7 @@ async function handleCronRequest(req, res) {
         body.dryRun === true ||
         body.dryRun === 'true';
 
-    const result = await runNurturingDispatch({ dryRun });
+    const result = await runNurturingDispatch({ dryRun, blockTestDomains: true });
     const status = result.ok === false ? 500 : 200;
     return res.status(status).json(result);
 }
@@ -825,6 +860,7 @@ module.exports = {
     verifyUnsubscribeToken,
     buildUnsubscribeUrl,
     isAuthorizedCronRequest,
+    isReservedTestEmail,
     classifyQuotedProfile,
     consolidateAndClassifyLeads,
     renderNurturingEmail,

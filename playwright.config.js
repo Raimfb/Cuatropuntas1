@@ -1,5 +1,18 @@
 const { defineConfig } = require('@playwright/test');
 
+// Aísla las pruebas frente a credenciales productivas heredadas del entorno local.
+for (const prodVar of [
+  'UPSTASH_REDIS_REST_URL',
+  'UPSTASH_REDIS_REST_TOKEN',
+  'KV_REST_API_URL',
+  'KV_REST_API_TOKEN',
+  'ZOHO_PASS',
+  'DRIVE_APPS_SCRIPT_URL',
+  'DRIVE_APPS_SCRIPT_SECRET',
+]) {
+  delete process.env[prodVar];
+}
+
 /**
  * Configuración Playwright del repositorio.
  *

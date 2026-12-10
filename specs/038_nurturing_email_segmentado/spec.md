@@ -1,7 +1,7 @@
 # Spec 038: Secuencia Automatizada de Nurturing por Email (3 Correos Segmentados en 4 Perfiles)
 
 **Estado:** IMPLEMENTED  
-**Última consolidación:** 2026-12-03  
+**Última consolidación:** 2026-12-10  
 **Fecha original:** 2026-11-17  
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
 **Suites de pruebas:** `tests/spec-038-email-nurturing.spec.js`, `tests/spec-038-historical-import.spec.js`  
@@ -75,6 +75,9 @@
 
 - **EARS-038-10 (Cumplimiento Comercial, Escaping HTML y SSOT):**  
   Todos los correos de Día 3 y Día 7 `SHALL` escapar HTML en datos dinámicos del lead (`nombre`, `comunaHuman`, `espacios_remodelar`, `proyectoResumen`, `email`), cumplir con tarifas netas `+IVA`, prohibición total de mencionar anillos logísticos o porcentajes territoriales (`Spec 031 (incl. ex-036)`), prohibición de sobrepromesas de habitabilidad o aprobaciones garantizadas (Spec 011 / Spec 035), uso exclusivo del WhatsApp `+56 9 2738 4075` (cero `63482439`, y sin exponer `79092027` antes de agendar en Cal.com) y enlaces canónicos (`https://www.cuatropuntas.com/#cotizador`, `https://cal.com/cuatropuntas.com/visita-tecnica`).
+
+- **EARS-038-11 (Bloqueo de Dominios Reservados / de Prueba en Producción):**  
+  `WHEN` el cron (`handleCronRequest`) o un despacho SMTP real (`!dryRun && !transportFactory`) evalúe candidatos en `api/_emailNurturing.js`, `THE` sistema `SHALL` omitir cualquier correo perteneciente a dominios reservados o de prueba (`ejemplo.cl`, `ejemplo.com`, `example.com`, `example.org`, `example.net`, `test.cl`, `test.com`, `localhost`, `invalid`, o TLDs `.example`, `.test`, `.invalid`, `.localhost`) registrando `reason: 'TEST_DOMAIN_BLOCKED'`.
 
 > **Nota de Convivencia con el Anti-Loop de Día 0 (`Spec 020 (incl. ex-022)`):**  
 > Mientras el correo transaccional de **Día 0** (`api/quote.js`) omite el botón de WhatsApp para evitar el bucle hacia el bot SDR en prospectos recién cotizados, los correos de **Día 3 y Día 7** de esta secuencia **sí ofrecen WhatsApp consultivo (`+56 9 2738 4075`)** de forma segura. Esto es posible porque el ecosistema conversacional (`Spec 037`) hidrata el estado desde Redis/KV, reconoce explícitamente `hasQuoted === true` y deriva sin loop al **Agente Asesor Consultivo** con enlace directo a Cal.com (`https://cal.com/cuatropuntas.com/visita-tecnica`).

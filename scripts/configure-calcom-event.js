@@ -8,15 +8,17 @@ const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Cargar .env.local prioritariamente, luego .env
-const envLocalPath = path.resolve(process.cwd(), '.env.local');
-const envPath = path.resolve(process.cwd(), '.env');
+function loadLocalEnvFiles() {
+  // Cargar .env.local prioritariamente, luego .env (solo en ejecución CLI)
+  const envLocalPath = path.resolve(process.cwd(), '.env.local');
+  const envPath = path.resolve(process.cwd(), '.env');
 
-if (fs.existsSync(envLocalPath)) {
-  dotenv.config({ path: envLocalPath });
-}
-if (fs.existsSync(envPath)) {
-  dotenv.config({ path: envPath });
+  if (fs.existsSync(envLocalPath)) {
+    dotenv.config({ path: envLocalPath, quiet: true });
+  }
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath, quiet: true });
+  }
 }
 
 function loadConfig(env = process.env, args = process.argv.slice(2)) {
@@ -233,6 +235,7 @@ async function syncCalcomEvent({
 }
 
 async function main() {
+  loadLocalEnvFiles();
   const config = loadConfig();
   const result = await syncCalcomEvent({
     apiKey: config.apiKey,

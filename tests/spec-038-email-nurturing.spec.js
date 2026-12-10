@@ -609,4 +609,111 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         expect(vercelCfg.rewrites.some(r => r.source === '/api/unsubscribe')).toBe(true);
         expect(vercelCfg.rewrites.some(r => r.source === '/api/nurturing-cron')).toBe(true);
     });
+
+    test('T038.8: Bloqueo de dominios reservados y de prueba en consolidación y cron de producción', async () => {
+        const leadsState = require('../lib/leads-state');
+        const {
+            DAY3_MIN_MS,
+            isReservedTestEmail,
+            consolidateAndClassifyLeads,
+            handleCronRequest
+        } = require('../api/_emailNurturing');
+
+        const blockedEmails = [
+            'carolina.soto@ejemplo.cl',
+            'mariana@ejemplo.com',
+            'carlos.soto@example.com',
+            'qa@sub.test',
+            'bot@foo.invalid'
+        ];
+        const validEmail = 'cliente@constructora-cliente.cl';
+
+        for (const em of blockedEmails) {
+            expect(isReservedTestEmail(em), `Debe detectar dominio reservado: ${em}`).toBe(true);
+        }
+        expect(isReservedTestEmail(validEmail)).toBe(false);
+
+        const now = Date.now();
+        const age80h = now - (DAY3_MIN_MS + 8 * 3600 * 1000);
+
+        const records = [
+            ...blockedEmails.map((em, idx) => ({
+                key: `lead:5697000000${idx}`,
+                data: {
+                    name: `Test ${idx}`,
+                    email: em,
+                    estado: 'COTIZADO',
+                    hasQuoted: true,
+                    tipo: 'Casa Nueva',
+                    permisosKey: 'Idea',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            })),
+            {
+                key: 'lead:56979999999',
+                data: {
+                    name: 'Cliente Real',
+                    email: validEmail,
+                    estado: 'COTIZADO',
+                    hasQuoted: true,
+                    tipo: 'Casa Nueva',
+                    permisosKey: 'Idea',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            }
+        ];
+
+        const classified = consolidateAndClassifyLeads(records, new Map(), new Map(), now, { blockTestDomains: true });
+        expect(classified.candidates.map(c => c.email)).toEqual([validEmail]);
+
+        const skippedByEmail = new Map(classified.skipped.map(s => [s.email, s.reason]));
+        for (const em of blockedEmails) {
+            expect(skippedByEmail.get(em)).toBe('TEST_DOMAIN_BLOCKED');
+        }
+
+        // Cron endpoint con dryRun=true también bloquea dominios reservados/de prueba
+        blockedEmails.forEach((em, idx) => {
+            leadsState.setLeadState(`5697000000${idx}`, {
+                name: `Test ${idx}`,
+                email: em,
+                estado: 'COTIZADO',
+                hasQuoted: true,
+                tipo: 'Casa Nueva',
+                permisosKey: 'Idea',
+                quotedAt: age80h,
+                createdAt: age80h,
+                updatedAt: age80h
+            });
+        });
+        leadsState.setLeadState('56979999999', {
+            name: 'Cliente Real',
+            email: validEmail,
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            tipo: 'Casa Nueva',
+            permisosKey: 'Idea',
+            quotedAt: age80h,
+            createdAt: age80h,
+            updatedAt: age80h
+        });
+
+        const cronRes = createMockRes();
+        await handleCronRequest({
+            method: 'GET',
+            url: '/api/nurturing-cron?dryRun=true',
+            query: { action: 'nurturing-cron', dryRun: 'true' },
+            headers: { authorization: 'Bearer test_cron_secret_038' }
+        }, cronRes);
+
+        expect(cronRes.statusCode).toBe(200);
+        expect(cronRes.body.ok).toBe(true);
+        expect(cronRes.body.dryRun).toBe(true);
+        expect(cronRes.body.eligibleCount).toBe(1);
+        expect(cronRes.body.skippedCount).toBe(blockedEmails.length);
+        expect(cronRes.body.previews.map(p => p.email)).toEqual([validEmail]);
+    });
 });

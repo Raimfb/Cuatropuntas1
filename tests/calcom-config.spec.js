@@ -225,4 +225,31 @@ test.describe('Spec 021: Automatización y Blindaje de Parámetros Operativos en
     expect(sentHeaders['cal-api-version']).toBe('2024-06-14');
     expect(sentHeaders['Authorization']).toBe('Bearer cal_live_test_key');
   });
+
+  test('T01.8: Importar configure-calcom-event.js no inyecta credenciales de .env.local en process.env', () => {
+    const keys = [
+      'UPSTASH_REDIS_REST_URL',
+      'UPSTASH_REDIS_REST_TOKEN',
+      'KV_REST_API_URL',
+      'KV_REST_API_TOKEN',
+      'ZOHO_PASS'
+    ];
+    const snapshot = Object.fromEntries(keys.map(k => [k, process.env[k]]));
+
+    try {
+      for (const k of keys) delete process.env[k];
+      delete require.cache[require.resolve(scriptPath)];
+
+      const mod = require(scriptPath);
+      expect(typeof mod.loadConfig).toBe('function');
+      expect(process.env.UPSTASH_REDIS_REST_URL).toBeUndefined();
+      expect(process.env.KV_REST_API_URL).toBeUndefined();
+      expect(process.env.ZOHO_PASS).toBeUndefined();
+    } finally {
+      for (const k of keys) {
+        if (snapshot[k] === undefined) delete process.env[k];
+        else process.env[k] = snapshot[k];
+      }
+    }
+  });
 });
