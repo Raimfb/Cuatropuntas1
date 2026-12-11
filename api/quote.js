@@ -30,29 +30,36 @@ function sanitizeNotesForPdf(raw) {
 // Coherencia Total 1:1 (AGENTS.md §7): whitelist estricta de materialidades por categoría.
 // Sin fallbacks silenciosos: una combinación fuera de matriz se rechaza con HTTP 400.
 const MATERIALIDADES_POR_CATEGORIA = {
-    'Casa Nueva': ['Metalcon', 'SIP', 'Albanileria'],
-    'Ampliacion': ['Metalcon', 'SIP', 'Albanileria'],
-    'Remodelacion': ['Metalcon', 'SIP', 'Albanileria'],
-    'Quincho': ['Madera', 'Metalcon', 'Albanileria']
+    'Casa Nueva': ['AceroGalvanizado', 'SIP', 'Albanileria'],
+    'Ampliacion': ['AceroGalvanizado', 'SIP', 'Albanileria'],
+    'Remodelacion': ['AceroGalvanizado', 'SIP', 'Albanileria'],
+    'Quincho': ['Madera', 'AceroGalvanizado', 'Albanileria']
 };
 
 const ETIQUETA_MATERIALIDAD = {
-    'Metalcon': 'Metalcom (o Metalcon)',
+    'AceroGalvanizado': 'Acero Galvanizado',
     'SIP': 'Panel SIP',
     'Albanileria': 'Albañilería',
     'Madera': 'Madera'
 };
 
 function normalizarMaterialidad(raw) {
-    const key = String(raw || '').trim().toLowerCase();
+    const key = String(raw || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\s_-]+/g, '');
     const alias = {
-        metalcom: 'Metalcon',
-        metalcon: 'Metalcon',
+        acerogalvanizado: 'AceroGalvanizado',
+        acerogalvanizadoestructural: 'AceroGalvanizado',
+        steelframe: 'AceroGalvanizado',
+        steelframing: 'AceroGalvanizado',
+        metalcom: 'AceroGalvanizado',
+        metalcon: 'AceroGalvanizado',
         sip: 'SIP',
-        'panel sip': 'SIP',
+        panelsip: 'SIP',
         albanileria: 'Albanileria',
-        'albañileria': 'Albanileria',
-        'albañilería': 'Albanileria',
         madera: 'Madera'
     };
     return alias[key] || '';
@@ -197,23 +204,24 @@ function resolveCommercialLabels({
     }
 
     // 2. Traducción de sistema según tipología
-    let sistemaComercial = sistema || 'Metalcom Estructural';
+    const sistemaNorm = normalizarMaterialidad(sistema) || sistema;
+    let sistemaComercial = sistema || 'Acero Galvanizado Estructural';
     if (isQuincho) {
-        // Quinchos: Madera y Metalcom (Acero Galvanizado) tarifan 12 UF/m²; Albañilería / Acero Estructural 15 UF/m².
+        // Quinchos: Madera y Acero Galvanizado tarifan 12 UF/m²; Albañilería / Acero Estructural 15 UF/m².
         // La etiqueta debe ser literal a lo elegido por el lead (Coherencia Total 1:1, AGENTS.md §7).
-        if (sistema === 'Madera') sistemaComercial = 'Madera';
-        else if (sistema === 'Metalcon') sistemaComercial = 'Metalcom (Acero Galvanizado)';
+        if (sistemaNorm === 'Madera') sistemaComercial = 'Madera';
+        else if (sistemaNorm === 'AceroGalvanizado') sistemaComercial = 'Acero Galvanizado';
         else sistemaComercial = 'Albañilería / Acero Estructural';
     } else if (isRemodelacion) {
-        if (sistema === 'Metalcon') sistemaComercial = 'Intervención en Tabiquería Liviana';
-        else if (sistema === 'Albanileria') sistemaComercial = 'Intervención en Muros Sólidos / Albañilería';
-        else if (sistema === 'SIP') sistemaComercial = 'Intervención Mixta';
+        if (sistemaNorm === 'AceroGalvanizado') sistemaComercial = 'Intervención en Tabiquería Liviana';
+        else if (sistemaNorm === 'Albanileria') sistemaComercial = 'Intervención en Muros Sólidos / Albañilería';
+        else if (sistemaNorm === 'SIP') sistemaComercial = 'Intervención Mixta';
     } else {
         // Casa Nueva o Ampliación
-        if (sistema === 'Metalcon') sistemaComercial = 'Metalcom Estructural';
-        else if (sistema === 'SIP') sistemaComercial = 'Panel SIP Termoacústico';
-        else if (sistema === 'Albanileria') sistemaComercial = 'Albañilería Tradicional / Hormigón';
-        else if (sistema === 'Mixto') sistemaComercial = 'Construcción Mixta';
+        if (sistemaNorm === 'AceroGalvanizado') sistemaComercial = 'Acero Galvanizado Estructural';
+        else if (sistemaNorm === 'SIP') sistemaComercial = 'Panel SIP Termoacústico';
+        else if (sistemaNorm === 'Albanileria') sistemaComercial = 'Albañilería Tradicional / Hormigón';
+        else if (sistemaNorm === 'Mixto') sistemaComercial = 'Construcción Mixta';
     }
 
     // 3. Supresión de Pisos y Proyecto Resumen
@@ -362,24 +370,25 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
         notasAlcance: []
     };
 
+    const sistemaNorm = normalizarMaterialidad(sistema) || sistema;
     let baseUFm2 = 19; // Fallback general
 
     if (isQuincho) {
-        if (sistema === 'Metalcon' || sistema === 'Madera') baseUFm2 = 12;
+        if (sistemaNorm === 'AceroGalvanizado' || sistemaNorm === 'Madera') baseUFm2 = 12;
         else baseUFm2 = 15; // Albañilería / Acero Estructural
     } else if (isRemodelacion) {
-        if (sistema === 'Metalcon') baseUFm2 = 11;
+        if (sistemaNorm === 'AceroGalvanizado') baseUFm2 = 11;
         else baseUFm2 = 13; // Albañilería / otros sistemas sólidos
     } else if (isAmpliacion || pisosNum >= 2) {
-        if (sistema === 'Metalcon') baseUFm2 = 22;
-        else if (sistema === 'SIP') baseUFm2 = 24;
-        else if (sistema === 'Mixto') baseUFm2 = 25;
+        if (sistemaNorm === 'AceroGalvanizado') baseUFm2 = 22;
+        else if (sistemaNorm === 'SIP') baseUFm2 = 24;
+        else if (sistemaNorm === 'Mixto') baseUFm2 = 25;
         else baseUFm2 = 27; // Albañilería sólida
     } else {
         // Casa Nueva (1 Piso)
-        if (sistema === 'Metalcon') baseUFm2 = 19;
-        else if (sistema === 'SIP') baseUFm2 = 21;
-        else if (sistema === 'Mixto') baseUFm2 = 23;
+        if (sistemaNorm === 'AceroGalvanizado') baseUFm2 = 19;
+        else if (sistemaNorm === 'SIP') baseUFm2 = 21;
+        else if (sistemaNorm === 'Mixto') baseUFm2 = 23;
         else baseUFm2 = 25; // Albañilería sólida
     }
 
@@ -407,10 +416,10 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
             }
         } else {
             if (areaNum <= 8) {
-                const baseRecinto = (sistema === 'Metalcon' ? 60 : 70) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
+                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 60 : 70) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
                 totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos);
             } else if (areaNum < 20) {
-                const baseRecinto = (sistema === 'Metalcon' ? 85 : 98) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
+                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 85 : 98) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
                 totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos);
             }
         }
@@ -532,7 +541,7 @@ async function persistLeadToGoogleSheets(leadData) {
 async function generatePdfBuffer(data) {
     const {
         tipo = 'Casa Nueva',
-        sistema = 'Metalcon',
+        sistema = 'AceroGalvanizado',
         terminaciones = 'Estandar',
         comuna = 'Las Condes',
         permisos = 'Idea',
@@ -790,7 +799,7 @@ async function generatePdfBuffer(data) {
 function generateEmailData(data) {
     const {
         tipo = 'Casa Nueva',
-        sistema = 'Metalcon',
+        sistema = 'AceroGalvanizado',
         terminaciones = 'Estandar',
         comuna = 'Las Condes',
         permisos = 'Idea',

@@ -4,7 +4,7 @@
 
 ## Resumen de la Empresa
 - **Nombre Legal:** Constructora Cuatropuntas SpA · **Cobertura:** Toda la Región Metropolitana (Santiago urbano, Sector Oriente, Chicureo/Colina, Pirque y cordón RM).
-- **Especialidades:** Casas nuevas llave en mano (Metalcom desde 19 UF/m², Panel SIP desde 21 UF/m², Albañilería desde 25 UF/m²), Segundos Pisos/Ampliaciones (22 / 24 / 27 UF/m²), Quinchos en obra (12 / 15 UF/m²), Remodelaciones (>25 m²: 11 / 13 UF/m²), Baño Completo (65-95 UF) y Cocina Integral (90-160 UF). Valores netos referenciales +IVA.
+- **Especialidades:** Casas nuevas llave en mano (Acero Galvanizado desde 19 UF/m², Panel SIP desde 21 UF/m², Albañilería desde 25 UF/m²), Segundos Pisos/Ampliaciones (22 / 24 / 27 UF/m²), Quinchos en obra (12 / 15 UF/m²), Remodelaciones (>25 m²: 11 / 13 UF/m²), Baño Completo (65-95 UF) y Cocina Integral (90-160 UF). Valores netos referenciales +IVA.
 - **Garantías y Normativa:** Contrato a suma alzada con itemizado detallado; garantías Art. 18 LGUC (10 años estructura, 5 instalaciones, 3 terminaciones); estándar térmico Zona 3 Art. 4.1.10 OGUC.
 - **Alcance Municipal DOM y Exclusión (SSOT):**
   - En Casas Nuevas y Ampliaciones (`Idea` +8% diseño/cálculo/DOM; `Planos` -3% cálculo/DOM), cubrimos el ciclo completo desde Permiso de Edificación hasta **Certificado de Recepción Final Definitiva** únicamente sobre lo ejecutado por Cuatropuntas según planos aprobados.

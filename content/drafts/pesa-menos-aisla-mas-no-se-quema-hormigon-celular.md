@@ -43,7 +43,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico; requiere aislación complementaria (lana mineral o SIP) para cumplir confort térmico en RM. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico; requiere aislación complementaria (lana mineral o SIP) para cumplir confort térmico en RM. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación térmica sobresaliente por su núcleo de EPS de alta densidad; montaje ultra rápido y gran rigidez estructural. |
 | Albañilería Armada / Hormigón Celular | Desde 25 UF/m² | 5 a 7 meses | Máxima solidez, inercia térmica superior, resistencia absoluta al fuego y nítida durabilidad patrimonial a largo plazo. |
 

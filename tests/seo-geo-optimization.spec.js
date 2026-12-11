@@ -226,7 +226,7 @@ test.describe('Spec 026 & Spec 028: SEO, Local GEO, AI Crawlers & IndexNow Verif
     });
 
     // Check metalcon-vs-albanileria-vs-sip.html has FAQPage
-    const metalconContent = fs.readFileSync('public/blog/posts/metalcon-vs-albanileria-vs-sip.html', 'utf8');
+    const metalconContent = fs.readFileSync('public/blog/posts/acero-galvanizado-vs-albanileria-vs-sip.html', 'utf8');
     const metalconJson = JSON.parse(metalconContent.match(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i)[1]);
     expect(metalconJson['@graph'].some(n => n['@type'] === 'FAQPage')).toBeTruthy();
 

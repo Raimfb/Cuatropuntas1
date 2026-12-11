@@ -159,10 +159,10 @@ https://www.cuatropuntas.com/blog/posts/${foundPost.slug}`}
     markdown = `# Blog Técnico de Construcción y Arquitectura Residencial en Chile
 **Constructora Cuatropuntas SpA** | Santiago, Chile | https://www.cuatropuntas.com/blog
 
-Publicaciones especializadas sobre sistemas constructivos modernos (Metalcom, Paneles SIP, Hormigón Celular, Albañilería), reglamentación térmica OGUC Zona 3 RM, tramitación de permisos de edificación en la DOM y subsidios estatales MINVU.
+Publicaciones especializadas sobre sistemas constructivos modernos (Acero Galvanizado, Paneles SIP, Hormigón Celular, Albañilería), reglamentación térmica OGUC Zona 3 RM, tramitación de permisos de edificación en la DOM y subsidios estatales MINVU.
 
 ## Categorías Temáticas
-1. **Materiales & Sistemas Constructivos:** Comparativas de costo, velocidad y aislamiento térmico entre Steel Frame (Metalcom), SIP, hormigón celular y albañilería tradicional.
+1. **Materiales & Sistemas Constructivos:** Comparativas de costo, velocidad y aislamiento térmico entre Acero Galvanizado (Steel Frame), SIP, hormigón celular y albañilería tradicional.
 2. **Guías Prácticas y Costos:** Criterios de cubicación, partidas críticas de obra, preparación de terreno y contratos a suma alzada.
 3. **Normativas y Permisos DOM:** Exigencias para ampliaciones, regularización de segundos pisos y carpetas técnicas de arquitectura y cálculo para recepción final.
 
@@ -198,7 +198,7 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 ## 1. Casas Nuevas Llave en Mano (1 Piso)
 *Incluye fundaciones (radier), estructura soportante certificada, cubierta, aislación térmica perimetral, instalaciones completas (agua, luz, alcantarillado), revestimientos y artefactos habitables.*
 
-- **Metalcom Estructural (Steel Frame):** desde **19 UF/m²** (aprox. $722.000 CLP/m²)
+- **Acero Galvanizado Estructural (Steel Frame):** desde **19 UF/m²** (aprox. $722.000 CLP/m²)
   - Rápido, sismorresistente, montaje en seco, apto para Zona 3 RM.
 - **Panel SIP:** desde **21 UF/m²** (aprox. $798.000 CLP/m²)
   - Máxima eficiencia térmica y aislación acústica continua sin puentes térmicos.
@@ -210,14 +210,14 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 ## 2. Segundos Pisos y Ampliaciones
 *Montaje rápido en seco planificado para minimizar tiempos de obra e impacto en la rutina diaria, bajo protocolos de faena limpia y coordinación por etapas.*
 
-- **Metalcom Estructural:** desde **22 UF/m²**
+- **Acero Galvanizado Estructural:** desde **22 UF/m²**
 - **Panel SIP Certificado:** desde **24 UF/m²**
 - **Albañilería / Mixto:** desde **27 UF/m²**
 
 ---
 
 ## 3. Quinchos y Terrazas de Alto Estándar
-- **Madera o Metalcom (Acero Galvanizado):** desde **12 UF/m²**
+- **Madera o Acero Galvanizado:** desde **12 UF/m²**
 - **Albañilería / Acero Estructural:** desde **15 UF/m²**
 
 ### Alcance Base Incluido (Tarifa Paramétrica):
@@ -237,7 +237,7 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 ---
 
 ## 4. Remodelaciones Integrales (>25 m²)
-- **Remodelación Ligera (Metalcom / Tabiquería):** desde **11 UF/m²**
+- **Remodelación Ligera (Acero Galvanizado / Tabiquería):** desde **11 UF/m²**
 - **Remodelación Sólida (Albañilería / Muros Estructurales):** desde **13 UF/m²**
 
 ---
@@ -325,17 +325,17 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
 
 ## Catálogo de Servicios y Tarifas Base (Netas +IVA)
 - **Casas Nuevas Llave en Mano (1 Piso):**
-  - Metalcom Estructural: desde 19 UF/m²
+  - Acero Galvanizado Estructural: desde 19 UF/m²
   - Panel SIP: desde 21 UF/m²
   - Albañilería Armada / Mixto: desde 25 UF/m²
 - **Segundos Pisos y Ampliaciones:**
-  - Metalcom: desde 22 UF/m²
+  - Acero Galvanizado: desde 22 UF/m²
   - Panel SIP: desde 24 UF/m²
   - Albañilería: desde 27 UF/m²
 - **Quinchos y Terrazas de Alto Estándar:**
-  - Madera o Metalcom (Acero Galvanizado): desde 12 UF/m²
+  - Madera o Acero Galvanizado: desde 12 UF/m²
   - Albañilería / Acero Estructural: desde 15 UF/m²
-- **Remodelaciones Integrales (>25 m²):** Ligera Metalcom desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²
+- **Remodelaciones Integrales (>25 m²):** Ligera Acero Galvanizado desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²
 - **Recintos Húmedos:** Baño completo (65-95 UF), Cocina integral (90-160 UF)
 - **Factores de Presupuesto (Netos +IVA):**
   - **Condiciones de Obra y Emplazamiento RM:** Valores estimativos calculados según tipo de obra, condiciones del terreno, valor del suelo y lejanía de la urbe de Santiago; el presupuesto definitivo a suma alzada se revisa personalmente en la visita a terreno.

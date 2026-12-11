@@ -23,7 +23,7 @@ faq:
 
 Decidir sumar metros cuadrados a la casa es uno de los hitos más emocionantes para cualquier familia en la Región Metropolitana. Ya sea porque la familia creció, necesitas un home office funcional o simplemente buscas la comodidad de una cocina más amplia, el impulso natural es contratar a un maestro o constructor e iniciar los trabajos de inmediato. 
 
-Sin embargo, en Constructora Cuatropuntas SpA nos encontramos semanalmente con propietarios que cometieron el error de construir al margen de la ley urbana. Levantaron un segundo piso con perfiles de acero galvanizado Metalcom o cerraron una terraza con paneles SIP de alta densidad, pero omitieron un paso vital: el ingreso del expediente a la Dirección de Obras Municipales (DOM) correspondiente.
+Sin embargo, en Constructora Cuatropuntas SpA nos encontramos semanalmente con propietarios que cometieron el error de construir al margen de la ley urbana. Levantaron un segundo piso con perfiles de acero galvanizado o cerraron una terraza con paneles SIP de alta densidad, pero omitieron un paso vital: el ingreso del expediente a la Dirección de Obras Municipales (DOM) correspondiente.
 
 Existe la falsa creencia de que "lo que está dentro de mi cerco perimetral es intocable" o que el municipio nunca se enterará si techas el patio trasero. La realidad operativa del mercado inmobiliario y bancario en Chile es implacable. Cuando decides vender, o cuando necesitas un refinanciamiento hipotecario, la DOM, el Conservador de Bienes Raíces y los tasadores de los bancos operan bajo un principio estricto: **lo que no tiene Recepción Final, ante la ley chilena, simplemente no existe.**
 
@@ -44,7 +44,7 @@ Por normativa, las instituciones financieras castigan severamente o directamente
 En el rubro de la construcción habitacional, regularizar no es un mero trámite administrativo engorroso; es una valorización directa de tu activo financiero más importante. Una propiedad con el 100% de su superficie regularizada bajo la Ordenanza General de Urbanismo y Construcciones (OGUC) transmite seguridad jurídica inmediata al mercado.
 
 Además, hay un factor técnico que los propietarios suelen pasar por alto. Al iniciar un proceso de regularización con una empresa constructora formal, un arquitecto e ingeniero civil revisará que tus ampliaciones cumplan con las normas mínimas de habitabilidad:
-- **Aislación térmica (Zona 3 RM):** Verificar que los muros perimetrales, ya sea con tabiquería Metalcom o paneles SIP con núcleo EPS, cuenten con la resistencia térmica exigida para evitar condensación y garantizar eficiencia energética.
+- **Aislación térmica (Zona 3 RM):** Verificar que los muros perimetrales, ya sea con tabiquería en Acero Galvanizado o paneles SIP con núcleo EPS, cuenten con la resistencia térmica exigida para evitar condensación y garantizar eficiencia energética.
 - **Instalaciones eléctricas y de gas:** Asegurar que los empalmes y tableros cuenten con su respectiva certificación SEC TE1.
 - **Estructura y fundaciones:** Validar que los radieres de hormigón y los elementos estructurales soporten adecuadamente las cargas gravitacionales y sísmicas del sector.
 
@@ -52,11 +52,11 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 22 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones en altura (segundos pisos). |
+| Acero Galvanizado Estructural | Desde 22 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones en altura (segundos pisos). |
 | Panel SIP (EPS) | Desde 24 UF/m² | 3 a 5 meses | Máxima aislación térmica integrada, rapidez de montaje y envolvente térmica continua sin puentes térmicos. |
 | Albañilería Armada | Desde 27 UF/m² | 5 a 7 meses | Alta inercia térmica, robustez tradicional y máxima resistencia acústica y al fuego. |
 
-> **Regla técnica de obra:** Toda ampliación que se someta a un proceso de regularización ante la DOM (por ejemplo, bajo la Ley de Copropiedad o leyes especiales de regularización como la Ley 20.898) debe ser tasada y firmada por un profesional competente (Arquitecto o Ingeniero Civil). Intentar saltarse los cálculos estructurales en ampliaciones de segundos pisos con Metalcom o albañilería expone a la familia a rechazos municipales y riesgos sísmicos severos.
+> **Regla técnica de obra:** Toda ampliación que se someta a un proceso de regularización ante la DOM (por ejemplo, bajo la Ley de Copropiedad o leyes especiales de regularización como la Ley 20.898) debe ser tasada y firmada por un profesional competente (Arquitecto o Ingeniero Civil). Intentar saltarse los cálculos estructurales en ampliaciones de segundos pisos con Acero Galvanizado o albañilería expone a la familia a rechazos municipales y riesgos sísmicos severos.
 
 ## Pasos para transformar tu ampliación irregular en un activo seguro
 

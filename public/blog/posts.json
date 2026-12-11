@@ -30,7 +30,7 @@
       "Casas de 30 m2",
       "Estilo Mediterráneo",
       "Costo de Materiales",
-      "Metalcom",
+      "Acero Galvanizado",
       "Paneles SIP"
     ]
   },
@@ -64,7 +64,7 @@
     "tags": [
       "Ampliaciones Santiago",
       "Faena Limpia",
-      "Metalcom",
+      "Acero Galvanizado",
       "Paneles SIP",
       "Arquitectura Residencial"
     ]
@@ -116,7 +116,7 @@
     "tags": [
       "Construcción en Seco",
       "Eficiencia Térmica",
-      "Metalcom",
+      "Acero Galvanizado",
       "Paneles SIP"
     ]
   },
@@ -141,7 +141,7 @@
     "id": "verdad-kits-prefabricados-madera-santiago",
     "slug": "verdad-kits-prefabricados-madera-santiago",
     "title": "La VERDAD Sobre Los Kits Prefabricados de Madera: Lo Que Nadie Te Dice en Santiago",
-    "excerpt": "Descubre los costos ocultos, problemas de humedad y desafíos normativos ante la DOM de los kits de madera en la Región Metropolitana, y conoce las alternativas inteligentes en Metalcom y paneles SIP.",
+    "excerpt": "Descubre los costos ocultos, problemas de humedad y desafíos normativos ante la DOM de los kits de madera en la Región Metropolitana, y conoce las alternativas inteligentes en Acero Galvanizado y paneles SIP.",
     "category": "Materiales & Sistemas",
     "date": "2026-10-09",
     "readTime": "7 min de lectura",
@@ -150,7 +150,7 @@
     "tags": [
       "Kits Prefabricados",
       "Madera",
-      "Metalcom",
+      "Acero Galvanizado",
       "Paneles SIP",
       "Permiso DOM"
     ]
@@ -168,7 +168,7 @@
     "tags": [
       "casas chinas",
       "prefabricadas chile",
-      "metalcom",
+      "acero galvanizado",
       "paneles sip",
       "normativas dom"
     ]
@@ -191,18 +191,17 @@
     ]
   },
   {
-    "id": "vale-la-pena-construir-con-acero-galvanizado-metalcom",
-    "slug": "vale-la-pena-construir-con-acero-galvanizado-metalcom",
-    "title": "Vale la Pena Construir con Acero Galvanizado: La Verdad sobre el Steel Frame y Metalcom en Santiago",
-    "excerpt": "Descubre por qué el acero galvanizado Metalcom se ha convertido en la solución inteligente para construir casas y ampliaciones en Santiago, derribando mitos sobre su durabilidad, aislación y costos.",
+    "id": "vale-la-pena-construir-con-acero-galvanizado",
+    "slug": "vale-la-pena-construir-con-acero-galvanizado",
+    "title": "Vale la Pena Construir con Acero Galvanizado: La Verdad sobre el Steel Frame en Santiago",
+    "excerpt": "Descubre por qué el acero galvanizado se ha convertido en la solución inteligente para construir casas y ampliaciones en Santiago, derribando mitos sobre su durabilidad, aislación y costos.",
     "category": "Materiales & Sistemas",
     "date": "2026-09-18",
     "readTime": "7 min de lectura",
-    "image": "/blog/images/vale-la-pena-construir-con-acero-galvanizado-metalcom.webp",
+    "image": "/blog/images/vale-la-pena-construir-con-acero-galvanizado.webp",
     "author": "Equipo Técnico Cuatropuntas",
     "tags": [
       "Acero Galvanizado",
-      "Metalcom",
       "Steel Framing",
       "Construcción Santiago",
       "Ampliaciones"
@@ -334,7 +333,7 @@
     "id": "guia-precios-construccion-chile",
     "slug": "guia-precios-construccion-chile",
     "title": "¿Cuánto cuesta construir una casa en Chile en 2026? Guía completa de precios UF/m²",
-    "excerpt": "Descubre los costos reales por metro cuadrado según el sistema constructivo (Metalcon, SIP, Albañilería), factores de la Región Metropolitana y cómo presupuestar tu obra sin sobrecostos.",
+    "excerpt": "Descubre los costos reales por metro cuadrado según el sistema constructivo (Acero Galvanizado, SIP, Albañilería), factores de la Región Metropolitana y cómo presupuestar tu obra sin sobrecostos.",
     "category": "Precios & Cotización",
     "date": "2026-08-07",
     "readTime": "6 min de lectura",
@@ -343,7 +342,7 @@
     "tags": [
       "Precios UF m2",
       "Construcción Chile",
-      "Albañilería vs Metalcon",
+      "Albañilería vs Acero Galvanizado",
       "Presupuesto Casa"
     ]
   },
@@ -365,9 +364,9 @@
     ]
   },
   {
-    "id": "metalcon-vs-albanileria-vs-sip",
-    "slug": "metalcon-vs-albanileria-vs-sip",
-    "title": "Metalcon vs Albañilería vs Panel SIP: Comparativa técnica de costos y velocidad en Chile",
+    "id": "acero-galvanizado-vs-albanileria-vs-sip",
+    "slug": "acero-galvanizado-vs-albanileria-vs-sip",
+    "title": "Acero Galvanizado vs Albañilería vs Panel SIP: Comparativa técnica de costos y velocidad en Chile",
     "excerpt": "Analizamos en detalle la resistencia sísmica, aislación térmica (Zona 3 RM), velocidad de montaje y costos por m² de los tres sistemas constructivos más usados en la Región Metropolitana.",
     "category": "Materiales & Sistemas",
     "date": "2026-08-04",
@@ -375,7 +374,7 @@
     "image": "/blog_comparativa_sistemas.jpg",
     "author": "Ingeniería Cuatropuntas",
     "tags": [
-      "Metalcon Cintac",
+      "Acero Galvanizado",
       "Panel SIP Chile",
       "Albañilería Confinada",
       "Aislación Térmica NCh"

@@ -17,7 +17,7 @@ faq:
   - question: "¿Qué requisitos debe cumplir el terreno para construir con el subsidio DS1 en Santiago?"
     answer: "El terreno debe contar con título de dominio inscrito a nombre del postulante en el Conservador de Bienes Raíces (CBR), tener Rol individual propio ante el SII, contar con Certificado de Informaciones Previas (CIP) emitido por la DOM y disponer de certificados de factibilidad de agua potable, alcantarillado y electricidad."
   - question: "¿Cuánto cubre el subsidio DS1 y cómo se complementa para edificar una casa llave en mano?"
-    answer: "El subsidio DS1 en modalidad sitio propio aporta entre 600 y 950 UF según el tramo y la comuna de la Región Metropolitana. Este aporte estatal se complementa con el ahorro mínimo exigido y capital propio o crédito de enlace para cubrir los costos reales de edificación, que van desde 19 UF/m² en Metalcom hasta 25 UF/m² en albañilería."
+    answer: "El subsidio DS1 en modalidad sitio propio aporta entre 600 y 950 UF según el tramo y la comuna de la Región Metropolitana. Este aporte estatal se complementa con el ahorro mínimo exigido y capital propio o crédito de enlace para cubrir los costos reales de edificación, que van desde 19 UF/m² en Acero Galvanizado hasta 25 UF/m² en albañilería."
   - question: "¿Quién gestiona el Permiso de Edificación y la Recepción Final municipal?"
     answer: "La constructora y su equipo de arquitectura e ingeniería se encargan de elaborar y firmar el legajo técnico completo (planos de arquitectura, cálculo de ingeniería estructural según norma sísmica NCh433, proyecto sanitario e inscripción eléctrica SEC TE1), gestionando el Permiso de Edificación y la Recepción Definitiva ante la DOM."
 ---
@@ -54,7 +54,7 @@ Una vivienda financiada con subsidio MINVU debe garantizar durabilidad, eficienc
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Promedio | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente aislación térmica con lanas y montaje rápido |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente aislación térmica con lanas y montaje rápido |
 | Panel SIP / Covintec | Desde 21 UF/m² | 3 a 5 meses | Muy alta hermeticidad y aislación termoacústica |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Alta inercia térmica, solidez tradicional y resistencia |
 
@@ -63,6 +63,6 @@ Una vivienda financiada con subsidio MINVU debe garantizar durabilidad, eficienc
 ## 4. Cronograma Típico de Construcción Llave en Mano
 
 1. **Mes 1: Topografía y Trazado:** Movimiento de tierras, excavaciones y vaciado de fundaciones corridas con radier de hormigón H-20 impermeabilizado.
-2. **Mes 2: Montaje Estructural:** Levantamiento de tabiques perimetrales en Metalcom o muros de ladrillo fiscal/bloque armado, e instalación de cerchas de techumbre.
+2. **Mes 2: Montaje Estructural:** Levantamiento de tabiques perimetrales en Acero Galvanizado o muros de ladrillo fiscal/bloque armado, e instalación de cerchas de techumbre.
 3. **Mes 3: Redes e Instalaciones:** Tendido de cañerías sanitarias, cableado eléctrico ignífugo, instalación de lanas térmicas y placas de yeso-cartón.
 4. **Mes 4: Terminaciones y Recepción Final:** Colocación de revestimientos cerámicos, artefactos sanitarios, puertas, ventanas termopanel y tramitación de la Recepción Definitiva en la DOM para la entrega formal de llaves.

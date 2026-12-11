@@ -16,7 +16,7 @@ tags:
 faq:
   - question: "¿Qué exige el Art. 4.1.10 de la OGUC para viviendas en Santiago (Zona 3 RM)?"
     answer: "Exige que la envolvente cumpla valores máximos de transmitancia térmica (U) y mínimos de resistencia (R100): en techumbre U <= 0.38 W/m²K (R100 >= 260), aislación continua en muros y control riguroso del porcentaje de acristalamiento en ventanas."
-  - question: "¿El precio base de 19 UF/m² en Metalcom incluye la aislación legal para la DOM?"
+  - question: "¿El precio base de 19 UF/m² en Acero Galvanizado incluye la aislación legal para la DOM?"
     answer: "Sí. En Cuatropuntas garantizamos que el valor base de 19 UF/m² +IVA en casas nuevas incluye el 100% de la aislación reglamentaria exigida por la DOM para emitir la Recepción Final sin sobrecostos sorpresa."
   - question: "¿Por qué la Dirección de Obras Municipales rechaza expedientes con aislación antigua?"
     answer: "Porque las fiscalizaciones bajo la Ley 21.305 exigen memoria de cálculo térmico firmada por profesional competente y constatación en obra de barrera de vapor continua y espesores certificados sin puentes térmicos."
@@ -57,17 +57,17 @@ Nuestros ingenieros y arquitectos en Cuatropuntas revisan semanalmente proyectos
 2. **Puentes Térmicos en Perfiles de Acero:** El acero galvanizado conduce el calor rápidamente. Si no se aísla adecuadamente el alma y las soleras del tabique, la DOM no aprueba la memoria de cálculo térmico.
 3. **Falta de Certificación de Materiales:** La DOM exige certificados oficiales DICTUC, IDIEM o del fabricante que acrediten la densidad y conductividad térmica ($\lambda$) de las lanas o paneles instalados.
 
-## 3. Comparativa de Tecnologías: Metalcom vs. Panel SIP vs. EIFS
+## 3. Comparativa de Tecnologías: Acero Galvanizado vs. Panel SIP vs. EIFS
 
 Para responder a las exigencias normativas, en Cuatropuntas desarrollamos soluciones de ingeniería adaptadas a cada necesidad:
 
 | Sistema Constructivo | Desempeño Térmico | Aislación Acústica | Recepción DOM | Inversión Referencial |
 | :--- | :--- | :--- | :--- | :--- |
-| **Metalcom Normativo** | R100 &ge; 260 techumbre, lanas en muros | Confort estándar | Cumple 100% Art. 4.1.10 | Desde **19 UF/m² +IVA** |
+| **Acero Galvanizado Normativo** | R100 &ge; 260 techumbre, lanas en muros | Confort estándar | Cumple 100% Art. 4.1.10 | Desde **19 UF/m² +IVA** |
 | **Panel SIP Estructural** | Envolvente continua sin puentes | Confort elevado | Supera norma ampliamente | Desde **21 UF/m² +IVA** |
-| **Metalcom + Sistema EIFS** | Aislamiento exterior continuo de alta densidad | Confort acústico premium | Apto Calificación CEV | Desde **26 UF/m² +IVA** |
+| **Acero Galvanizado + Sistema EIFS** | Aislamiento exterior continuo de alta densidad | Confort acústico premium | Apto Calificación CEV | Desde **26 UF/m² +IVA** |
 
-- **Metalcom Estructural (Económico y Confiable):** Permite incorporar lana mineral de 100 mm en techumbre y 50 mm en tabiquerías con barrera de vapor de polietileno de 0.1 mm. Es la fórmula más eficiente para cumplir el estándar legal llave en mano al precio base más accesible.
+- **Acero Galvanizado Estructural (Económico y Confiable):** Permite incorporar lana mineral de 100 mm en techumbre y 50 mm en tabiquerías con barrera de vapor de polietileno de 0.1 mm. Es la fórmula más eficiente para cumplir el estándar legal llave en mano al precio base más accesible.
 - **Panel SIP (Alta Eficiencia Integrada):** Al encapsular poliestireno expandido de alta densidad (15 kg/m³) entre tableros OSB estructurales, genera una envolvente sin puentes térmicos que reduce notablemente el gasto en climatización.
 - **Sistema EIFS (Estándar Europeo):** Consiste en fijar planchas de poliestireno de alta densidad por la cara exterior del muro, rematadas con malla de fibra de vidrio y elastomérico. Elimina el 100% de los puentes térmicos en soleras y perfiles.
 

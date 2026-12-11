@@ -68,7 +68,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
 
     test('T037.3 (Capa 3 - Tools Internas y MCP): Cálculo paramétrico seguro sin fugas y consultar_subsidio_minvu en POST /api/mcp', async () => {
         const { executeParametricQuoteTool } = require('../lib/knowledge-retriever');
-        const quoteResult = executeParametricQuoteTool('Quiero cotizar una casa nueva de 100 m2 en metalcom en Las Condes desde cero');
+        const quoteResult = executeParametricQuoteTool('Quiero cotizar una casa nueva de 100 m2 en acero galvanizado en Las Condes desde cero');
 
         expect(quoteResult.calculated).toBe(true);
         expect(quoteResult.areaNum).toBe(100);

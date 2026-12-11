@@ -10,7 +10,7 @@ test.describe('Spec 027: Facebook Auto-Publisher (Estilo Radio Bío Bío) Tests'
   const samplePost = {
     slug: 'guia-precios-construccion-chile',
     title: '¿Cuánto cuesta construir una casa en Chile en 2026? Precios UF/m² — Cuatropuntas',
-    excerpt: 'Guía detallada de valores UF/m² en Chile para 2026. Analizamos costos de construcción en Albañilería, Metalcon y Panel SIP.',
+    excerpt: 'Guía detallada de valores UF/m² en Chile para 2026. Analizamos costos de construcción en Albañilería, Acero Galvanizado y Panel SIP.',
     image: '/casa_solida_moderna_1770071499659.webp'
   };
 

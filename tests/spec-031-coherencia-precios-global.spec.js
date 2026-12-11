@@ -46,11 +46,11 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
 
         // 3. POST tools/call across all 5 rings + DOM stages
         const cases = [
-            { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '2052 UF', raised: false },
-            { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Pirque', permisos: 'Idea' }, expectedUF: '2093 UF', raised: true },
-            { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Buin', permisos: 'Idea' }, expectedUF: '2216 UF', raised: true },
-            { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Chicureo', permisos: 'Idea' }, expectedUF: '2421 UF', raised: true },
-            { args: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Las Condes', permisos: 'Idea' }, expectedUF: '2503 UF', raised: true },
+            { args: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '2052 UF', raised: false },
+            { args: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Pirque', permisos: 'Idea' }, expectedUF: '2093 UF', raised: true },
+            { args: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Buin', permisos: 'Idea' }, expectedUF: '2216 UF', raised: true },
+            { args: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Chicureo', permisos: 'Idea' }, expectedUF: '2421 UF', raised: true },
+            { args: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Las Condes', permisos: 'Idea' }, expectedUF: '2503 UF', raised: true },
             { args: { metros_cuadrados: 60, materialidad: 'sip', tipo_proyecto: 'segundo_piso', comuna: 'Puente Alto', permisos: 'Planos' }, expectedUF: '1397 UF', raised: false },
             { args: { metros_cuadrados: 25, materialidad: 'albanileria', tipo_proyecto: 'quincho', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '405 UF', raised: false },
             { args: { metros_cuadrados: 50, materialidad: 'albanileria', tipo_proyecto: 'remodelacion', comuna: 'Puente Alto', permisos: 'Idea' }, expectedUF: '650 UF', raised: false }
@@ -93,9 +93,9 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(preciosHtml).toContain('65 a 95 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
         expect(preciosHtml).toContain('90 a 160 UF<span class="text-sm font-normal text-gray-500">/recinto +IVA</span>');
 
-        // WebMCP en precios.html sincronizado (quincho madera/metalcom 12 y albanileria 15, sin SIP)
-        expect(preciosHtml).toContain('quincho: { madera: 12, metalcom: 12, albanileria: 15 }');
-        expect(preciosHtml).toContain('remodelacion: { metalcom: 11, sip: 13, albanileria: 13 }');
+        // WebMCP en precios.html sincronizado (quincho madera/acero_galvanizado 12 y albanileria 15, sin SIP)
+        expect(preciosHtml).toContain('quincho: { madera: 12, acero_galvanizado: 12, albanileria: 15 }');
+        expect(preciosHtml).toContain('remodelacion: { acero_galvanizado: 11, sip: 13, albanileria: 13 }');
         expect(preciosHtml).toContain('nota_condiciones:');
 
         // index.html checks
@@ -182,7 +182,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(preciosMd).toContain('+8% (`1.08`)');
 
         const defaultMd = fetchMd({});
-        expect(defaultMd).toContain('Ligera Metalcom desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²');
+        expect(defaultMd).toContain('Ligera Acero Galvanizado desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²');
         expect(defaultMd).toContain('Condiciones de Obra y Emplazamiento RM');
         expect(defaultMd).not.toContain('5 Anillos Logísticos RM');
         expect(defaultMd).toContain('**+8%** por etapa desde cero');
@@ -227,7 +227,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(curateSrc).toContain('+8% desde cero');
     });
 
-    test('T031.6: Catálogo cerrado — sin paneles alternativos y quinchos solo Metalcom 12 / Albañilería 15', async () => {
+    test('T031.6: Catálogo cerrado — sin paneles alternativos, sin marcas registradas Metalcom/Metalcon/Cintac y quinchos Acero Galvanizado 12 / Albañilería 15', async () => {
         const forbidden = /covintec/i;
         const commercialSurfaces = [
             'AGENTS.md',
@@ -253,7 +253,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(wizardSrc).not.toContain('Estructura Mixta con Cubierta Termoaislada');
 
         const preciosHtml = fs.readFileSync(path.join(baseDir, 'public', 'precios.html'), 'utf8');
-        expect(preciosHtml).toContain('quincho: { madera: 12, metalcom: 12, albanileria: 15 }');
+        expect(preciosHtml).toContain('quincho: { madera: 12, acero_galvanizado: 12, albanileria: 15 }');
         expect(preciosHtml).not.toMatch(/sip:\s*14/);
 
         // SDR: regla de catálogo cerrado, sin quinchos en Panel SIP
@@ -261,6 +261,51 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         expect(waSrc).toContain('Catálogo Cerrado de Sistemas (Regla Prohibida)');
         expect(waSrc).toContain('NO se ofrece en quinchos');
         expect(waSrc).not.toMatch(/14 UF\/m² \+IVA quinchos/);
+
+        // Guardrail permanente: cero ocurrencias de marcas registradas Metalcom / Metalcon / Cintac en superficies comerciales, blog y agénticas
+        const FORBIDDEN_TRADEMARK_RE = /metalco[mn]|cintac/i;
+        const collectFiles = (dir, extFilter) => {
+            const fullDir = path.join(baseDir, dir);
+            if (!fs.existsSync(fullDir)) return [];
+            const results = [];
+            for (const entry of fs.readdirSync(fullDir, { withFileTypes: true })) {
+                const rel = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    results.push(...collectFiles(rel, extFilter));
+                } else if (!extFilter || extFilter.some((ext) => entry.name.endsWith(ext))) {
+                    results.push(rel);
+                }
+            }
+            return results;
+        };
+        const staticSurfaces = [
+            'AGENTS.md',
+            'whatsapp_meta_funnel.md',
+            'api/markdown.js',
+            'api/chat.js',
+            'api/notify.js',
+            'api/_emailNurturing.js',
+            'lib/whatsapp-ai.js',
+            'lib/agent-consultor.js',
+            'public/index.html',
+            'public/precios.html',
+            'public/quote-wizard.js',
+            'public/subsidio-minvu-sitio-propio.html',
+            'public/llms.txt',
+            'public/llms-full.txt',
+            'public/blog/index.html',
+            'public/blog/posts.json',
+            'public/sitemap.xml',
+            'content/evergreen-topics.json',
+            ...collectFiles('public/servicios', ['.html']),
+            ...collectFiles('public/.well-known', ['.json', '.md', 'oauth-authorization-server']),
+            ...collectFiles('public/blog/posts', ['.html']),
+            ...collectFiles('content/drafts', ['.md'])
+        ];
+        for (const relPath of staticSurfaces) {
+            const content = fs.readFileSync(path.join(baseDir, relPath), 'utf8');
+            expect(content, `${relPath} no debe mencionar Metalcom/Metalcon/Cintac`).not.toMatch(FORBIDDEN_TRADEMARK_RE);
+        }
     });
 
 });

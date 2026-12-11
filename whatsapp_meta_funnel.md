@@ -99,7 +99,7 @@ flowchart TD
 
 #### Paso 2.1: Filtro de Terreno y Localización
 > **Bot Meta**:
-> "Excelente. En Cuatropuntas desarrollamos proyectos de casas nuevas, segundos pisos y remodelaciones desde **19 UF/m² (llave en mano en Metalcom)**, **21 UF/m² en Panel SIP** y **25 UF/m² en Albañilería**, valores netos +IVA.
+> "Excelente. En Cuatropuntas desarrollamos proyectos de casas nuevas, segundos pisos y remodelaciones desde **19 UF/m² (llave en mano en Acero Galvanizado)**, **21 UF/m² en Panel SIP** y **25 UF/m² en Albañilería**, valores netos +IVA.
 > 
 > Para evaluar la factibilidad de tu proyecto, indícanos:
 > 1. **¿En qué comuna de la RM se construirá la obra?**
@@ -149,7 +149,7 @@ Al recibir los 3 datos, el Bot de Meta despacha una solicitud `POST` al endpoint
   "terreno_propio": "Sí",
   "subsidio_adjudicado": "Sí",
   "area_estimada": 80,
-  "sistema_preferido": "Metalcom / SIP / Albañilería",
+  "sistema_preferido": "Acero Galvanizado / SIP / Albañilería",
   "lead_magnet_url": "https://www.cuatropuntas.com/#guias-dom"
 }
 ```

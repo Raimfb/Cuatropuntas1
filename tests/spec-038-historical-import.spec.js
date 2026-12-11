@@ -297,7 +297,8 @@ test.describe('Spec 038 Historical Leads CLI Importer', () => {
                 guiasDescargadas: ['permiso-edificacion'],
                 sourcePage: '/blog',
                 hasQuoted: true,
-                sistemaComercial: 'Metalcom Estructural'
+                sistema: 'AceroGalvanizado',
+                sistemaComercial: 'Acero Galvanizado Estructural'
             });
             expect(dryByEmail.get('upgrade@ejemplo.cl').payload.proyectoResumen).toContain('2º Piso');
 

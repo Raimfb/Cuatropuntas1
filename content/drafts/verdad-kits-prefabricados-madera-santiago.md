@@ -1,7 +1,7 @@
 ---
 title: "La VERDAD Sobre Los Kits Prefabricados de Madera: Lo Que Nadie Te Dice en Santiago"
 slug: "verdad-kits-prefabricados-madera-santiago"
-excerpt: "Descubre los costos ocultos, problemas de humedad y desafíos normativos ante la DOM de los kits de madera en la Región Metropolitana, y conoce las alternativas inteligentes en Metalcom y paneles SIP."
+excerpt: "Descubre los costos ocultos, problemas de humedad y desafíos normativos ante la DOM de los kits de madera en la Región Metropolitana, y conoce las alternativas inteligentes en Acero Galvanizado y paneles SIP."
 category: "Materiales & Sistemas"
 date: "2026-10-09"
 author: "Equipo Técnico Cuatropuntas"
@@ -10,7 +10,7 @@ readTime: "7 min de lectura"
 tags:
   - Kits Prefabricados
   - Madera
-  - Metalcom
+  - Acero Galvanizado
   - Paneles SIP
   - Permiso DOM
 faq:
@@ -41,7 +41,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente inercia sísmica, cero riesgo de plagas, fácil cumplimiento de norma térmica con lana de vidrio y EIFS. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente inercia sísmica, cero riesgo de plagas, fácil cumplimiento de norma térmica con lana de vidrio y EIFS. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación continua inigualable (núcleo EPS), máxima velocidad de montaje y gran rigidez estructural ante sismos. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Solidez tradicional, alta aislación acústica e inercia térmica, ideal para viviendas definitivas de primer piso. |
 
@@ -49,9 +49,9 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 ## ¿Por qué elegir sistemas industrializados de ingeniería en lugar de kits de madera tradicionales?
 
-Si tu objetivo es vivir con tranquilidad, sin filtraciones de agua en invierno, sin deformaciones en los tabiques y con la certeza jurídica de contar con todos tus papeles al día en la municipalidad, la elección de sistemas constructivos basados en acero galvanizado Metalcom o paneles SIP (Structural Insulated Panels) supera por completo al tradicional kit de madera.
+Si tu objetivo es vivir con tranquilidad, sin filtraciones de agua en invierno, sin deformaciones en los tabiques y con la certeza jurídica de contar con todos tus papeles al día en la municipalidad, la elección de sistemas constructivos basados en acero galvanizado o paneles SIP (Structural Insulated Panels) supera por completo al tradicional kit de madera.
 
-El acero galvanizado Cintac no se arquea, no se pudre, es 100% inmune a termitas y mantiene escuadras perfectas durante décadas. Por su parte, los paneles SIP con núcleo de poliestireno expandido (EPS) de alta densidad ofrecen una envolvente térmica continua que elimina los "puentes térmicos", manteniendo tu casa fresca en los tórridos veranos santiaguinos y cálida en las frías mañanas de invierno, optimizando al máximo el consumo energético.
+El acero galvanizado estructural no se arquea, no se pudre, es 100% inmune a termitas y mantiene escuadras perfectas durante décadas. Por su parte, los paneles SIP con núcleo de poliestireno expandido (EPS) de alta densidad ofrecen una envolvente térmica continua que elimina los "puentes térmicos", manteniendo tu casa fresca en los tórridos veranos santiaguinos y cálida en las frías mañanas de invierno, optimizando al máximo el consumo energético.
 
 En Constructora Cuatropuntas SpA diseñamos, calculamos y ejecutamos proyectos llave en mano donde cada eslabón —desde la topografía inicial, la tramitación municipal ante la DOM, la instalación eléctrica certificada por la SEC (mediante declaración TE1), hasta las terminaciones finas— se encuentra garantizado bajo estrictos estándares de ingeniería civil y arquitectura.
 

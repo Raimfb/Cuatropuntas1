@@ -27,16 +27,16 @@ const BASE_CLIENT = {
 };
 
 const MATRIX = [
-  { tipo: 'Casa Nueva', tipoComercial: 'Casa Nueva', sistema: 'Metalcon', tarifa: 19, label: 'Metalcom Estructural' },
+  { tipo: 'Casa Nueva', tipoComercial: 'Casa Nueva', sistema: 'AceroGalvanizado', tarifa: 19, label: 'Acero Galvanizado Estructural' },
   { tipo: 'Casa Nueva', tipoComercial: 'Casa Nueva', sistema: 'SIP', tarifa: 21, label: 'Panel SIP Termoacústico' },
   { tipo: 'Casa Nueva', tipoComercial: 'Casa Nueva', sistema: 'Albanileria', tarifa: 25, label: 'Albañilería Tradicional / Hormigón' },
-  { tipo: 'Ampliacion', tipoComercial: 'Ampliación', sistema: 'Metalcon', tarifa: 22, label: 'Metalcom Estructural' },
+  { tipo: 'Ampliacion', tipoComercial: 'Ampliación', sistema: 'AceroGalvanizado', tarifa: 22, label: 'Acero Galvanizado Estructural' },
   { tipo: 'Ampliacion', tipoComercial: 'Ampliación', sistema: 'SIP', tarifa: 24, label: 'Panel SIP Termoacústico' },
   { tipo: 'Ampliacion', tipoComercial: 'Ampliación', sistema: 'Albanileria', tarifa: 27, label: 'Albañilería Tradicional / Hormigón' },
   { tipo: 'Quincho', tipoComercial: 'Quincho', sistema: 'Madera', tarifa: 12, label: 'Madera' },
-  { tipo: 'Quincho', tipoComercial: 'Quincho', sistema: 'Metalcon', tarifa: 12, label: 'Metalcom (Acero Galvanizado)' },
+  { tipo: 'Quincho', tipoComercial: 'Quincho', sistema: 'AceroGalvanizado', tarifa: 12, label: 'Acero Galvanizado' },
   { tipo: 'Quincho', tipoComercial: 'Quincho', sistema: 'Albanileria', tarifa: 15, label: 'Albañilería / Acero Estructural' },
-  { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'Metalcon', tarifa: 11, label: 'Intervención en Tabiquería Liviana' },
+  { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'AceroGalvanizado', tarifa: 11, label: 'Intervención en Tabiquería Liviana' },
   { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'SIP', tarifa: 13, label: 'Intervención Mixta' },
   { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'Albanileria', tarifa: 13, label: 'Intervención en Muros Sólidos / Albañilería' }
 ];
@@ -152,10 +152,10 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
     }
   });
 
-  test('T2: Quinchos — Madera 12 / Metalcom 12 / Albañilería 15 con etiqueta literal y sin sustitución', async () => {
+  test('T2: Quinchos — Madera 12 / Acero Galvanizado 12 / Albañilería 15 con etiqueta literal y sin sustitución', async () => {
     const scenarios = [
       { sistema: 'Madera', tarifa: 12, label: 'Madera', asunto: 'Quincho en Madera' },
-      { sistema: 'Metalcon', tarifa: 12, label: 'Metalcom (Acero Galvanizado)', asunto: 'Quincho en Metalcom' },
+      { sistema: 'AceroGalvanizado', tarifa: 12, label: 'Acero Galvanizado', asunto: 'Quincho en Acero Galvanizado' },
       { sistema: 'Albanileria', tarifa: 15, label: 'Albañilería / Acero Estructural', asunto: 'Quincho en Albañilería' }
     ];
     const allLabels = scenarios.map((s) => s.label);
@@ -204,7 +204,7 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       expect(segments[key], `${key} no debe ofrecer Madera`).not.toContain('value: "Madera"');
     }
     expect(segments["'Quincho': {"]).toContain('value: "Madera"');
-    expect(segments["'Quincho': {"]).toContain('value: "Metalcon"');
+    expect(segments["'Quincho': {"]).toContain('value: "AceroGalvanizado"');
     expect(segments["'Quincho': {"]).toContain('value: "Albanileria"');
     expect(segments["'Quincho': {"]).toContain('12 UF/m²');
     expect(segments["'Quincho': {"]).toContain('15 UF/m²');
@@ -288,7 +288,7 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
     expect(extractPdf(pdfCruzado).compact).not.toContain('Recintos:');
 
     // Remodelación sí conserva sus recintos con exactitud
-    const remodelaRow = { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'Metalcon', tarifa: 11, label: 'Intervención en Tabiquería Liviana' };
+    const remodelaRow = { tipo: 'Remodelacion', tipoComercial: 'Remodelación', sistema: 'AceroGalvanizado', tarifa: 11, label: 'Intervención en Tabiquería Liviana' };
     const emailRemodela = buildClient(remodelaRow, { area: 28, espacios_remodelar: 'Baño y cocina' });
     expect(emailRemodela.html).toContain('Recintos a remodelar:');
     expect(emailRemodela.html).toContain('Baño y cocina');
@@ -391,12 +391,13 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
         expect(sentMails.length, `${tipo} + ${sistema} no debe despachar correos`).toBe(0);
       }
 
-      // Alias válido: "Metalcom" se normaliza a Metalcon y se acepta en Quincho
+      // Alias legacy válido: "Metalcom" se normaliza silenciosamente a AceroGalvanizado y se acepta en Quincho sin emitir la marca
       const valido = await invoke({ ...BASE_CLIENT, tipo: 'Quincho', sistema: 'Metalcom', area: 40, notas: '' });
-      expect(valido.statusCode, 'Quincho + Metalcom (alias) debe aceptarse').toBe(200);
+      expect(valido.statusCode, 'Quincho + Metalcom (alias legacy) debe aceptarse').toBe(200);
       const cliente = sentMails.find((m) => m.to === BASE_CLIENT.email);
       expect(cliente, 'correo del caso válido despachado').toBeTruthy();
-      expect(cliente.html).toContain('Metalcom (Acero Galvanizado) (Estandar)');
+      expect(cliente.html).toContain('Acero Galvanizado (Estandar)');
+      expect(cliente.html).not.toMatch(/metalco[mn]/i);
     } finally {
       nodemailer.createTransport = origCreateTransport;
       if (origPass === undefined) delete process.env.ZOHO_PASS;
@@ -428,7 +429,7 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
 
     await tipoSelect.selectOption('Quincho');
     const opcionesQuincho = await leerOpciones();
-    expect(opcionesQuincho.map((o) => o.value)).toEqual(expect.arrayContaining(['Madera', 'Metalcon', 'Albanileria']));
+    expect(opcionesQuincho.map((o) => o.value)).toEqual(expect.arrayContaining(['Madera', 'AceroGalvanizado', 'Albanileria']));
   });
 
 });

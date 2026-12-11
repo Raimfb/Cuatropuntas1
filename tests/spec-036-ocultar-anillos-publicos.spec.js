@@ -126,7 +126,7 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
         mcpHandler({
             method: 'POST',
             headers: {},
-            body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 100, materialidad: 'metalcom', tipo_proyecto: 'casa_nueva', comuna: 'Las Condes', permisos: 'Idea' } } }
+            body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 100, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', comuna: 'Las Condes', permisos: 'Idea' } } }
         }, postRes);
         expect(postRes.statusCode).toBe(200);
         expect(postRes.payload.result.content[0].text).toContain('2503 UF');
@@ -172,8 +172,8 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
         expect(getFactorComuna('Chicureo')).toBe(1.18);
         expect(getFactorComuna('Las Condes')).toBe(1.22);
 
-        const baseQ = calculateQuote({ tipo: 'Casa Nueva', sistema: 'Metalcon', area: 100, pisos: 1, terminaciones: 'Estandar', comuna: 'Puente Alto', permisos: 'Idea' });
-        const raiseQ = calculateQuote({ tipo: 'Casa Nueva', sistema: 'Metalcon', area: 100, pisos: 1, terminaciones: 'Estandar', comuna: 'Las Condes', permisos: 'Idea' });
+        const baseQ = calculateQuote({ tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 100, pisos: 1, terminaciones: 'Estandar', comuna: 'Puente Alto', permisos: 'Idea' });
+        const raiseQ = calculateQuote({ tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 100, pisos: 1, terminaciones: 'Estandar', comuna: 'Las Condes', permisos: 'Idea' });
 
         expect(Math.round(baseQ.totalEstimado)).toBe(2052);
         expect(Math.round(raiseQ.totalEstimado)).toBe(2503);
@@ -185,7 +185,7 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
 
         // 1. Con alza territorial (Las Condes: 1.22 y Pirque: 1.02)
         for (const tc of [
-            { comuna: 'Las Condes', comunaHuman: 'Las Condes', factorComuna: 1.22, tipo: 'Casa Nueva', sistema: 'Metalcon', areaNum: 100 },
+            { comuna: 'Las Condes', comunaHuman: 'Las Condes', factorComuna: 1.22, tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', areaNum: 100 },
             { comuna: 'Pirque', comunaHuman: 'Pirque', factorComuna: 1.02, tipo: 'Remodelación Integral', sistema: 'Albañilería', areaNum: 55, espacios_remodelar: 'Ampliación de living, cambio de pavimentos, 1 baño completo y pintura interior' }
         ]) {
             const pdfBuf = await generatePdfBuffer({
@@ -217,7 +217,7 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
             email: 'base@example.com',
             telefono: '+56912345678',
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             areaNum: 100,
             comuna: 'Puente Alto',
             comunaHuman: 'Puente Alto',
@@ -233,7 +233,7 @@ test.describe('Spec 036: Ocultamiento Público de 5 Anillos RM y Nota Prudente e
             email: 'base@example.com',
             telefono: '+56912345678',
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             areaNum: 100,
             comuna: 'Puente Alto',
             comunaHuman: 'Puente Alto',

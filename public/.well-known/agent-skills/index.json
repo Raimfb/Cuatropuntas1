@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Permite calcular costos referenciales por metro cuadrado para casas nuevas, ampliaciones y segundos pisos.",
       "url": "/.well-known/agent-skills/cotizar-proyecto/SKILL.md",
-      "digest": "sha256:7e55170b6649666b7475372d8ff8490d87f4f7aeb7b84762fce1d565a8ba7bb4"
+      "digest": "sha256:a8d47a0f03e8728aa2a7a1cbae2f939cea16357d05deb949dbbc4be7b8e3d474"
     },
     {
       "name": "subsidio-minvu",
@@ -18,9 +18,9 @@
     {
       "name": "asesoria-materiales",
       "type": "skill-md",
-      "description": "Análisis técnico de aislación térmica, resistencia sísmica y velocidad constructiva entre Metalcom, Panel SIP y Albañilería.",
+      "description": "Análisis técnico de aislación térmica, resistencia sísmica y velocidad constructiva entre Acero Galvanizado, Panel SIP y Albañilería.",
       "url": "/.well-known/agent-skills/asesoria-materiales/SKILL.md",
-      "digest": "sha256:0ebb7006b1564e33a0e843e6e7bfe3085501e329b13d19b17d1e1383626ecd12"
+      "digest": "sha256:94dc43cfdfa599523ab5dca19c7e4dfe958574ca1b6303c74d191768b1e70995"
     }
   ]
 }

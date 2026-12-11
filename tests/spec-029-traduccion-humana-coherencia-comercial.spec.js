@@ -12,10 +12,10 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         const { resolveCommercialLabels } = require(quoteApiPath);
         expect(typeof resolveCommercialLabels).toBe('function');
 
-        // 1. Quincho con Metalcon (Estructura Madera / Pino Oregón)
+        // 1. Quincho con AceroGalvanizado
         const labelsQuincho = resolveCommercialLabels({
             tipo: 'Quincho',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 36,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -23,15 +23,15 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         });
 
         expect(labelsQuincho.isQuincho).toBe(true);
-        expect(labelsQuincho.sistemaComercial).toBe('Metalcom (Acero Galvanizado)');
+        expect(labelsQuincho.sistemaComercial).toBe('Acero Galvanizado');
         expect(labelsQuincho.noPisos).toBe(true);
         expect(labelsQuincho.pisosComercial).toBeNull();
-        expect(labelsQuincho.proyectoResumen).toBe('Quincho (36 m² · Metalcom (Acero Galvanizado))');
+        expect(labelsQuincho.proyectoResumen).toBe('Quincho (36 m² · Acero Galvanizado)');
         expect(labelsQuincho.proyectoResumen).not.toMatch(/piso/i);
         expect(labelsQuincho.permisosData.adminBadge).toBe('Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)');
         expect(labelsQuincho.permisosData.badgeShort).toBe('Eval. en Terreno');
 
-        // 2. Quincho solo admite Metalcom o Albañilería (materialidad SIP legacy se normaliza a Albañilería)
+        // 2. Quincho solo admite Madera, Acero Galvanizado o Albañilería (materialidad SIP legacy se normaliza a Albañilería)
         const labelsSip = resolveCommercialLabels({ tipo: 'Quincho', sistema: 'SIP' });
         expect(labelsSip.sistemaComercial).toBe('Albañilería / Acero Estructural');
 
@@ -45,7 +45,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         // Remodelación con recintos
         const labelsRemodela = resolveCommercialLabels({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 25,
             pisos: 1,
             espacios_remodelar: 'Baño y Cocina',
@@ -62,31 +62,31 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         // Casa Nueva (debe conservar pisos y badge completo)
         const labelsCasa = resolveCommercialLabels({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 120,
             pisos: 2,
             permisos: 'Idea'
         });
 
         expect(labelsCasa.isCasaNueva).toBe(true);
-        expect(labelsCasa.sistemaComercial).toBe('Metalcom Estructural');
+        expect(labelsCasa.sistemaComercial).toBe('Acero Galvanizado Estructural');
         expect(labelsCasa.noPisos).toBe(false);
         expect(labelsCasa.pisosComercial).toBe('2 pisos');
-        expect(labelsCasa.proyectoResumen).toBe('Casa Nueva (120 m², 2 pisos, Metalcom Estructural)');
+        expect(labelsCasa.proyectoResumen).toBe('Casa Nueva (120 m², 2 pisos, Acero Galvanizado Estructural)');
         expect(labelsCasa.permisosData.adminBadge).toBe('PROYECTO COMPLETO (Diseño + DOM + Construcción)');
 
         // Spec 029.1: Ampliación en 2º Piso / Sobreelevación
         const labelsAmp2 = resolveCommercialLabels({
             tipo: 'Ampliacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 45,
             pisos: 2,
             permisos: 'Idea'
         });
         expect(labelsAmp2.isAmpliacion).toBe(true);
-        expect(labelsAmp2.sistemaComercial).toBe('Metalcom Estructural');
+        expect(labelsAmp2.sistemaComercial).toBe('Acero Galvanizado Estructural');
         expect(labelsAmp2.pisosComercial).toBe('2º Piso (Sobreelevación)');
-        expect(labelsAmp2.proyectoResumen).toBe('Ampliación en 2º Piso / Sobreelevación (45 m² · Metalcom Estructural)');
+        expect(labelsAmp2.proyectoResumen).toBe('Ampliación en 2º Piso / Sobreelevación (45 m² · Acero Galvanizado Estructural)');
         expect(labelsAmp2.proyectoResumen).not.toContain('2 pisos');
 
         // Spec 029.1: Ampliación en 1º Piso (Extensión)
@@ -104,7 +104,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         expect(labelsAmp1.proyectoResumen).not.toContain('1 piso');
     });
 
-    test('T029.3: generateEmailData genera HTML coherente sin "1 piso", sin "Metalcon" crudo y con DOM desescalado para Quinchos', () => {
+    test('T029.3: generateEmailData genera HTML coherente sin "1 piso", sin marcas registradas heredadas y con DOM desescalado para Quinchos', () => {
         const { generateEmailData } = require(quoteApiPath);
 
         const emailData = generateEmailData({
@@ -112,7 +112,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             email: 'rarancibiaf@gmail.com',
             telefono: '+56 9 9275 1313',
             tipo: 'Quincho',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 36,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -123,8 +123,9 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         const html = emailData.html;
 
         // Validar sistema comercial traducido
-        expect(html).toContain('Metalcom (Acero Galvanizado)');
-        expect(html).not.toMatch(/>\s*Metalcon\s*</);
+        expect(html).toContain('Acero Galvanizado');
+        expect(html).not.toMatch(/>\s*AceroGalvanizado\s*</);
+        expect(html).not.toMatch(/metalco[mn]/i);
 
         // Validar supresión de "1 piso"
         expect(html).toContain('Quincho (36 m²)');
@@ -144,7 +145,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             email: 'rarancibiaf@gmail.com',
             telefono: '+56 9 9275 1313',
             tipo: 'Quincho',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 36,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -177,8 +178,8 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
         }
 
         const cleanFullText = fullText.replace(/\s+/g, '');
-        expect(cleanFullText).toContain('Metalcom');
         expect(cleanFullText).toContain('AceroGalvanizado');
+        expect(cleanFullText).not.toMatch(/metalco[mn]/i);
         expect(fullText).not.toMatch(/36\s*m²\s*\(1\s*piso\)/i);
     });
 
@@ -193,20 +194,20 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             tipo: 'Quincho',
             areaNum: 36,
             comunaHuman: 'Las Condes, RM',
-            sistema: 'Metalcon',
-            sistemaComercial: 'Metalcom (Acero Galvanizado)',
-            proyectoResumen: 'Quincho (36 m² · Metalcom (Acero Galvanizado))',
+            sistema: 'AceroGalvanizado',
+            sistemaComercial: 'Acero Galvanizado',
+            proyectoResumen: 'Quincho (36 m² · Acero Galvanizado)',
             minUF: '470',
             maxUF: '514'
         });
 
         const lead = getLeadState(testPhone);
-        expect(lead.sistemaComercial).toBe('Metalcom (Acero Galvanizado)');
-        expect(lead.proyectoResumen).toBe('Quincho (36 m² · Metalcom (Acero Galvanizado))');
+        expect(lead.sistemaComercial).toBe('Acero Galvanizado');
+        expect(lead.proyectoResumen).toBe('Quincho (36 m² · Acero Galvanizado)');
 
         const reply = generateDeterministicConsultativeFallback('Hola, ¿cómo se hace el radier de mi quincho?', lead);
-        expect(reply).toContain('Metalcom (Acero Galvanizado)');
-        expect(reply).not.toContain('Metalcon');
+        expect(reply).toContain('Acero Galvanizado');
+        expect(reply).not.toMatch(/metalco[mn]/i);
         expect(reply).not.toContain('1 piso');
     });
 
@@ -230,7 +231,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             method: 'POST',
             body: {
                 tipo: 'Quincho',
-                sistema: 'Metalcon',
+                sistema: 'AceroGalvanizado',
                 area: 36,
                 pisos: 1,
                 terminaciones: 'Estandar',
@@ -269,17 +270,19 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
 
             // 1. Correo Cliente
             expect(clientMail.to).toBe('rarancibiaf@gmail.com');
-            expect(clientMail.html).toContain('Metalcom (Acero Galvanizado)');
+            expect(clientMail.html).toContain('Acero Galvanizado');
+            expect(clientMail.html).not.toMatch(/metalco[mn]/i);
             expect(clientMail.html).not.toMatch(/1\s*piso/);
 
             // 2. Correo Administrador
             expect(adminMail.to).toBe('contacto@cuatropuntas.com');
-            expect(adminMail.subject).toContain('Quincho (36 m² · Metalcom (Acero Galvanizado))');
+            expect(adminMail.subject).toContain('Quincho (36 m² · Acero Galvanizado)');
             expect(adminMail.subject).not.toContain('1 piso');
-            expect(adminMail.subject).not.toContain('Metalcon');
+            expect(adminMail.subject).not.toMatch(/metalco[mn]/i);
 
-            expect(adminMail.html).toContain('Quincho (36 m² · Metalcom (Acero Galvanizado))');
-            expect(adminMail.html).not.toMatch(/Quincho\s*\(36\s*m²,\s*1\s*piso,\s*Metalcon\)/i);
+            expect(adminMail.html).toContain('Quincho (36 m² · Acero Galvanizado)');
+            expect(adminMail.html).not.toMatch(/Quincho\s*\(36\s*m²,\s*1\s*piso,\s*Metalco[mn]\)/i);
+            expect(adminMail.html).not.toMatch(/metalco[mn]/i);
             expect(adminMail.html).toContain('Evaluación de Factibilidad y Diseño en Terreno');
         } finally {
             nodemailer.createTransport = origCreate;
@@ -295,7 +298,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             email: 'cvidal@gmail.com',
             telefono: '+56 9 8888 7777',
             tipo: 'Ampliacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 40,
             pisos: 2,
             terminaciones: 'Estandar',
@@ -314,7 +317,7 @@ test.describe('Spec 029: Corrección Crítica de Coherencia Comercial y Traducci
             email: 'cvidal@gmail.com',
             telefono: '+56 9 8888 7777',
             tipo: 'Ampliacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 40,
             pisos: 2,
             terminaciones: 'Estandar',

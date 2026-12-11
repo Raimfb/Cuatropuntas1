@@ -7,24 +7,29 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         expect(typeof quoteModule.calculateQuote).toBe('function');
     });
 
-    test('Casas Nuevas 1 Piso: Matriz base oficial (19 UF Metalcom, 21 UF SIP, 25 UF Albañilería) + Factor Idea (+8%)', async () => {
+    test('Casas Nuevas 1 Piso: Matriz base oficial (19 UF Acero Galvanizado, 21 UF SIP, 25 UF Albañilería) + Factor Idea (+8%)', async () => {
         const { calculateQuote } = require('../api/quote');
 
-        // Metalcom: 19 UF/m² * 100 m² * 1.08 (Idea: Diseño + Cálculo + DOM) = 2052 UF
-        const metalcomQuote = calculateQuote({
+        // Acero Galvanizado: 19 UF/m² * 100 m² * 1.08 (Idea: Diseño + Cálculo + DOM) = 2052 UF
+        const aceroQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 100,
             pisos: 1,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
             permisos: 'Idea'
         });
-        expect(metalcomQuote.baseUFm2).toBe(19);
-        expect(metalcomQuote.factorPermisos).toBe(1.08);
-        expect(metalcomQuote.totalEstimado).toBeCloseTo(2052, 2);
-        expect(metalcomQuote.minUF).toBe('1.970'); // Math.round(2052 * 0.96) = 1970
-        expect(metalcomQuote.maxUF).toBe('2.155'); // Math.round(2052 * 1.05) = 2155
+        expect(aceroQuote.baseUFm2).toBe(19);
+        expect(aceroQuote.factorPermisos).toBe(1.08);
+        expect(aceroQuote.totalEstimado).toBeCloseTo(2052, 2);
+        expect(aceroQuote.minUF).toBe('1.970'); // Math.round(2052 * 0.96) = 1970
+        expect(aceroQuote.maxUF).toBe('2.155'); // Math.round(2052 * 1.05) = 2155
+
+        // Alias legacy silencioso "Metalcon" sigue normalizando a tarifa 19 UF/m²
+        const legacyAliasQuote = calculateQuote({ tipo: 'Casa Nueva', sistema: 'Metalcon', area: 100, pisos: 1, comuna: 'Santiago', permisos: 'Idea' });
+        expect(legacyAliasQuote.baseUFm2).toBe(19);
+        expect(legacyAliasQuote.totalEstimado).toBeCloseTo(2052, 2);
 
         // SIP: 21 UF/m² * 100 m² * 1.08 = 2268 UF
         const sipQuote = calculateQuote({
@@ -53,12 +58,12 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         expect(albanileriaQuote.totalEstimado).toBeCloseTo(2700, 2);
     });
 
-    test('Segundos Pisos y Ampliaciones: Matriz base (22 UF Metalcom, 24 UF SIP, 27 UF Albañilería) + Factor Idea (+8%)', async () => {
+    test('Segundos Pisos y Ampliaciones: Matriz base (22 UF Acero Galvanizado, 24 UF SIP, 27 UF Albañilería) + Factor Idea (+8%)', async () => {
         const { calculateQuote } = require('../api/quote');
 
         const amplQuote = calculateQuote({
             tipo: 'Segundo Piso',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 50,
             pisos: 2,
             terminaciones: 'Estandar',
@@ -70,12 +75,12 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         expect(amplQuote.totalEstimado).toBeCloseTo(1188, 2); // 1100 * 1.08 = 1188
     });
 
-    test('Quinchos de Alto Estándar: Matriz base (12 UF Metalcom, 15 UF Albañilería)', async () => {
+    test('Quinchos de Alto Estándar: Matriz base (12 UF Acero Galvanizado, 15 UF Albañilería)', async () => {
         const { calculateQuote } = require('../api/quote');
 
         const quinchoQuote = calculateQuote({
             tipo: 'Quincho',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 30,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -93,7 +98,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
 
         const banoQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 4,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -113,7 +118,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         // Permiso DOM aprobado aplica factor 0.94 (~6% descuento técnico)
         const domQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 100,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -126,7 +131,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         // Terminaciones Premium aplica +10% (y permisos Idea +8% en Casa Nueva)
         const premiumQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 100,
             pisos: 1,
             terminaciones: 'Premium',
@@ -157,11 +162,11 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         expect(getPermisosData('Idea', 'Quincho').factor).toBe(1.00);
         expect(getPermisosData('Idea', 'Remodelacion').factor).toBe(1.00);
 
-        // 3. Caso objetivo: Casa Nueva 100 m² en Las Condes (Metalcon, Estándar, Idea)
+        // 3. Caso objetivo: Casa Nueva 100 m² en Las Condes (Acero Galvanizado, Estándar, Idea)
         // Subtotal = 19 * 100 * 1.22 * 1.08 = 2503.44 UF -> Rango: 2.403 a 2.629 UF + IVA
         const lasCondesQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 100,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -218,7 +223,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
             }
         }
 
-        // Cálculo integral Casa Nueva 100 m², Metalcon (19 UF/m²), Estándar, Idea (+8%) por cada anillo
+        // Cálculo integral Casa Nueva 100 m², Acero Galvanizado (19 UF/m²), Estándar, Idea (+8%) por cada anillo
         const quoteCases = [
             { comuna: 'Las Condes', expectedFactor: 1.22, total: 2503.44, minUF: '2.403', maxUF: '2.629' },
             { comuna: 'Colina (Chicureo)', expectedFactor: 1.18, total: 2421.36, minUF: '2.325', maxUF: '2.542' },
@@ -232,7 +237,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         for (const tc of quoteCases) {
             const q = calculateQuote({
                 tipo: 'Casa Nueva',
-                sistema: 'Metalcon',
+                sistema: 'AceroGalvanizado',
                 area: 100,
                 pisos: 1,
                 terminaciones: 'Estandar',
@@ -256,7 +261,7 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
             email: 'test@resiliencia.com',
             telefono: '+56912345678',
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             areaNum: 100,
             pisosNum: 1,
             terminaciones: 'Estandar',

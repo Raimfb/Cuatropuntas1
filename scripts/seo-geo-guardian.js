@@ -99,7 +99,7 @@ const SSOT_SCHEMA_PRICE_RULES = {
 const GEO_BUYER_QUERIES = [
     {
         id: 'ampliacion_2do_piso',
-        query: '¿Cuánto cuesta construir una ampliación o segundo piso en Santiago (Metalcom o Panel SIP) con Constructora Cuatropuntas y qué incluye respecto a cálculo estructural y permiso DOM?'
+        query: '¿Cuánto cuesta construir una ampliación o segundo piso en Santiago (Acero Galvanizado o Panel SIP) con Constructora Cuatropuntas y qué incluye respecto a cálculo estructural y permiso DOM?'
     },
     {
         id: 'quincho_llave_en_mano',

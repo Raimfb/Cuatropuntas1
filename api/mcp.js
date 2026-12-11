@@ -2,10 +2,10 @@
 const { getFactorComuna, getPermisosData } = require('./quote');
 
 const TARIFAS_BASE_SSOT = {
-  casa_nueva: { metalcom: 19, sip: 21, albanileria: 25, label: 'Casa Nueva Llave en Mano (1 Piso)' },
-  segundo_piso: { metalcom: 22, sip: 24, albanileria: 27, label: 'Segundo Piso / Ampliación' },
-  quincho: { madera: 12, metalcom: 12, albanileria: 15, label: 'Quincho y Terraza' },
-  remodelacion: { metalcom: 11, sip: 13, albanileria: 13, label: 'Remodelación Integral' }
+  casa_nueva: { acero_galvanizado: 19, sip: 21, albanileria: 25, label: 'Casa Nueva Llave en Mano (1 Piso)' },
+  segundo_piso: { acero_galvanizado: 22, sip: 24, albanileria: 27, label: 'Segundo Piso / Ampliación' },
+  quincho: { madera: 12, acero_galvanizado: 12, albanileria: 15, label: 'Quincho y Terraza' },
+  remodelacion: { acero_galvanizado: 11, sip: 13, albanileria: 13, label: 'Remodelación Integral' }
 };
 
 
@@ -13,7 +13,7 @@ const COTIZAR_INPUT_SCHEMA = {
   type: "object",
   properties: {
     metros_cuadrados: { type: "number", description: "Superficie estimada en m² (obras <40 m² aplican +8% por escala)." },
-    materialidad: { type: "string", enum: ["metalcom", "sip", "albanileria", "madera"], description: "Sistema constructivo (en quinchos: madera, metalcom o albanileria)." },
+    materialidad: { type: "string", enum: ["acero_galvanizado", "sip", "albanileria", "madera"], description: "Sistema constructivo (en quinchos: madera, acero_galvanizado o albanileria)." },
     tipo_proyecto: {
       type: "string",
       enum: ["casa_nueva", "segundo_piso", "quincho", "remodelacion"],
@@ -129,20 +129,37 @@ module.exports = async (req, res) => {
 
       if (toolName === 'cotizar_construccion') {
         const m2 = Math.max(1, Number(args.metros_cuadrados) || 50);
-        const matKey = String(args.materialidad || 'metalcom').toLowerCase().trim();
-        const matNorm = matKey === 'metalcon' ? 'metalcom' : matKey;
+        const rawMat = String(args.materialidad || 'acero_galvanizado')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+        const matCompact = rawMat.replace(/[\s_-]+/g, '');
+        const matAlias = {
+          acerogalvanizado: 'acero_galvanizado',
+          acerogalvanizadoestructural: 'acero_galvanizado',
+          steelframe: 'acero_galvanizado',
+          steelframing: 'acero_galvanizado',
+          metalcom: 'acero_galvanizado',
+          metalcon: 'acero_galvanizado',
+          sip: 'sip',
+          panelsip: 'sip',
+          albanileria: 'albanileria',
+          madera: 'madera'
+        };
+        const matNorm = matAlias[matCompact] || rawMat;
         const tipoKey = String(args.tipo_proyecto || 'casa_nueva').toLowerCase().trim();
         const tipoConfig = TARIFAS_BASE_SSOT[tipoKey] || TARIFAS_BASE_SSOT.casa_nueva;
         const cotizadorUrl = 'https://www.cuatropuntas.com/#cotizador';
 
-        if (!['metalcom', 'sip', 'albanileria', 'madera'].includes(matNorm)) {
+        if (!['acero_galvanizado', 'sip', 'albanileria', 'madera'].includes(matNorm)) {
           return res.status(200).json({
             jsonrpc: "2.0",
             id: id || 1,
             result: {
               content: [{
                 type: "text",
-                text: `Materialidad no válida. Sistemas vigentes: metalcom, sip, albanileria o madera.${tipoKey === 'quincho' ? ' Los quinchos y terrazas se cotizan solo en madera (12 UF/m²), metalcom (12 UF/m²) o albanileria (15 UF/m²) netos (+IVA).' : ' La materialidad madera solo aplica a quinchos y terrazas.'} Cotizador: ${cotizadorUrl}`
+                text: `Materialidad no válida. Sistemas vigentes: acero_galvanizado, sip, albanileria o madera.${tipoKey === 'quincho' ? ' Los quinchos y terrazas se cotizan solo en madera (12 UF/m²), acero_galvanizado (12 UF/m²) o albanileria (15 UF/m²) netos (+IVA).' : ' La materialidad madera solo aplica a quinchos y terrazas.'} Cotizador: ${cotizadorUrl}`
               }]
             }
           });
@@ -155,7 +172,7 @@ module.exports = async (req, res) => {
             result: {
               content: [{
                 type: "text",
-                text: `La materialidad madera solo aplica a quinchos y terrazas. Para ${tipoConfig.label} usa metalcom, sip o albanileria. Cotizador: ${cotizadorUrl}`
+                text: `La materialidad madera solo aplica a quinchos y terrazas. Para ${tipoConfig.label} usa acero_galvanizado, sip o albanileria. Cotizador: ${cotizadorUrl}`
               }]
             }
           });
@@ -168,13 +185,13 @@ module.exports = async (req, res) => {
             result: {
               content: [{
                 type: "text",
-                text: `Los quinchos y terrazas se cotizan únicamente en madera (desde 12 UF/m²), metalcom (desde 12 UF/m²) o albanileria (desde 15 UF/m²) netos (+IVA); no existe tarifa en panel SIP. Cotizador: ${cotizadorUrl}`
+                text: `Los quinchos y terrazas se cotizan únicamente en madera (desde 12 UF/m²), acero_galvanizado (desde 12 UF/m²) o albanileria (desde 15 UF/m²) netos (+IVA); no existe tarifa en panel SIP. Cotizador: ${cotizadorUrl}`
               }]
             }
           });
         }
 
-        const tarifaBase = tipoConfig[matNorm] || tipoConfig.metalcom;
+        const tarifaBase = tipoConfig[matNorm] || tipoConfig.acero_galvanizado;
 
         const factorEscala = m2 < 40 ? 1.08 : 1.00;
         const factorComuna = getFactorComuna(args.comuna || '');

@@ -197,8 +197,8 @@ async function main() {
         },
         {
             name: 'quote_second_floor',
-            desc: 'Cotización de Segundo Piso (Metalcom)',
-            options: { name: 'Rodrigo Araya', text: 'Hola, tengo una casa en Peñalolén y quiero construir un segundo piso de 50 m2 en metalcom.' }
+            desc: 'Cotización de Segundo Piso (Acero Galvanizado)',
+            options: { name: 'Rodrigo Araya', text: 'Hola, tengo una casa en Peñalolén y quiero construir un segundo piso de 50 m2 en acero galvanizado.' }
         },
         {
             name: 'subsidio_discard',

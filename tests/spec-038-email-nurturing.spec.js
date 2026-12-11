@@ -218,7 +218,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                 method: 'POST',
                 body: {
                     tipo: 'Casa Nueva',
-                    sistema: 'Metalcon',
+                    sistema: 'AceroGalvanizado',
                     area: 100,
                     pisos: 1,
                     terminaciones: 'Estandar',

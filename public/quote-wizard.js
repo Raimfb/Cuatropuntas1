@@ -27,11 +27,11 @@
             sistemaLabel: 'Sistema Constructivo',
             showSistema: true,
             sistemas: [
-                { value: "Metalcon", label: "Metalcom Estructural (Acero Galvanizado)" },
+                { value: "AceroGalvanizado", label: "Acero Galvanizado Estructural (Perfiles de Acero)" },
                 { value: "SIP", label: "Panel SIP (Alta Eficiencia Termoacústica)" },
                 { value: "Albanileria", label: "Albañilería Tradicional / Hormigón" }
             ],
-            defaultSistema: 'Metalcon',
+            defaultSistema: 'AceroGalvanizado',
             areaPlaceholder: 'Ej: 50 o 120',
             areaHelpText: '',
             showEspacios: false,
@@ -58,11 +58,11 @@
             sistemaLabel: 'Sistema Constructivo (Ampliación 1º piso o Sobreelevación 2º piso)',
             showSistema: true,
             sistemas: [
-                { value: "Metalcon", label: "Metalcom Estructural (Ideal 1º y 2º Piso)" },
+                { value: "AceroGalvanizado", label: "Acero Galvanizado Estructural (Ideal 1º y 2º Piso)" },
                 { value: "SIP", label: "Panel SIP Termoacústico" },
                 { value: "Albanileria", label: "Albañilería / Estructura Mixta" }
             ],
-            defaultSistema: 'Metalcon',
+            defaultSistema: 'AceroGalvanizado',
             areaPlaceholder: 'Ej: 30 o 60',
             areaHelpText: '',
             showEspacios: false,
@@ -89,11 +89,11 @@
             sistemaLabel: 'Materialidad Actual de los Muros a Intervenir',
             showSistema: true,
             sistemas: [
-                { value: "Metalcon", label: "Intervención en Tabiquería Liviana (Volcanita / Metalcom / Madera)" },
+                { value: "AceroGalvanizado", label: "Intervención en Tabiquería Liviana (Acero Galvanizado / Yeso-Cartón / Madera)" },
                 { value: "Albanileria", label: "Intervención en Muros Sólidos (Ladrillo / Hormigón)" },
                 { value: "SIP", label: "Intervención en Estructura Mixta / Evaluar en terreno" }
             ],
-            defaultSistema: 'Metalcon',
+            defaultSistema: 'AceroGalvanizado',
             areaPlaceholder: 'Ej: 4 (baño), 15 (cocina) o 50 (casa)',
             areaHelpText: 'Los recintos húmedos puros (baño o cocina) se cotizan por paquete cerrado con partidas integrales.',
             showEspacios: true,
@@ -117,10 +117,10 @@
             showSistema: true,
             sistemas: [
                 { value: "Madera", label: "Madera (Estructura y Techumbre) — 12 UF/m² +IVA" },
-                { value: "Metalcon", label: "Metalcom (Acero Galvanizado) — 12 UF/m² +IVA" },
+                { value: "AceroGalvanizado", label: "Acero Galvanizado — 12 UF/m² +IVA" },
                 { value: "Albanileria", label: "Albañilería / Acero Estructural — 15 UF/m² +IVA" }
             ],
-            defaultSistema: 'Metalcon',
+            defaultSistema: 'AceroGalvanizado',
             areaPlaceholder: 'Ej: 20 o 35',
             areaHelpText: 'El alcance contempla cobertura, radier, asador refractario con manivela y campana.',
             showEspacios: false,
@@ -652,7 +652,7 @@
                 container.classList.add('hidden');
                 container.style.display = 'none';
                 select.removeAttribute('required');
-                select.value = tipoConfig.defaultSistema || 'Metalcon';
+                select.value = tipoConfig.defaultSistema || 'AceroGalvanizado';
             }
         }
 
@@ -1380,7 +1380,7 @@
 
             const payload = {
                 tipo: tipoVal,
-                sistema: document.getElementById('qSistema')?.value || tipoConfig.defaultSistema || 'Metalcon',
+                sistema: document.getElementById('qSistema')?.value || tipoConfig.defaultSistema || 'AceroGalvanizado',
                 espacios_remodelar: document.getElementById('espacios-remodelar')?.value || '',
                 area: parseFloat(document.getElementById('qArea')?.value || '0'),
                 pisos: parseInt(document.getElementById('qPisos')?.value || tipoConfig.defaultPisos || '1', 10),

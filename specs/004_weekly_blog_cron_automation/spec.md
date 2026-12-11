@@ -57,7 +57,7 @@ Automatizar de extremo a extremo el ciclo editorial semanal del blog de Construc
 ### 2.2. Redacción Editorial SSOT y Modelos Gemini Texto (`UB-03`, `UB-04`, `EARS-019-07`, `REQ-040-03`, `ST-02`, `UN-03`)
 
 - **UB-03 / EARS-019-07 (Protocolo Editorial SSOT y Spec 031 / ex-036):** El prompt inyectado por `buildGeminiPrompt()` **deberá** exigir:
-  - Enfoque 100% B2C para propietarios de viviendas en la Región Metropolitana de Santiago (vocabulario chileno: OGUC, DOM, Serviu, SEC TE1, NCh853 Zona 3 RM, Metalcom, Panel SIP, Albañilería, hormigón H-20/H-25).
+  - Enfoque 100% B2C para propietarios de viviendas en la Región Metropolitana de Santiago (vocabulario chileno: OGUC, DOM, Serviu, SEC TE1, NCh853 Zona 3 RM, Acero Galvanizado, Panel SIP, Albañilería, hormigón H-20/H-25).
   - Matriz oficial de precios netos `+IVA` (`AGENTS.md`): Casas Nuevas 19/21/25 UF/m², Segundos Pisos 22/24/27 UF/m², Quinchos 12/15 UF/m², Remodelaciones 11–13 UF/m², Baños 65–95 UF, Cocinas 90–160 UF.
   - **Restricción de confidencialidad comercial (`Spec 031`, incl. `ex-036`):** Explicar que los presupuestos preliminares consideran tipo de obra, condiciones del terreno, valor de suelo, lejanía de la urbe de Santiago, baja escala (`< 40 m²: +8%`) y etapa de arquitectura/DOM (`+8%` / `-3%` / `-6%`), **prohibiendo explícitamente exponer anillos logísticos o porcentajes territoriales por comuna**.
   - Ecosistema oficial de canales: WhatsApp `+56 9 2738 4075` (`https://wa.me/56927384075`), Cotizador (`https://www.cuatropuntas.com/#cotizador`), Agenda (`https://cal.com/cuatropuntas.com/visita-tecnica`) y prohibición expresa del número purgado `63482439`.
@@ -75,7 +75,7 @@ Automatizar de extremo a extremo el ciclo editorial semanal del blog de Construc
 ### 2.3. Generación y Optimización de Portadas IA (`EARS-012-01` a `EARS-012-09`, `EARS-019-08`, `REQ-040-04`)
 
 - **EARS-012-01 (Unicidad Física de Portada):** Cada artículo generado **deberá** vincularse a un archivo único `public/blog/images/${slug}.webp` (ruta web `/blog/images/${slug}.webp`).
-- **EARS-012-02 (Prompt Arquitectónico y Negative Prompt Estricto):** `buildVisualPrompt()` **deberá** construir un prompt fotográfico arquitectónico residencial en Santiago de Chile adaptado a la materialidad del artículo (Metalcom, Panel SIP, Albañilería, Quincho, Remodelación o envolvente térmica Zona 3 RM) con iluminación natural, acompañado de un `negativePrompt` que prohíba mansiones de lujo, piscinas, personas, rostros, siluetas, textos, logotipos, marcas de agua y estética de render 3D sintético.
+- **EARS-012-02 (Prompt Arquitectónico y Negative Prompt Estricto):** `buildVisualPrompt()` **deberá** construir un prompt fotográfico arquitectónico residencial en Santiago de Chile adaptado a la materialidad del artículo (Acero Galvanizado, Panel SIP, Albañilería, Quincho, Remodelación o envolvente térmica Zona 3 RM) con iluminación natural, acompañado de un `negativePrompt` que prohíba mansiones de lujo, piscinas, personas, rostros, siluetas, textos, logotipos, marcas de agua y estética de render 3D sintético.
 - **REQ-040-04 (Cadena de Modelos Gemini Imagen):** Cuando exista una API Key válida (no ficticia), `generateBlogCover()` **deberá** intentar secuencialmente la generación multimodal de imagen sobre la lista de modelos vigentes:
   1. `'gemini-nano-banana-2.1'`
   2. `'gemini-3.1-flash-lite-image'`

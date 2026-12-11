@@ -64,9 +64,9 @@ Consolidar la capa de **Agent Readiness ("Agent-Native Level 5")** y descubrimie
 - **REQ-EARS-004 (Consistencia Cruzada en OAuth Authorization Server):** El archivo `public/.well-known/oauth-authorization-server` **DEBE** declarar `"poppy_domains": ["cuatropuntas.com"]` y `"revocation_endpoint": "https://www.cuatropuntas.com/api/auth/revoke"`.
 - **REQ-EARS-005 (Herramientas WebMCP Imperativas y Declarativas):** **MIENTRAS** un navegador o agente autónomo cargue `/`, `/precios` o `/blog`, la página **DEBE** registrar herramientas estructuradas WebMCP mediante la API imperativa (`document.modelContext.registerTool` / `navigator.modelContext.registerTool`) y mediante elementos HTML declarativos (`<form toolname="..." tooldescription="...">`).
 - **REQ-EARS-006 (Fidelidad SSOT en `cotizar_construccion` WebMCP):** La herramienta `cotizar_construccion` en WebMCP **DEBE** operar estrictamente con la Matriz Oficial de Precios (`AGENTS.md`, valores netos +IVA):
-  - Casas nuevas (1 piso): desde 19 UF/m² (Metalcom), 21 UF/m² (Panel SIP), 25 UF/m² (Albañilería).
-  - Segundos pisos / ampliaciones: desde 22 UF/m² (Metalcom), 24 UF/m² (Panel SIP), 27 UF/m² (Albañilería).
-  - Quinchos y terrazas: desde 12 UF/m² (Metalcom), 15 UF/m² (Albañilería).
+  - Casas nuevas (1 piso): desde 19 UF/m² (Acero Galvanizado), 21 UF/m² (Panel SIP), 25 UF/m² (Albañilería).
+  - Segundos pisos / ampliaciones: desde 22 UF/m² (Acero Galvanizado), 24 UF/m² (Panel SIP), 27 UF/m² (Albañilería).
+  - Quinchos y terrazas: desde 12 UF/m² (Acero Galvanizado), 15 UF/m² (Albañilería).
   - Remodelaciones integrales (>25 m²): desde 11 UF/m² (ligera) y 13 UF/m² (sólida).
 - **REQ-EARS-007 (Herramienta WebMCP `buscar_articulos_blog` Dinámica):** En la landing de `/blog`, la página **DEBE** exponer la herramienta WebMCP `buscar_articulos_blog` cargando dinámicamente el catálogo vigente desde `public/blog/posts.json` para que los agentes filtren todos los artículos técnicos sin scrapear el DOM visual.
 - **REQ-EARS-008 (Negociación Markdown en `/precios`):** **CUANDO** un cliente HTTP solicite `/precios` con cabecera `Accept: text/markdown`, el endpoint `/api/markdown` **DEBE** servir un resumen en Markdown estructurado y 100% fiel al SSOT (valores netos +IVA, recintos húmedos, quinchos, exclusiones, estándar térmico Zona 3 RM y sin correo electrónico ni anillos públicos conforme a `Spec 034` y `Spec 031 (incl. ex-036)`).

@@ -12,7 +12,7 @@
       "url": "https://www.cuatropuntas.com/.well-known/mcp/server-card.json",
       "representativeQueries": [
         "cuanto cuesta construir una casa de 100 m2 en Santiago",
-        "precio por metro cuadrado construccion metalcom chile",
+        "precio por metro cuadrado construccion acero galvanizado chile",
         "requisitos subsidio ds1 sitio propio construccion"
       ]
     },
@@ -22,7 +22,7 @@
       "type": "application/agent-card+json",
       "url": "https://www.cuatropuntas.com/.well-known/agent-card.json",
       "representativeQueries": [
-        "cotizar ampliacion segundo piso en metalcom",
+        "cotizar ampliacion segundo piso en acero galvanizado",
         "construir quincho solido en santiago",
         "constructora casas llave en mano subsidio minvu"
       ]

@@ -11,11 +11,11 @@ tags:
   - Casas de 30 m2
   - Estilo Mediterráneo
   - Costo de Materiales
-  - Metalcom
+  - Acero Galvanizado
   - Paneles SIP
 faq:
   - question: "¿Cuánto cuesta construir una casa de 30 m² estilo mediterráneo en Santiago?"
-    answer: "El costo base neto para una casa nueva de un piso comienza desde los 19 UF/m² utilizando perfiles Metalcom, y desde 21 UF/m² con paneles SIP, a lo que se debe sumar el IVA, factores de baja escala y la gestión de arquitectura ante la DOM."
+    answer: "El costo base neto para una casa nueva de un piso comienza desde los 19 UF/m² utilizando perfiles de Acero Galvanizado, y desde 21 UF/m² con paneles SIP, a lo que se debe sumar el IVA, factores de baja escala y la gestión de arquitectura ante la DOM."
   - question: "¿Qué permisos municipales se necesitan para una construcción de 30 m² en la Región Metropolitana?"
     answer: "Toda edificación habitable requiere tramitar un Permiso de Edificación y su posterior Recepción Definitiva en la Dirección de Obras Municipales respectiva, cumpliendo con la OGUC y las normativas de habitabilidad térmica de la Zona 3."
 ---
@@ -34,7 +34,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sismorresistente; requiere incorporar lana de vidrio o mineral de alta densidad para cumplir la NCh853 (Zona 3 RM). |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sismorresistente; requiere incorporar lana de vidrio o mineral de alta densidad para cumplir la NCh853 (Zona 3 RM). |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación térmica superior continua gracias a su núcleo de poliestireno expandido (EPS), eliminando puentes térmicos estructurales. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Inercia térmica alta, mayor solidez estructural, pero requiere tiempos de fraguado más largos y mayores partidas de obra gruesa. |
 

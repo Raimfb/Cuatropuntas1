@@ -6,7 +6,7 @@ Asistir a agentes y usuarios en la selección del sistema constructivo óptimo s
 ## Comparativa Técnica
 | Materialidad | Velocidad | Eficiencia Térmica | Resistencia Sísmica | Costo Referencial (Neto +IVA) |
 | :--- | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Muy Alta | Media-Alta (Zona 3 RM) | Excelente | Desde 19 UF/m² |
+| Acero Galvanizado Estructural | Muy Alta | Media-Alta (Zona 3 RM) | Excelente | Desde 19 UF/m² |
 | Panel SIP Certificado | Alta | Máxima (Zona 3 RM) | Excelente | Desde 21 UF/m² |
 | Albañilería Armada | Media | Alta (Inercia térmica) | Muy Buena | Desde 25 UF/m² |
 

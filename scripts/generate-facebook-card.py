@@ -25,7 +25,7 @@ LOGO_PATH = os.path.join(PUBLIC_DIR, "logo.png")
 
 # Palabras clave por defecto para resaltar en color cian oficial #00B4F0
 HIGHLIGHT_KEYWORDS = {
-    "uf", "m²", "uf/m²", "metalcom", "metalcon", "sip", "albañilería", "dom", 
+    "uf", "m²", "uf/m²", "acero", "galvanizado", "sip", "albañilería", "dom", 
     "permiso", "permisos", "regularizar", "presupuesto", "contrato", "suma", 
     "alzada", "garantía", "santiago", "precio", "precios", "costo", "costos", 
     "térmica", "aislación", "oguc", "quincho", "quinchos", "segundo", "piso", 

@@ -373,9 +373,9 @@ async function buildPermisoEdificacionPdf(outputPath) {
         .text('Matriz Oficial Cuatropuntas (Valores Netos +IVA · Contrato Cerrado a Suma Alzada)', 55, y2 + 7, { width: 502 });
 
     const matrixLines = [
-        '• Casas Nuevas (1 Piso): Metalcom desde 19 UF/m²  |  Panel SIP desde 21 UF/m²  |  Albañilería desde 25 UF/m².',
-        '• Segundos Pisos y Ampliaciones: Metalcom desde 22 UF/m²  |  Panel SIP desde 24 UF/m²  |  Albañilería desde 27 UF/m².',
-        '• Quinchos y Terrazas: Metalcom desde 12 UF/m²  |  Albañilería desde 15 UF/m²  ·  Remodelaciones (>25 m²): 11 / 13 UF/m².',
+        '• Casas Nuevas (1 Piso): Acero Galvanizado desde 19 UF/m²  |  Panel SIP desde 21 UF/m²  |  Albañilería desde 25 UF/m².',
+        '• Segundos Pisos y Ampliaciones: Acero Galvanizado desde 22 UF/m²  |  Panel SIP desde 24 UF/m²  |  Albañilería desde 27 UF/m².',
+        '• Quinchos y Terrazas: Madera o Acero Galvanizado desde 12 UF/m²  |  Albañilería desde 15 UF/m²  ·  Remodelaciones (>25 m²): 11 / 13 UF/m².',
         '• Criterios de Presupuesto: Los valores son estimativos y se calculan según tipo de obra, tipo de terreno, valor de suelo, lejanía de la urbe de Santiago, escala (<40 m²: +8%) y etapa de planimetría/DOM.',
         '• Nota de Alcance: Derechos municipales (1,5% tabla MINVU) y empalmes se transparentan por separado al costo real del servicio.',
         '• Cláusula de Exclusión DOM: La Recepción Final Definitiva cubre solo obras ejecutadas por Cuatropuntas según planos aprobados; si el mandante/terceros ejecutan obras anexas no contratadas (quinchos, piscinas, ampliaciones o paisajismo/exteriores) o existen preexistencias sin regularizar, Cuatropuntas no tramitará la Recepción Final.'

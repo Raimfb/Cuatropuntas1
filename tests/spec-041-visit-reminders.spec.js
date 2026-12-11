@@ -78,7 +78,7 @@ function makeLead(overrides = {}) {
         bookingLocation: 'Av. Los Trapenses 1234',
         comunaHuman: 'Lo Barnechea',
         tipo: 'Casa Nueva',
-        sistemaComercial: 'Metalcom',
+        sistemaComercial: 'Acero Galvanizado',
         areaNum: 100,
         minUF: 1900,
         maxUF: 2100,

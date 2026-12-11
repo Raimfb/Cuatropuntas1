@@ -58,7 +58,7 @@ const TOPIC_POOL = [
             },
             {
                 h2: "Comparativa entre Lana de Vidrio, EPS y Poliestireno Extruido",
-                content: "La lana de vidrio ofrece un excelente desempeño fónico y térmico en muros tabicados de Metalcon. Por su parte, el poliestireno expandido (EPS) de alta densidad utilizado en Paneles SIP y sistemas EIFS evita los puentes térmicos en la fachada exterior."
+                content: "La lana de vidrio ofrece un excelente desempeño fónico y térmico en muros tabicados de Acero Galvanizado. Por su parte, el poliestireno expandido (EPS) de alta densidad utilizado en Paneles SIP y sistemas EIFS evita los puentes térmicos en la fachada exterior."
             },
             {
                 h2: "La importancia del doble vidriado hermético (Termopanel)",

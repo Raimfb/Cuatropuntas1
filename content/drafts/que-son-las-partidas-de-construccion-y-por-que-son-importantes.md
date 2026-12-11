@@ -32,7 +32,7 @@ En Constructora Cuatropuntas SpA, como especialistas en la Región Metropolitana
 Una carta de navegación constructiva se divide cronológicamente. Si intentamos saltarnos un paso, la estructura completa falla. A continuación, revisamos las grandes familias de partidas que componen cualquier proyecto residencial serio en la capital:
 
 1. **Obras Preliminares y Faenas Previas:** Incluye el trazado y nivelación del terreno, la instalación de faenas (bodega y baños químicos), los respaldos de seguridad y los tramites iniciales ante la Dirección de Obras Municipales (DOM).
-2. **Obra Gruesa y Fundaciones:** Corresponde a los cimientos, sobrecimientos y el radier de hormigón (generalmente H-20 o H-25 sobre capa de polietileno de 0.2 mm para evitar humedad por capilaridad). Aquí también se levanta el sistema estructurante elegido, ya sea en perfiles de acero galvanizado Metalcom (Cintac), paneles SIP con núcleo de poliestireno expandido (EPS) de alta densidad, o albañilería confinada.
+2. **Obra Gruesa y Fundaciones:** Corresponde a los cimientos, sobrecimientos y el radier de hormigón (generalmente H-20 o H-25 sobre capa de polietileno de 0.2 mm para evitar humedad por capilaridad). Aquí también se levanta el sistema estructurante elegido, ya sea en perfiles de acero galvanizado estructural, paneles SIP con núcleo de poliestireno expandido (EPS) de alta densidad, o albañilería confinada.
 3. **Instalaciones (Climatización, Electricidad y Sanitarias):** Las redes ocultas de agua potable, alcantarillado y electricidad (certificadas posteriormente mediante el boletín SEC TE1). En Santiago, es vital considerar aquí las exigencias de aislación térmica según la normativa NCh853 para la Zona Térmica 3.
 4. **Terminaciones y Revestimientos:** Tabiquerías interiores, colocación de pisos (cerámicos, porcelanatos o flotantes), revestimientos de muros, cielos, pintura y la instalación de ventanas de PVC con termopanel hermético para asegurar la eficiencia energética del hogar.
 
@@ -42,7 +42,7 @@ A continuación presentamos una tabla comparativa de valores referenciales netos
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones y casas nuevas. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones y casas nuevas. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación térmica superior nativa, montaje rápido y alta eficiencia energética en invierno y verano. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Máxima solidez tradicional, gran inercia térmica y durabilidad estructural a largo plazo. |
 

@@ -38,23 +38,23 @@ Queda terminantemente prohibido utilizar números de teléfono no autorizados o 
 Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servidor MCP (`/api/mcp`) y página web debe sincronizarse con esta matriz exacta (Valores netos +IVA):
 
 1. **Casas Nuevas Llave en Mano (1 Piso):**
-   - Metalcom Estructural: desde **19 UF/m²**
+   - Acero Galvanizado Estructural: desde **19 UF/m²**
    - Panel SIP: desde **21 UF/m²**
    - Albañilería Armada / Mixto: desde **25 UF/m²**
    - *Nota de motor (`Spec 001`):* `api/quote.js` conserva una rama interna `Mixto = 23 UF/m²` para esta tipología (no ofrecida en el cotizador web). La matriz pública y los JSON-LD publican **19 / 21 / 25**.
 2. **Segundos Pisos y Ampliaciones:**
-   - Metalcom: desde **22 UF/m²**
+   - Acero Galvanizado: desde **22 UF/m²**
    - Panel SIP: desde **24 UF/m²**
    - Albañilería: desde **27 UF/m²**
    - *Nota de motor (`Spec 001`):* rama interna `Mixto = 25 UF/m²` (no ofrecida en el cotizador web). Matriz pública y JSON-LD: **22 / 24 / 27**.
 3. **Quinchos y Terrazas de Alto Estándar (2 tarifas, 3 materialidades):**
-   - **Madera o Metalcom (Acero Galvanizado): desde 12 UF/m²**
+   - **Madera o Acero Galvanizado: desde 12 UF/m²**
    - **Albañilería / Acero Estructural: desde 15 UF/m²**
-   - *Regla de catálogo (decisión comercial 2026-12-04):* en Quinchos y Terrazas **no existe** tarifa en Panel SIP ni en paneles alternativos de ninguna marca. El cotizador ofrece 3 opciones (Madera, Metalcom, Albañilería); motor, MCP y WebMCP operan con `quincho: { madera: 12, metalcom: 12, albanileria: 15 }`. La materialidad **Madera** solo aplica a Quinchos (`/api/quote` responde 400 y MCP rechaza cualquier combinación de Madera con otra categoría). Las tablas visibles de `/precios` y la landing de quinchos mantienen 2 tramos rotulados con esas etiquetas.
+   - *Regla de catálogo (decisión comercial 2026-12-04, nomenclatura 2026-12-11):* en Quinchos y Terrazas **no existe** tarifa en Panel SIP ni en paneles alternativos de ninguna marca. El cotizador ofrece 3 opciones (Madera, Acero Galvanizado, Albañilería); motor, MCP y WebMCP operan con `quincho: { madera: 12, acero_galvanizado: 12, albanileria: 15 }` (clave interna `AceroGalvanizado` / `acero_galvanizado`, con compatibilidad silenciosa de entrada para consultas legacy sin emitir marcas registradas en salidas). La materialidad **Madera** solo aplica a Quinchos (`/api/quote` responde 400 y MCP rechaza cualquier combinación de Madera con otra categoría). Las tablas visibles de `/precios` y la landing de quinchos mantienen 2 tramos rotulados con esas etiquetas.
    - **Alcance Base Incluido (Tarifa Paramétrica):** Cobertizo o techumbre estructural (madera o acero según diseño), piso de hormigón / radier afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico (madera estructural o albañilería afinada).
    - **Exclusiones Taxativas (A cubicar y presupuestar en terreno tras visita técnica):** Redes sanitarias (empalmes de agua potable, grifería, lavacopas y canalización de desagües a cámara de alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa adicional, muebles cerrados bajo mesón (puertas de madera, cajoneras o herrajes), cubiertas en piedra natural (granito, mármol o cuarzo) y spiedos motorizados u otros accesorios.
 4. **Remodelaciones Integrales (>25 m²):**
-   - Ligera (Metalcom): desde **11 UF/m²**
+   - Ligera (Acero Galvanizado): desde **11 UF/m²**
    - Sólida (Albañilería): desde **13 UF/m²**
 5. **Recintos Húmedos Pequeños (No se cotizan por m² lineal):**
    - **Baño Completo:** **65 a 95 UF** (instalaciones de agua/desagüe, impermeabilización, revestimientos y artefactos).
@@ -151,12 +151,12 @@ node scripts/seo-geo-guardian.js --dry-run   # 0 errores críticos en producció
 Regla innegociable (Principio VI de la [Constitución](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/docs/constitution.md)). Toda superficie comercial —web, `/precios`, cotizador, correo automático al lead, PDF adjunto, aviso interno al equipo, MCP y agentes IA— **debe** reflejar con fidelidad literal lo que eligió el lead:
 
 * **Categoría:** el tipo de proyecto (Casa Nueva, Ampliación/Segundo Piso, Quincho, Remodelación) se conserva textualmente; prohibido redondearlo o reutilizar el de otra categoría.
-* **Materialidad:** la etiqueta comercial debe ser exactamente la de la opción elegida. Para Quinchos: `Madera`, `Metalcom (Acero Galvanizado)` (ambas 12 UF/m²) y `Albañilería / Acero Estructural` (15 UF/m²). Una combinación inválida se **rechaza** (400 en `/api/quote`, respuesta de error en MCP); nunca se sustituye en silencio por otra materialidad.
-* **Whitelist estricta por categoría (sin fallbacks):** `Quincho` → `Madera`, `Metalcom` (o `Metalcon`), `Albañilería`. `Casa Nueva`, `Ampliación / Segundo Piso` y `Remodelación` → `Metalcom` (o `Metalcon`), `Panel SIP`, `Albañilería`. Cualquier otra combinación —incluidas `Madera` fuera de Quincho, `Panel SIP` en Quincho, `Mixto` o paneles alternativos de marcas retiradas— responde **HTTP 400** con las opciones válidas y **aborta antes de generar PDF o despachar correos**.
+* **Materialidad:** la etiqueta comercial debe ser exactamente la de la opción elegida. Para Quinchos: `Madera`, `Acero Galvanizado` (ambas 12 UF/m²) y `Albañilería / Acero Estructural` (15 UF/m²). Una combinación inválida se **rechaza** (400 en `/api/quote`, respuesta de error en MCP); nunca se sustituye en silencio por otra materialidad.
+* **Whitelist estricta por categoría (sin fallbacks):** `Quincho` → `Madera`, `Acero Galvanizado` (`AceroGalvanizado`), `Albañilería`. `Casa Nueva`, `Ampliación / Segundo Piso` y `Remodelación` → `Acero Galvanizado` (`AceroGalvanizado`), `Panel SIP`, `Albañilería`. Las entradas legacy se normalizan internamente a `AceroGalvanizado` / `acero_galvanizado` sin emitir marcas registradas en respuestas ni entregables. Cualquier otra combinación —incluidas `Madera` fuera de Quincho, `Panel SIP` en Quincho, `Mixto` o paneles alternativos de marcas retiradas— responde **HTTP 400** con las opciones válidas y **aborta antes de generar PDF o despachar correos**.
 * **Tarifa:** el rango UF y el UF/m² aplicado deben corresponder exactamente a la combinación categoría × materialidad de §3.
 * **Exclusiones y observaciones:** cada categoría entrega solo sus notas de alcance; los recintos aplican únicamente a Remodelación; las observaciones del lead se reproducen sin alterar su sentido (en el PDF, con redacción de teléfonos, enlaces y correos y truncado a 2 líneas).
 * **Prohibido el texto cruzado:** un Quincho no hereda textos, recintos ni exclusiones de casa/ampliación/remodelación, ni viceversa.
-* **Madera solo en Quinchos:** Casa Nueva, Ampliación/Segundo Piso y Remodelación mantienen sus sistemas actuales (Metalcom, Panel SIP, Albañilería Armada) y no ofrecen ni aceptan `Madera`.
+* **Madera solo en Quinchos:** Casa Nueva, Ampliación/Segundo Piso y Remodelación mantienen sus sistemas actuales (Acero Galvanizado, Panel SIP, Albañilería Armada) y no ofrecen ni aceptan `Madera`.
 
 **Verificación obligatoria:** [`tests/coherencia-total-1a1.spec.js`](file:///c:/Users/raimu/Documents/vyxa%20core/Cuatropuntas-Secure/tests/coherencia-total-1a1.spec.js) recorre la matriz categoría × materialidad y falla si un entregable cambia la materialidad, la tarifa, el tipo de proyecto o inyecta texto de otra categoría. Complementa a `tests/spec-031-coherencia-precios-global.spec.js` (`T031.6`).
 

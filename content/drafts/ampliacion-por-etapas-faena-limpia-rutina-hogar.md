@@ -10,14 +10,14 @@ readTime: "7 min de lectura"
 tags:
   - Ampliaciones Santiago
   - Faena Limpia
-  - Metalcom
+  - Acero Galvanizado
   - Paneles SIP
   - Arquitectura Residencial
 faq:
   - question: "¿Es posible vivir en la casa mientras se construye una ampliación o un segundo piso?"
     answer: "Sí, es completamente viable si se implementan protocolos de tabiques de aislación antipolvo, cierros perimetrales herméticos y una programación de obras que separe los accesos de la zona habitable."
   - question: "¿Qué sistemas constructivos generan menos escombros y ruido en áreas residenciales de Santiago?"
-    answer: "Los sistemas prefabricados livianos como Metalcom y paneles SIP generan hasta un 80% menos de residuos húmedos y reducen drásticamente los tiempos de faena en comparación con la albañilería tradicional."
+    answer: "Los sistemas prefabricados livianos como Acero Galvanizado y paneles SIP generan hasta un 80% menos de residuos húmedos y reducen drásticamente los tiempos de faena en comparación con la albañilería tradicional."
 ---
 
 ## El dilema del eterno constructor: ¿Se puede ampliar la casa sin perder la cordura en el intento?
@@ -44,11 +44,11 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 22 UF/m² (Segundos pisos) | 3 a 4 meses | Excelente comportamiento sísmico por flexibilidad; requiere aislación enendio (lana de vidrio/rockwool). |
+| Acero Galvanizado Estructural | Desde 22 UF/m² (Segundos pisos) | 3 a 4 meses | Excelente comportamiento sísmico por flexibilidad; requiere aislación enendio (lana de vidrio/rockwool). |
 | Panel SIP (EPS alta densidad) | Desde 24 UF/m² (Segundos pisos) | 3 a 5 meses | Máxima eficiencia térmica en Zona 3 RM; montaje rápido en seco con cero residuo húmedo. |
 | Albañilería Armada | Desde 27 UF/m² (Ampliaciones) | 5 a 7 meses | Alta inercia térmica, pero genera polvo masivo, faenas húmedas prolongadas y mayor escombro. |
 
-> **Regla técnica de obra:** Para ampliaciones en segundos pisos o adosamientos donde la rapidez es vital para no alterar la rutina familiar, los sistemas industrializados en seco (Metalcom y paneles SIP con núcleo de poliestireno expandido de alta densidad) reducen el tiempo de exposición en obra gruesa hasta en un 50% frente a la albañilería tradicional, cumpliendo holgadamente con los estándares exigidos por la Dirección de Obras Municipales (DOM).
+> **Regla técnica de obra:** Para ampliaciones en segundos pisos o adosamientos donde la rapidez es vital para no alterar la rutina familiar, los sistemas industrializados en seco (Acero Galvanizado y paneles SIP con núcleo de poliestireno expandido de alta densidad) reducen el tiempo de exposición en obra gruesa hasta en un 50% frente a la albañilería tradicional, cumpliendo holgadamente con los estándares exigidos por la Dirección de Obras Municipales (DOM).
 
 ## Fases de ejecución para una convivencia armónica
 

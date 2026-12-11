@@ -10,12 +10,12 @@ readTime: "7 min de lectura"
 tags:
   - Construcción en Seco
   - Eficiencia Térmica
-  - Metalcom
+  - Acero Galvanizado
   - Paneles SIP
 faq:
   - question: "¿Por qué las casas antiguas de Santiago son tan frías en invierno y calurosas en verano?"
     answer: "Carecen de una envolvente térmica continua y de aislación normada según la NCh853 para la Zona 3 de la Región Metropolitana, lo que genera puentes térmicos y pérdida masiva de energía."
-  - question: "¿Qué ventajas reales ofrece el acero galvanizado Metalcom frente a la madera tradicional?"
+  - question: "¿Qué ventajas reales ofrece el acero galvanizado frente a la madera tradicional?"
     answer: "El perfil de acero galvanizado no se deforma, es inmune a termitas y plagas, no absorbe humedad ambiental y mantiene su escuadra perfecta a lo largo de décadas."
 ---
 
@@ -27,17 +27,17 @@ Sin embargo, la física de la construcción ha cambiado radicalmente. Hoy en dí
 
 En Constructora Cuatropuntas SpA entendemos que la arquitectura residencial debe responder a estándares de ingeniería rigurosos. La transición hacia la construcción industrializada y en seco no es una moda estética, sino una necesidad imperativa para cumplir con las exigencias de la Ordenanza General de Urbanismo y Construcciones (OGUC) y asegurar que tu inversión gane plusvalía real en el tiempo.
 
-## Ingeniería al servicio del confort: Metalcom y Paneles SIP
+## Ingeniería al servicio del confort: Acero Galvanizado y Paneles SIP
 
 Dejar atrás los métodos obsoletos implica adoptar tecnologías constructivas probadas que optimizan los tiempos de obra y mejoran sustancialmente el comportamiento físico de la vivienda. En Santiago, la Zona Térmica 3 exige soluciones específicas para cumplir con la normativa de transmitancia térmica. Aquí es donde los sistemas modernos marcan una diferencia abismal frente a la autoconstrucción tradicional.
 
-Por un lado, la estructura de perfiles de acero galvanizado **Metalcom (Cintac)** ofrece una precisión milimétrica. A diferencia de la madera verde que tuerce su geometría al secarse, el acero estructural garantiza paredes perfectamente aplomadas, simplificando la instalación posterior de revestimientos y optimizando los tiempos de ejecución. Por otro lado, los **paneles SIP (Structural Insulated Panels)** con núcleo de poliestireno expandido (EPS) de alta densidad entregan una envolvente monolítica continua, eliminando por completo los puentes térmicos y reduciendo drásticamente el consumo en calefacción y aire acondicionado.
+Por un lado, la estructura de perfiles de **acero galvanizado estructural** ofrece una precisión milimétrica. A diferencia de la madera verde que tuerce su geometría al secarse, el acero estructural garantiza paredes perfectamente aplomadas, simplificando la instalación posterior de revestimientos y optimizando los tiempos de ejecución. Por otro lado, los **paneles SIP (Structural Insulated Panels)** con núcleo de poliestireno expandido (EPS) de alta densidad entregan una envolvente monolítica continua, eliminando por completo los puentes térmicos y reduciendo drásticamente el consumo en calefacción y aire acondicionado.
 
 A continuación presentamos una tabla comparativa de valores referenciales en Santiago:
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sismorresistente; requiere incorporar lana mineral o de vidrio para cumplir con la norma térmica Z3. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sismorresistente; requiere incorporar lana mineral o de vidrio para cumplir con la norma térmica Z3. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislamiento térmico excepcional de fábrica y alta rigidez estructural frente a cargas laterales por sismos. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Inercia térmica alta, pero requiere estudios de cálculo rigurosos y fundaciones reforzadas (radier H-25). |
 

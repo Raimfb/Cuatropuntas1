@@ -48,7 +48,7 @@ function buildVisualPrompt(topicData = {}) {
     const category = (topicData.category || '').toLowerCase();
 
     // Detección de materialidad contextual chilena
-    let materialFocus = "perfiles de acero galvanizado Metalcom estructural y losa de hormigón armado (radier)";
+    let materialFocus = "perfiles de acero galvanizado estructural y losa de hormigón armado (radier)";
     if (title.includes('sip') || title.includes('panel')) {
         materialFocus = "paneles SIP estructurales con alma aislante de alta densidad y ventanales termopanel herméticos";
     } else if (title.includes('albañilería') || title.includes('ladrillo') || title.includes('sólida')) {
@@ -59,8 +59,8 @@ function buildVisualPrompt(topicData = {}) {
         materialFocus = "arquitectura interior y exterior de remodelación chilena con porcelanato, cubiertas pulidas y termopanel";
     } else if (title.includes('térmic') || title.includes('aislac') || title.includes('oguc')) {
         materialFocus = "envolvente térmica continua eficiente Zona 3 RM, doble vidriado hermético DVH y fachada bioclimática";
-    } else if (title.includes('acero') || title.includes('steel') || title.includes('metalcom')) {
-        materialFocus = "estructura de perfiles de acero galvanizado ligero (Metalcom / Steel Frame), radier afinado de hormigón y ventanas termopanel en PVC";
+    } else if (title.includes('acero') || title.includes('galvanizado') || title.includes('steel')) {
+        materialFocus = "estructura de perfiles de acero galvanizado ligero (Steel Frame), radier afinado de hormigón y ventanas termopanel en PVC";
     }
 
     const prompt = `Architectural photography of a contemporary residential single-family house in Santiago, Chile. Built with ${materialFocus}, large double-glazed hermetic windows (termopanel), clean geometry, flat or low-pitch roof, concrete foundation. Clear blue sky with Andean mountain foothills in soft natural morning sunlight. Editorial architectural magazine quality, 8k resolution, photorealistic exterior view of a realistic Chilean suburban home.`;

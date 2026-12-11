@@ -16,7 +16,7 @@ Esta skill proporciona el protocolo editorial estricto, la matriz de costos y el
 ### Estándar de Lenguaje y Vocabulario Técnico Chileno
 - **Términos obligatorios:** Utilizar terminología técnica y normativa oficial de Chile:
   * Normativa: OGUC (Ordenanza General de Urbanismo y Construcciones), DOM (Dirección de Obras Municipales), SII, permisos de edificación, recepción final/definitiva.
-  * Constructivo: Radier de hormigón H-20 / H-25, perfiles de acero galvanizado Metalcom (Cintac), paneles SIP, albañilería armada o confinada, aislación térmica Zona 3 RM, termopaneles, shower door, membranas hidrófugas e impermeabilizantes.
+  * Constructivo: Radier de hormigón H-20 / H-25, perfiles de acero galvanizado estructural, paneles SIP, albañilería armada o confinada, aislación térmica Zona 3 RM, termopaneles, shower door, membranas hidrófugas e impermeabilizantes. Prohibido mencionar marcas comerciales registradas de perfiles metálicos; usar siempre Acero Galvanizado.
   * Métrica: Valores expresados en **UF** y **UF/m²** netos (+IVA), con equivalencias pedagógicas en pesos chilenos ($ CLP) cuando clarifique el presupuesto al cliente.
 - **Tono:** Pedagógico, transparente, riguroso y consultivo. Prohibido el humo publicitario y los clichés genéricos de IA ("En este fascinante viaje", "En resumen", etc.).
 - **Ecosistema de Telefonía Oficial (SSOT):**

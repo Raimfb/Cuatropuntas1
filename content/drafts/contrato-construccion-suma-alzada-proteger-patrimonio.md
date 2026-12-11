@@ -33,7 +33,7 @@ Para dimensionar cómo se integra el contrato a suma alzada con tu inversión, e
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones en altura. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano y versátil para ampliaciones en altura. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Máxima eficiencia térmica (aislación EPS continua) y rápida ejecución en obra gruesa. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Alta inercia térmica, robustez tradicional y excelente aislación acústica perimetral. |
 
@@ -43,7 +43,7 @@ Para dimensionar cómo se integra el contrato a suma alzada con tu inversión, e
 
 Para que un contrato a suma alzada cumpla verdaderamente su función protectora, este debe redactarse con rigor técnico y legal. No basta con firmar una cotización de una carilla en servilleta; se requiere un expediente completo que incluya:
 
-1. **Especificaciones Técnicas Detalladas:** Se acabó el "se instalará cerámica de buena calidad". El contrato debe especificar marca, formato, procedencia, espesor de los perfiles de acero galvanizado (Cintac), densidades de los paneles SIP (núcleo EPS), y cumplimiento estricto de la Zona Térmica 3 (NCh853) para la Región Metropolitana, incluyendo ventanas de termopanel con perfilería de PVC o aluminio hermético.
+1. **Especificaciones Técnicas Detalladas:** Se acabó el "se instalará cerámica de buena calidad". El contrato debe especificar marca, formato, procedencia, espesor de los perfiles de acero galvanizado, densidades de los paneles SIP (núcleo EPS), y cumplimiento estricto de la Zona Térmica 3 (NCh853) para la Región Metropolitana, incluyendo ventanas de termopanel con perfilería de PVC o aluminio hermético.
 2. **Calendarización de Estados de Pago:** Bajo la modalidad a suma alzada, los desembolsos se programan contra hitos cumplidos y recepcionados técnicamente (ej: avance de obra gruesa, techumbre, tabiquería e instalaciones SEC TE1 de electricidad). Nunca se debe entregar un porcentaje mayoritario de adelanto sin respaldo físico en terreno.
 3. **Gestión de Permisos DOM:** Asegúrate de que el alcance del contrato contemple la tramitación del permiso de edificación y la futura recepción final. Construir sin permisos municipales en comunas como La Florida, Maipú, Peñalolén o Santiago Centro expone a la familia a multas gravísimas e incluso demoliciones parciales.
 

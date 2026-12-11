@@ -255,7 +255,7 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
     if (!metadata.author) metadata.author = 'Equipo Técnico Cuatropuntas';
     if (!metadata.readTime) metadata.readTime = '7 min de lectura';
     if (!Array.isArray(metadata.tags) || metadata.tags.length === 0) {
-        metadata.tags = ['Construcción Santiago', 'Metalcom', 'Normativa OGUC', 'Precios UF'];
+        metadata.tags = ['Construcción Santiago', 'Acero Galvanizado', 'Normativa OGUC', 'Precios UF'];
     }
     if (!Array.isArray(metadata.faq) || metadata.faq.length === 0) {
         metadata.faq = [

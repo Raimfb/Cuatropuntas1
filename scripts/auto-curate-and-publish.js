@@ -393,11 +393,11 @@ TEMA: "${topicData.title}"
 === DIRECTRICES INVIOLABLES DE NEGOCIO Y SSOT (AGENTS.md) ===
 1. Vocabulario y contexto técnico chileno:
    - Normativa: OGUC (Ordenanza General de Urbanismo y Construcciones), DOM (Dirección de Obras Municipales), Serviu, SEC TE1, recepción final/definitiva.
-   - Términos constructivos: Radier de hormigón H-20/H-25 con polietileno 0.2mm, perfiles de acero galvanizado Metalcom (Cintac), paneles SIP con núcleo EPS de alta densidad, albañilería confinada/armada, aislación térmica Zona 3 RM (NCh853), ventanas termopanel herméticas.
+   - Términos constructivos: Radier de hormigón H-20/H-25 con polietileno 0.2mm, perfiles de acero galvanizado estructural, paneles SIP con núcleo EPS de alta densidad, albañilería confinada/armada, aislación térmica Zona 3 RM (NCh853), ventanas termopanel herméticas. Prohibido mencionar marcas comerciales registradas de perfiles metálicos; refiérete siempre al sistema como Acero Galvanizado o Steel Framing.
 2. Matriz Oficial de Precios (Valores netos +IVA en UF y UF/m²):
-   - Casas Nuevas (1 Piso): Metalcom desde 19 UF/m², SIP desde 21 UF/m², Albañilería desde 25 UF/m².
-   - Segundos Pisos y Ampliaciones: Metalcom desde 22 UF/m², SIP desde 24 UF/m², Albañilería desde 27 UF/m².
-   - Quinchos de Alto Estándar: Metalcom desde 12 UF/m², Albañilería desde 15 UF/m².
+   - Casas Nuevas (1 Piso): Acero Galvanizado desde 19 UF/m², SIP desde 21 UF/m², Albañilería desde 25 UF/m².
+   - Segundos Pisos y Ampliaciones: Acero Galvanizado desde 22 UF/m², SIP desde 24 UF/m², Albañilería desde 27 UF/m².
+   - Quinchos de Alto Estándar: Madera o Acero Galvanizado desde 12 UF/m², Albañilería desde 15 UF/m².
    - Remodelaciones Integrales (>25 m²): desde 11 a 13 UF/m². Baños completos cerrados: 65 a 95 UF. Cocinas integrales: 90 a 160 UF.
    - Criterios Estimativos de Obra, Terreno y DOM: Los presupuestos preliminares (+IVA) se estiman en base al tipo de obra, condiciones del terreno, valor de suelo y lejanía de la urbe de Santiago (prohibido exponer anillos logísticos o porcentajes territoriales por comuna), baja escala (<40 m²: +8%) y etapa de arquitectura/DOM (+8% desde cero en Casas Nuevas y Ampliaciones; -3% con planos; -6% con permiso aprobado o arquitecto propio).
 3. Ecosistema Oficial de Telefonía y Canales:
@@ -442,7 +442,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | [Detalle] |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | [Detalle] |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | [Detalle] |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | [Detalle] |
 
@@ -485,13 +485,13 @@ readTime: "7 min de lectura"
 tags:
   - Construcción Santiago
   - Precios UF m2
-  - Metalcom
+  - Acero Galvanizado
   - Normativa OGUC
 faq:
   - question: "¿Por qué es clave considerar este factor en Santiago?"
     answer: "Porque la amplitud térmica de la Zona 3 y las normas de la DOM exigen aislamiento y resistencia estructural certificada."
   - question: "¿Cómo se cotiza este tipo de obras en Cuatropuntas?"
-    answer: "Las obras se cotizan con valores netos desde 19 UF/m² en Metalcom y 25 UF/m² en albañilería."
+    answer: "Las obras se cotizan con valores netos desde 19 UF/m² en Acero Galvanizado y 25 UF/m² en albañilería."
 ---
 
 ## Análisis técnico de ${topicData.title}
@@ -500,7 +500,7 @@ Explicación detallada del proyecto según la normativa chilena vigente.
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado |
 | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses |
 

@@ -287,7 +287,7 @@ test.describe('Spec 005 - Blog Comments & Lead Capture Suite', () => {
             await page.addScriptTag({ path: publicCommentsJsPath });
 
             // Llenar comentario de prueba
-            await page.fill('#comment-body-input', '¿Qué espesor de losa de hormigón recomiendan para segundo piso en Metalcon?');
+            await page.fill('#comment-body-input', '¿Qué espesor de losa de hormigón recomiendan para segundo piso en Acero Galvanizado?');
             await page.click('#btn-submit-comment');
 
             // Verificar mensaje de éxito

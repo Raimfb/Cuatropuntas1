@@ -43,7 +43,7 @@ test.describe('Spec 012: Generación Automatizada de Portadas con IA para el Blo
         const coverModule = require(scriptCoverPath);
 
         const topic = {
-            title: "Radier vs Sobrecimiento en Casas de Metalcom en Santiago",
+            title: "Radier vs Sobrecimiento en Casas de Acero Galvanizado en Santiago",
             category: "Materiales & Sistemas",
             excerpt: "Guía técnica para fundaciones de hormigón en la Región Metropolitana."
         };
@@ -53,7 +53,7 @@ test.describe('Spec 012: Generación Automatizada de Portadas con IA para el Blo
         // Aserciones sobre el prompt positivo
         expect(prompt.toLowerCase()).toContain('santiago');
         expect(prompt.toLowerCase()).toContain('chile');
-        expect(prompt.toLowerCase()).toMatch(/residential|architecture|metalcom|concrete/);
+        expect(prompt.toLowerCase()).toMatch(/residential|architecture|steel|galvanized|concrete/);
         expect(prompt.toLowerCase()).toMatch(/photorealistic|photography/);
 
         // Aserciones sobre el negative prompt estricto (EARS-012-02)
@@ -201,7 +201,7 @@ test.describe('Spec 012: Generación Automatizada de Portadas con IA para el Blo
 
         try {
             const topic = {
-                title: "Guía de Metalcom y Estructuras de Acero Galvanizado",
+                title: "Guía de Estructuras de Acero Galvanizado",
                 category: "Materiales & Sistemas"
             };
 

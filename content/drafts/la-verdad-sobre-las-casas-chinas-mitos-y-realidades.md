@@ -10,7 +10,7 @@ readTime: "7 min de lectura"
 tags:
   - casas chinas
   - prefabricadas chile
-  - metalcom
+  - acero galvanizado
   - paneles sip
   - normativas dom
 faq:
@@ -42,7 +42,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente rigidez sísmica; requiere diseño perimetral estricto para evitar puentes térmicos. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente rigidez sísmica; requiere diseño perimetral estricto para evitar puentes térmicos. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación térmica superior (núcleo EPS de alta densidad); gran rapidez de montaje y sello hermético. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Máxima inercia térmica, aislación acústica insuperable y solidez estructural tradicional. |
 
@@ -52,7 +52,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 Invertir en tu hogar no es como comprar un electrodoméstico que se reemplaza al año siguiente. Tu casa es el patrimonio de tu familia y debe responder a las inspecciones técnicas de obra, garantizar instalaciones eléctricas certificadas por la SEC (mediante el respectivo trámite TE1) y contar con trazabilidad en sus materiales.
 
-Cuando optas por sistemas como **Metalcom** (perfiles de acero galvanizado Cintac) o **Paneles SIP**, estás eligiendo tecnología disponible localmente, con proveedores nacionales que responden ante cualquier eventualidad, repuestos estandarizados y mano de obra chilena calificada que conoce al dedillo las exigencias de las DOM de la Región Metropolitana.
+Cuando optas por sistemas como **Acero Galvanizado** (perfiles estructurales) o **Paneles SIP**, estás eligiendo tecnología disponible localmente, con proveedores nacionales que responden ante cualquier eventualidad, repuestos estandarizados y mano de obra chilena calificada que conoce al dedillo las exigencias de las DOM de la Región Metropolitana.
 
 Además, el ahorro inicial que aparenta una estructura importada de dudosa procedencia se desvanece rápidamente cuando debes contratar refuerzos estructurales de última hora, rediseñar las bajadas de agua lluvia para las tormentas locales o pagar multas por no cumplir con la planimetría municipal.
 

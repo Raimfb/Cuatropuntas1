@@ -2,7 +2,7 @@
 
 - **Feature ID:** `001_core_quote_engine`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-04` (catálogo cerrado de sistemas; quinchos solo Metalcom/Albañilería)
+- **Última consolidación:** `2026-12-11` (nomenclatura oficial Acero Galvanizado / `AceroGalvanizado`; catálogo cerrado de sistemas; quinchos solo Madera / Acero Galvanizado / Albañilería)
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `013_remodeling_conditional_scope` (backend), `014_quincho_technical_scope` (backend), `029_traduccion_humana_coherencia_comercial` (incl. `029.1`, `029.2`), `029_3_anillos_logisticos_rm` (solo lógica interna privada)
 - **Specs relacionadas (referencia cruzada):** `Spec 002` (frontend wizard), `Spec 020` (PDF, correos y alerta WhatsApp admin), `Spec 031 (incl. ex-036)` (confidencialidad pública de anillos logísticos RM), `Spec 035` (textos legales de alcance DOM y cláusula de exclusión), `Spec 038` (nurturing email y sincronización de estado por correo), `Spec 039` (visita técnica, Google Drive / Apps Script y rate-limit)
@@ -95,12 +95,12 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 
 ### 3.3. Motor de Cálculo Paramétrico (`calculateQuote`)
 
-- **[EARS-001-08] Matriz Base Oficial (UF/m² Netas +IVA):** `calculateQuote` **DEBE** asignar `baseUFm2` según tipología y sistema:
-  - **Casas Nuevas (1 Piso):** `Metalcon = 19` | `SIP = 21` | `Mixto = 23` | `Albanileria` (otros) = `25`.
-  - **Ampliaciones / Segundos Pisos (o `pisosNum >= 2`):** `Metalcon = 22` | `SIP = 24` | `Mixto = 25` | `Albanileria` (otros) = `27`.
-  - **Quinchos (2 tarifas, 3 materialidades — `EARS-031-09`):** `Madera = 12` | `Metalcon = 12` | `Albanileria` (y cualquier otra materialidad legacy) = `15`. **NO EXISTE** tarifa en Panel SIP para quinchos. `Madera` solo es válida en esta tipología: `/api/quote` responde `400` y MCP la rechaza en cualquier otra categoría.
-  - **Remodelaciones:** `Metalcon = 11` | `Albanileria` / otros sólidos = `13`.
-  - **Catálogo cerrado de sistemas:** el motor **NO DEBE** reconocer materiales fuera de `Madera` (solo Quinchos), `Metalcon`, `SIP`, `Albanileria` y `Mixto`; el antiguo alias de panel alternativo queda retirado del catálogo comercial.
+- **[EARS-001-08] Matriz Base Oficial (UF/m² Netas +IVA):** `calculateQuote` **DEBE** asignar `baseUFm2` según tipología y sistema (clave canónica `AceroGalvanizado`, aceptando aliases legacy silenciosos en entrada):
+  - **Casas Nuevas (1 Piso):** `AceroGalvanizado = 19` | `SIP = 21` | `Mixto = 23` | `Albanileria` (otros) = `25`.
+  - **Ampliaciones / Segundos Pisos (o `pisosNum >= 2`):** `AceroGalvanizado = 22` | `SIP = 24` | `Mixto = 25` | `Albanileria` (otros) = `27`.
+  - **Quinchos (2 tarifas, 3 materialidades — `EARS-031-09`):** `Madera = 12` | `AceroGalvanizado = 12` | `Albanileria` (y cualquier otra materialidad legacy) = `15`. **NO EXISTE** tarifa en Panel SIP para quinchos. `Madera` solo es válida en esta tipología: `/api/quote` responde `400` y MCP la rechaza en cualquier otra categoría.
+  - **Remodelaciones:** `AceroGalvanizado = 11` | `Albanileria` / otros sólidos = `13`.
+  - **Catálogo cerrado de sistemas:** el motor **NO DEBE** reconocer materiales fuera de `Madera` (solo Quinchos), `AceroGalvanizado`, `SIP`, `Albanileria` y `Mixto`; el antiguo alias de panel alternativo queda retirado del catálogo comercial.
 - **[EARS-001-09] Multiplicadores de Escala y Terminaciones:** El motor **DEBE** calcular `multiplicador` partiendo en `1.0`, sumando `+0.08` cuando `areaNum < 40` y sumando `+0.10` cuando `terminaciones === 'Premium'` (aditivo).
 - **[EARS-001-10] Factor Territorial Interno (`getFactorComuna` — ex-Spec 029.2 / 029.3):**
   - **CUANDO** `comunaVal` sea vacía, `null` o `undefined`, `getFactorComuna` **DEBE** retornar `1.00`.
@@ -129,8 +129,8 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
     - Solo Cocina → `totalEstimado = 110` UF (rango `-4% / +5%`: `106` a `116` UF).
     - Baño y Cocina → `totalEstimado = 185` UF (rango `-4% / +5%`: `178` a `194` UF).
   - **CUANDO** `isRemodelacion && !spacesAnalysis.isHumedoPuro` (remodelaciones mixtas, recintos secos o `espacios_remodelar` vacío en modo retrocompatible sin error 400): el sistema **DEBE** calcular por m² (`11` o `13 UF/m²`) y aplicar como fallback los pisos técnicos mínimos:
-    - Si `areaNum <= 8`: `baseRecinto = (Metalcon ? 60 : 70) * (Premium ? 1.18 : Basico ? 0.90 : 1.0)` y `totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos)`.
-    - Si `8 < areaNum < 20`: `baseRecinto = (Metalcon ? 85 : 98) * (Premium ? 1.18 : Basico ? 0.90 : 1.0)` y `totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos)`.
+    - Si `areaNum <= 8`: `baseRecinto = (AceroGalvanizado ? 60 : 70) * (Premium ? 1.18 : Basico ? 0.90 : 1.0)` y `totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos)`.
+    - Si `8 < areaNum < 20`: `baseRecinto = (AceroGalvanizado ? 85 : 98) * (Premium ? 1.18 : Basico ? 0.90 : 1.0)` y `totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos)`.
 - **[EARS-001-15] Alcance Técnico y Exclusiones de Quinchos (`ex-Spec 014`):** **CUANDO** `isQuincho === true`, `calculateQuote` **DEBE** inyectar en `notasAlcance` exactamente 2 cláusulas técnicas oficiales:
   1. *Quincho Base Incluye:* cobertizo o techumbre (madera o acero según diseño), radier de hormigón afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico.
   2. *Partidas Adicionales (Exclusiones taxativas a presupuestar en terreno tras visita técnica):* no contempla conexiones sanitarias (empalme de agua potable, grifería, lavacopas ni canalización de desagües a alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa, muebles cerrados bajo mesón (puertas de madera o cajoneras) ni cubiertas en piedra natural (granito, mármol o cuarzo).
@@ -138,9 +138,9 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 ### 3.5. Traducción Semántica y Coherencia Comercial (`resolveCommercialLabels` — ex-Spec 029 y 029.1)
 
 - **[EARS-001-16] Mapeo Comercial de `tipo` y `sistema`:** `resolveCommercialLabels` **DEBE** traducir `tipo` a `tipoComercial` (`'Quincho'`, `'Remodelación'`, `'Ampliación'`, `'Casa Nueva'`) y `sistema` a `sistemaComercial` según la tipología:
-  - **Quincho (fidelidad literal 1:1, `AGENTS.md` §7):** `Madera` → `"Madera"` | `Metalcon` → `"Metalcom (Acero Galvanizado)"` | `Albanileria` y cualquier materialidad legacy → `"Albañilería / Acero Estructural"`.
-  - **Remodelación:** `Metalcon` → `"Intervención en Tabiquería Liviana"` | `Albanileria` → `"Intervención en Muros Sólidos / Albañilería"` | `SIP` → `"Intervención Mixta"`.
-  - **Casa Nueva / Ampliación:** `Metalcon` → `"Metalcom Estructural"` | `SIP` → `"Panel SIP Termoacústico"` | `Albanileria` → `"Albañilería Tradicional / Hormigón"` | `Mixto` → `"Construcción Mixta"`.
+  - **Quincho (fidelidad literal 1:1, `AGENTS.md` §7):** `Madera` → `"Madera"` | `AceroGalvanizado` → `"Acero Galvanizado"` | `Albanileria` y cualquier materialidad legacy → `"Albañilería / Acero Estructural"`.
+  - **Remodelación:** `AceroGalvanizado` → `"Intervención en Tabiquería Liviana"` | `Albanileria` → `"Intervención en Muros Sólidos / Albañilería"` | `SIP` → `"Intervención Mixta"`.
+  - **Casa Nueva / Ampliación:** `AceroGalvanizado` → `"Acero Galvanizado Estructural"` | `SIP` → `"Panel SIP Termoacústico"` | `Albanileria` → `"Albañilería Tradicional / Hormigón"` | `Mixto` → `"Construcción Mixta"`.
   - Si el valor recibido no coincide con ninguna clave interna, **DEBE** preservarse de forma segura sin perder información.
 - **[EARS-001-17] Pisos, Ubicación en Ampliación y `proyectoResumen`:**
   - En **Quincho** y **Remodelación**: `noPisos = true`, `pisosComercial = null` y queda PROHIBIDO concatenar `"1 piso"` o `"X pisos"`.
@@ -186,11 +186,11 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 1. **Sintaxis Limpia:** `node -c api/quote.js && node -c api/_botGuard.js && node -c lib/leads-state.js` finalizan con código `0`.
 2. **Matriz y 5 Anillos RM (`tests/quote-engine.spec.js`):**
    - `getFactorComuna` retorna exactamente `1.22` (Anillo 5), `1.18` (Anillo 4), `1.08` (Anillo 3), `1.02` (Anillo 2) y `1.00` (Anillo 1/fallback), sin rastro de `0.98` ni `1.05`.
-   - `Casa Nueva` 100 m², `Metalcon`, `Estandar`, `Idea` (`1.08`) produce `totalEstimado`: `2503.44 UF` en `Las Condes`, `2421.36 UF` en `Colina (Chicureo)`, `2216.16 UF` en `Buin`, `2093.04 UF` en `Pirque` y `2052.00 UF` en `Puente Alto`.
+   - `Casa Nueva` 100 m², `AceroGalvanizado`, `Estandar`, `Idea` (`1.08`) produce `totalEstimado`: `2503.44 UF` en `Las Condes`, `2421.36 UF` en `Colina (Chicureo)`, `2216.16 UF` en `Buin`, `2093.04 UF` en `Pirque` y `2052.00 UF` en `Puente Alto`.
    - `POST /api/quote` responde HTTP `400` para área fuera de `[minAllowedArea, 5000]`, pisos fuera de `[1, 4]` o email inválido, y HTTP `200` silencioso ante envíos bloqueados por `_botGuard` (honeypots, velocidad `<1.5s`, teléfono inválido).
 3. **Remodelaciones Condicionales (`tests/remodeling-scope.spec.js`):**
    - Húmedos puros (`Baño`, `Cocina`, `Baño y Cocina`) producen `75 UF`, `110 UF` y `185 UF` fijos (rango `-4% / +5%`) con sus `notasAlcance` correspondientes.
-   - Mixtos/secos (ej. 40 m² `"Comedor y baño"`) calculan por m² (`440 UF` en Metalcon base) inyectando `NOTA_ALCANCE_BANO`; `espacios_remodelar` vacío mantiene pisos `<8 m²` (`60/70 UF`) y `<20 m²` (`85/98 UF`) sin error `400`.
-4. **Quinchos (`tests/quincho-scope.spec.js`):** `calculateQuote({ tipo: 'Quincho', area: 25, sistema: 'Metalcon' })` retorna exactamente 2 cláusulas en `notasAlcance` (base incluido y exclusiones taxativas).
+   - Mixtos/secos (ej. 40 m² `"Comedor y baño"`) calculan por m² (`440 UF` en Acero Galvanizado base) inyectando `NOTA_ALCANCE_BANO`; `espacios_remodelar` vacío mantiene pisos `<8 m²` (`60/70 UF`) y `<20 m²` (`85/98 UF`) sin error `400`.
+4. **Quinchos (`tests/quincho-scope.spec.js`):** `calculateQuote({ tipo: 'Quincho', area: 25, sistema: 'AceroGalvanizado' })` retorna exactamente 2 cláusulas en `notasAlcance` (base incluido y exclusiones taxativas).
 5. **Traducción Comercial y Persistencia (`tests/spec-029-traduccion-humana-coherencia-comercial.spec.js`):** `resolveCommercialLabels` suprime `"1 piso"` en Quincho/Remodelación, despliega `"2º Piso (Sobreelevación)"` / `"1º Piso (Extensión)"` en Ampliación, desescala `Idea` DOM en Quincho/Remodelación y persiste `sistemaComercial` en `lib/leads-state.js`.
 6. **Higiene SSOT:** Cero apariciones del número purgado `63482439` en `api/quote.js`, `api/_botGuard.js` y `lib/leads-state.js`; confidencialidad de anillos validada en `tests/spec-036-ocultar-anillos-publicos.spec.js`.

@@ -25,12 +25,12 @@
             "materialidad": {
               "type": "string",
               "enum": [
-                "metalcom",
+                "acero_galvanizado",
                 "sip",
                 "albanileria",
                 "madera"
               ],
-              "description": "Sistema constructivo deseado (en quinchos: madera, metalcom o albanileria)"
+              "description": "Sistema constructivo deseado (en quinchos: madera, acero_galvanizado o albanileria)"
             },
             "tipo_proyecto": {
               "type": "string",

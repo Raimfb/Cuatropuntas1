@@ -126,14 +126,14 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
         // Ejecutar calcularCon desde la consola del navegador
         await page.evaluate(() => {
             if (typeof window.calcularCon === 'function') {
-                window.calcularCon('Quincho', 'Metalcon');
+                window.calcularCon('Quincho', 'AceroGalvanizado');
             }
         });
 
         const tipoVal = await page.locator('#qTipo').inputValue();
         const sistemaVal = await page.locator('#qSistema').inputValue();
         expect(tipoVal).toBe('Quincho');
-        expect(sistemaVal).toBe('Metalcon');
+        expect(sistemaVal).toBe('AceroGalvanizado');
 
         // Debe estar en paso 1
         await expect(page.locator('#step1')).not.toHaveClass(/hidden/);

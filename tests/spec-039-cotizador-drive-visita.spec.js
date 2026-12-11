@@ -159,7 +159,7 @@ test.describe('Spec 039: Cotizador Quote-First, Drive Apps Script, Adjuntos y Cl
                 headers: { 'x-forwarded-for': '200.1.1.1' },
                 body: {
                     tipo: 'Casa Nueva',
-                    sistema: 'Metalcon',
+                    sistema: 'AceroGalvanizado',
                     area: 70,
                     pisos: 1,
                     terminaciones: 'Estandar',

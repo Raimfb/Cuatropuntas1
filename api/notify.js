@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
             terreno_propio = 'Sí',
             subsidio_adjudicado = 'N/A',
             area_estimada = 'No especificado',
-            sistema_preferido = 'Metalcom / SIP / Albañilería',
+            sistema_preferido = 'Acero Galvanizado / SIP / Albañilería',
             lead_magnet_url = 'https://www.cuatropuntas.com/#guias-dom'
         } = req.body || {};
 

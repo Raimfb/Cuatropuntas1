@@ -25,7 +25,7 @@ Como arquitectos e ingenieros civiles en Constructora Cuatropuntas SpA, nos enco
 
 ## ¿Cómo funcionan la lana de vidrio y el EPS en la arquitectura de Santiago?
 
-Para tomar una decisión informada, debemos entender qué es cada material y cómo interactúa con la estructura de tu casa, ya sea que esté construida en perfiles de acero galvanizado Metalcom (Cintac), paneles SIP o la tradicional albañilería.
+Para tomar una decisión informada, debemos entender qué es cada material y cómo interactúa con la estructura de tu casa, ya sea que esté construida en perfiles de acero galvanizado estructural, paneles SIP o la tradicional albañilería.
 
 La **lana de vidrio** es un aislante mineral fabricado a partir de arena de sílice y vidrio reciclado fundido, transformado en millones de finas fibras entrelazadas. Su gran superpoder es la capacidad de atrapar aire en su interior, lo que frena drásticamente la transferencia de calor. Además, al ser un material fibroso y flexible, absorbe de manera excepcional las ondas sonoras, convirtiéndose en una barrera acústica de primer nivel para tabiques divisorios y techumbres. Es completamente incombustible, un factor de seguridad vital que la normativa chilena valora enormemente.
 
@@ -37,7 +37,7 @@ A continuación presentamos una tabla comparativa de valores referenciales en Sa
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano. Permite combinar lana de vidrio o EPS en tabiquería perimetral cumpliendo holgadamente la OGUC. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente comportamiento sísmico, liviano. Permite combinar lana de vidrio o EPS en tabiquería perimetral cumpliendo holgadamente la OGUC. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Núcleo de EPS de alta densidad ininterrumpido. Máxima velocidad de montaje y aislamiento térmico homogéneo sin puentes térmicos. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Máxima solidez estructural, inercia térmica favorable combinada con poliestireno o lanas minerales interiores o exteriores. |
 
@@ -49,7 +49,7 @@ La elección final depende estrictamente de dónde se instalará el aislante den
 
 1. **Para techumbres y cielos rasos:** La lana de vidrio en rollos o mantas es imbatible. Se adapta con facilidad entre las cerchas de madera o perfiles de acero, cubriendo cada rincón y evitando las fugas de calor que escapan hacia el techo durante los fríos inviernos de la capital.
 2. **Para muros perimetrales con sistemas EIFS o paneles SIP:** El EPS de alta densidad es el rey indiscutido. Su rigidez estructural permite recibir terminaciones de estuco o revestimientos exteriores directamente, generando una envolvente hermética que protege la vivienda tanto del calor extremo de enero como de las heladas de julio.
-3. **Para aislamiento acústico interior:** Si buscas reducir el ruido entre habitaciones o enfrentar el bullicio de la calle en comunas densas de Santiago, la lana de vidrio instalada al interior de los tabiques Metalcom ofrece una atenuación acústica muy superior a los materiales rígidos.
+3. **Para aislamiento acústico interior:** Si buscas reducir el ruido entre habitaciones o enfrentar el bullicio de la calle en comunas densas de Santiago, la lana de vidrio instalada al interior de los tabiques de Acero Galvanizado ofrece una atenuación acústica muy superior a los materiales rígidos.
 
 Recuerda que cualquier intervención mayor en tu propiedad requiere considerar los permisos en la Dirección de Obras Municipales (DOM) correspondiente y asegurar una correcta tramitación de la recepción final o definitiva para proteger y valorizar tu patrimonio familiar.
 

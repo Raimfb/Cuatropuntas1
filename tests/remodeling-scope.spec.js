@@ -62,7 +62,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // 1. Baño y Cocina Puro -> 185 UF + IVA (ignora m²)
         const banoCocinaQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 25,
             espacios_remodelar: 'Baño y cocina'
         });
@@ -73,7 +73,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // 2. Solo Baño -> 75 UF + IVA (ignora m²)
         const soloBanoQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 12,
             espacios_remodelar: 'Solo baño principal'
         });
@@ -84,7 +84,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // 3. Solo Cocina -> 110 UF + IVA (ignora m²)
         const soloCocinaQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 18,
             espacios_remodelar: 'Cocina integral'
         });
@@ -96,10 +96,10 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
     test('T01.4: Cálculo por m² para remodelación mixta/seca con inyección de notas de alcance técnico', async () => {
         const { calculateQuote } = require(quoteApiPath);
 
-        // 1. Comedor y baño 40 m² con Metalcon (40 * 11 UF = 440 UF)
+        // 1. Comedor y baño 40 m² con Acero Galvanizado (40 * 11 UF = 440 UF)
         const mixtoBanoQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 40,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
@@ -114,10 +114,10 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         expect(mixtoBanoQuote.notasAlcance[0]).toContain('Baño incluido');
         expect(mixtoBanoQuote.notasAlcance[0]).toContain('showerdoor');
 
-        // 2. Living y cocina 50 m² con Metalcon (50 * 11 UF = 550 UF)
+        // 2. Living y cocina 50 m² con Acero Galvanizado (50 * 11 UF = 550 UF)
         const mixtoCocinaQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 50,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
@@ -136,7 +136,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // 3. Living, comedor, dormitorio, cocina y baño (ambas notas presentes)
         const fullMixtoQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 70,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
@@ -155,7 +155,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // Remodelación pequeña de 4 m² sin espacios_remodelar preserva piso de 60 UF
         const emptySmallQuote = calculateQuote({
             tipo: 'Remodelacion',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 4,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
@@ -169,7 +169,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
         // Casa Nueva no se ve afectada (1900 * 1.08 por permisos Idea = 2052)
         const casaQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 100,
             terminaciones: 'Estandar',
             comuna: 'Santiago',
@@ -208,7 +208,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
             telefono: '+56912345678',
             tipo: 'Remodelacion',
             espacios_remodelar: 'Cocina y baño',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             areaNum: 45,
             pisosNum: 1,
             terminaciones: 'Estandar',

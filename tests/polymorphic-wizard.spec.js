@@ -49,12 +49,12 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
 
         // Opciones contractuales de backend
         const optionValues = await sistemaSelect.locator('option').evaluateAll(opts => opts.map(o => o.value));
-        expect(optionValues).toContain('Metalcon');
+        expect(optionValues).toContain('AceroGalvanizado');
         expect(optionValues).toContain('Albanileria');
         expect(optionValues).toContain('SIP');
 
-        // El valor asignado debe ser compatible con backend ('Metalcon')
-        expect(await sistemaSelect.inputValue()).toBe('Metalcon');
+        // El valor asignado debe ser compatible con backend ('AceroGalvanizado')
+        expect(await sistemaSelect.inputValue()).toBe('AceroGalvanizado');
 
         // Los espacios a remodelar deben estar visibles
         await expect(espaciosContainer).toBeVisible();
@@ -73,7 +73,7 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
         await expect(page.locator('#step2')).toBeVisible();
     });
 
-    test('T01.3: Mutación a "Segundo Piso / Ampliación" (label ampliado, opciones Metalcom, SIP y Albañilería)', async ({ page }) => {
+    test('T01.3: Mutación a "Segundo Piso / Ampliación" (label ampliado, opciones Acero Galvanizado, SIP y Albañilería)', async ({ page }) => {
         await page.goto(indexUrl, { waitUntil: 'domcontentloaded' });
 
         const tipoSelect = page.locator('#qTipo');
@@ -91,12 +91,12 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
         const options = await sistemaSelect.locator('option').allInnerTexts();
         const optionValues = await sistemaSelect.locator('option').evaluateAll(opts => opts.map(o => o.value));
 
-        // Debe contener Metalcom Liviano (Ideal 1º y 2º Piso), SIP Termoacústico y Albañilería / Mixta
-        expect(options.some(t => /metalco/i.test(t) && /1º|2º|piso/i.test(t))).toBe(true);
+        // Debe contener Acero Galvanizado Estructural (Ideal 1º y 2º Piso), SIP Termoacústico y Albañilería / Mixta
+        expect(options.some(t => /acero galvanizado/i.test(t) && /1º|2º|piso/i.test(t))).toBe(true);
         expect(options.some(t => /sip/i.test(t) && /termoacústico|termoacustico/i.test(t))).toBe(true);
         expect(options.some(t => /albañilería|albanileria|mixta/i.test(t))).toBe(true);
 
-        expect(optionValues).toContain('Metalcon');
+        expect(optionValues).toContain('AceroGalvanizado');
         expect(optionValues).toContain('SIP');
         expect(optionValues).toContain('Albanileria');
 
@@ -132,8 +132,8 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
         const maderaOpt = sistemaSelect.locator('option:has-text("Madera")');
         expect(await maderaOpt.getAttribute('value')).toBe('Madera');
 
-        const metalcomOpt = sistemaSelect.locator('option:has-text("Metalcom")');
-        expect(await metalcomOpt.getAttribute('value')).toBe('Metalcon');
+        const aceroOpt = sistemaSelect.locator('option:has-text("Acero Galvanizado")');
+        expect(await aceroOpt.getAttribute('value')).toBe('AceroGalvanizado');
 
         const albaOpt = sistemaSelect.locator('option:has-text("Albañilería")');
         expect(await albaOpt.getAttribute('value')).toBe('Albanileria');
@@ -155,7 +155,7 @@ test.describe('Spec 016: Formulario Dinámico y Polimórfico por Tipología de P
         expect(await sistemaLabel.innerText()).toMatch(/sistema constructivo/i);
 
         const options = await sistemaSelect.locator('option').allInnerTexts();
-        expect(options.some(t => /metalco/i.test(t) && /galvanizado/i.test(t))).toBe(true);
+        expect(options.some(t => /acero galvanizado/i.test(t) && /perfiles de acero/i.test(t))).toBe(true);
         expect(options.some(t => /sip/i.test(t) && /termoacústica|termoacustica|eficiencia/i.test(t))).toBe(true);
         expect(options.some(t => /albañilería|albanileria|hormigón|hormigon|tradicional/i.test(t))).toBe(true);
     });

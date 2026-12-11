@@ -7,6 +7,28 @@
       "schedule": "0 13 * * *"
     }
   ],
+  "redirects": [
+    {
+      "source": "/blog/posts/metalcon-vs-albanileria-vs-sip",
+      "destination": "/blog/posts/acero-galvanizado-vs-albanileria-vs-sip",
+      "permanent": true
+    },
+    {
+      "source": "/blog/posts/metalcon-vs-albanileria-vs-sip.html",
+      "destination": "/blog/posts/acero-galvanizado-vs-albanileria-vs-sip",
+      "permanent": true
+    },
+    {
+      "source": "/blog/posts/vale-la-pena-construir-con-acero-galvanizado-metalcom",
+      "destination": "/blog/posts/vale-la-pena-construir-con-acero-galvanizado",
+      "permanent": true
+    },
+    {
+      "source": "/blog/posts/vale-la-pena-construir-con-acero-galvanizado-metalcom.html",
+      "destination": "/blog/posts/vale-la-pena-construir-con-acero-galvanizado",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/whatsapp",

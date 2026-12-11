@@ -31,13 +31,13 @@ Este tipo de contrato traslada la incertidumbre técnica y económica al contrat
 
 Para que un contrato a suma alzada cumpla su función protectora, no basta con firmar una cotización de una carilla. Debe estar respaldado por un expediente técnico completo. En nuestra experiencia como constructora e inmobiliaria en Santiago, un contrato blindado debe desglosar con precisión quirúrgica cada etapa del proceso constructivo.
 
-Por ejemplo, al levantar un radier de hormigón H-20 o H-25, el contrato debe estipular el emplantillado, la colocación obligatoria de una lámina de polietileno de 0.2 mm para evitar la humedad por capilaridad, y la malla Acma correspondiente. De igual forma, si optas por estructuras de acero galvanizado Metalcom (Cintac) o paneles SIP con núcleo EPS de alta densidad, las cubicaciones deben ser exactas. Si el constructor omite partidas esenciales —como las bajadas de aguas lluvias, las uniones domiciliarias de alcantarillado o las certificaciones SEC TE1 para la instalación eléctrica—, esas omisiones se convertirán en cobros adicionales durante la ejecución.
+Por ejemplo, al levantar un radier de hormigón H-20 o H-25, el contrato debe estipular el emplantillado, la colocación obligatoria de una lámina de polietileno de 0.2 mm para evitar la humedad por capilaridad, y la malla Acma correspondiente. De igual forma, si optas por estructuras de acero galvanizado estructural o paneles SIP con núcleo EPS de alta densidad, las cubicaciones deben ser exactas. Si el constructor omite partidas esenciales —como las bajadas de aguas lluvias, las uniones domiciliarias de alcantarillado o las certificaciones SEC TE1 para la instalación eléctrica—, esas omisiones se convertirán en cobros adicionales durante la ejecución.
 
 A continuación presentamos una tabla comparativa de valores referenciales en Santiago para nuestros sistemas constructivos principales bajo esta modalidad:
 
 | Sistema Constructivo | Costo Base (UF/m²) | Plazo Estimado | Desempeño Térmico y Sísmico |
 | :--- | :--- | :--- | :--- |
-| Metalcom Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente rigidez sísmica, liviano y versátil para ampliaciones en altura. |
+| Acero Galvanizado Estructural | Desde 19 UF/m² | 3 a 4 meses | Excelente rigidez sísmica, liviano y versátil para ampliaciones en altura. |
 | Panel SIP | Desde 21 UF/m² | 3 a 5 meses | Aislación térmica superior (Zona 3 RM), montaje rápido y alta eficiencia energética. |
 | Albañilería Armada | Desde 25 UF/m² | 5 a 7 meses | Máxima solidez tradicional, excelente inercia térmica y durabilidad secular. |
 
@@ -49,7 +49,7 @@ Incluso con el mejor contrato a suma alzada, es natural que durante el proceso d
 
 En Constructora Cuatropuntas SpA establecemos un protocolo transparente: ninguna modificación de obra se ejecuta sin la firma previa de un anexo de contrato que especifique el impacto exacto en el costo (expresado en UF) y en los plazos de entrega. Esto elimina los malentendidos y asegura que el presupuesto familiar se mantenga bajo estricto control. Asimismo, estructuramos los pagos por estados de avance condicionados a hitos físicos reales y verificables en terreno (como radier terminado, estructura levantada, techumbre sellada y tabiquería instalada), evitando desembolsos por adelantado que expongan a la familia a malas prácticas del rubro.
 
-Si estás evaluando iniciar una remodelación integral (desde 11 a 13 UF/m²), la construcción de un quincho de alto estándar (desde 12 UF/m² en Metalcom o 15 UF/m² en albañilería) o un segundo piso, la asesoría técnica profesional es tu mejor escudo protector.
+Si estás evaluando iniciar una remodelación integral (desde 11 a 13 UF/m²), la construcción de un quincho de alto estándar (desde 12 UF/m² en Acero Galvanizado o 15 UF/m² en albañilería) o un segundo piso, la asesoría técnica profesional es tu mejor escudo protector.
 
 ## ¿Listo para dar el siguiente paso en tu proyecto?
 Planificar con certeza técnica y financiera es la clave de una obra sin sobresaltos:

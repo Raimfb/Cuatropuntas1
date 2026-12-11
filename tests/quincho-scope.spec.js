@@ -11,10 +11,10 @@ test.describe('Spec 014: Delimitación de Alcance Técnico y Transparencia para 
     test('T01.1: calculateQuote inyecta notas de alcance base y exclusiones taxativas para Quinchos', async () => {
         const { calculateQuote } = require(quoteApiPath);
 
-        // 1. Quincho Metalcon (12 UF/m²)
-        const quinchoMetalcon = calculateQuote({
+        // 1. Quincho Acero Galvanizado (12 UF/m²)
+        const quinchoAcero = calculateQuote({
             tipo: 'Quincho',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 25,
             pisos: 1,
             terminaciones: 'Estandar',
@@ -22,11 +22,11 @@ test.describe('Spec 014: Delimitación de Alcance Técnico y Transparencia para 
             permisos: 'Idea'
         });
 
-        expect(quinchoMetalcon.isQuincho).toBe(true);
-        expect(Array.isArray(quinchoMetalcon.notasAlcance)).toBe(true);
-        expect(quinchoMetalcon.notasAlcance.length).toBe(2);
+        expect(quinchoAcero.isQuincho).toBe(true);
+        expect(Array.isArray(quinchoAcero.notasAlcance)).toBe(true);
+        expect(quinchoAcero.notasAlcance.length).toBe(2);
 
-        const [notaBase, notaExclusiones] = quinchoMetalcon.notasAlcance;
+        const [notaBase, notaExclusiones] = quinchoAcero.notasAlcance;
 
         // Validar Alcance Base
         expect(notaBase).toMatch(/cobertizo|techumbre/i);
@@ -59,7 +59,7 @@ test.describe('Spec 014: Delimitación de Alcance Técnico y Transparencia para 
         // 3. Proyecto no quincho (Casa Nueva) NO debe tener notas de quincho
         const casaQuote = calculateQuote({
             tipo: 'Casa Nueva',
-            sistema: 'Metalcon',
+            sistema: 'AceroGalvanizado',
             area: 70
         });
         expect(casaQuote.notasAlcance.length).toBe(0);
@@ -72,7 +72,7 @@ test.describe('Spec 014: Delimitación de Alcance Técnico y Transparencia para 
             method: 'POST',
             body: {
                 tipo: 'Quincho',
-                sistema: 'Metalcon',
+                sistema: 'AceroGalvanizado',
                 area: '20',
                 pisos: '1',
                 terminaciones: 'Estandar',

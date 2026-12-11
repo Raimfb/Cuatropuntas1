@@ -10,7 +10,7 @@ const postsJsonPath = path.join(publicDir, 'blog', 'posts.json');
 const blogIndexPath = path.join(publicDir, 'blog', 'index.html');
 const sitemapPath = path.join(publicDir, 'sitemap.xml');
 const fixturePath = path.join(__dirname, 'fixtures', 'test-post.md');
-const testSlug = 'guia-construccion-metalcom-chile';
+const testSlug = 'guia-construccion-acero-galvanizado-chile';
 const testPostHtmlPath = path.join(blogPostsDir, `${testSlug}.html`);
 
 // Helper para restaurar estado limpio del repositorio
@@ -102,7 +102,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
 
         // 1. Título y Metadatos SEO
         const title = await page.title();
-        expect(title).toContain('Guía de Construcción en Metalcom');
+        expect(title).toContain('Guía de Construcción en Acero Galvanizado');
         expect(title).toContain('Cuatropuntas');
 
         const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
@@ -110,7 +110,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
 
         // 2. OpenGraph y Twitter Cards
         const ogTitle = await page.locator('meta[property="og:title"]').getAttribute('content');
-        expect(ogTitle).toContain('Guía de Construcción en Metalcom');
+        expect(ogTitle).toContain('Guía de Construcción en Acero Galvanizado');
         const twitterCard = await page.locator('meta[name="twitter:card"]').getAttribute('content');
         expect(twitterCard).toBe('summary_large_image');
         const twitterImage = await page.locator('meta[name="twitter:image"]').getAttribute('content');
@@ -124,7 +124,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
 
         const articleNode = graph.find(n => n['@type'] === 'TechArticle' || n['@type'] === 'Article');
         expect(articleNode, 'Debe incluir nodo TechArticle o Article').toBeDefined();
-        expect(articleNode.headline).toContain('Guía de Construcción en Metalcom');
+        expect(articleNode.headline).toContain('Guía de Construcción en Acero Galvanizado');
         expect(articleNode.image).toBe('https://www.cuatropuntas.com/blog_comparativa_sistemas.jpg');
 
         const faqNode = graph.find(n => n['@type'] === 'FAQPage');
@@ -142,7 +142,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
         const table = page.locator('table');
         await expect(table).toHaveCount(1);
         const tableText = await table.textContent();
-        expect(tableText).toContain('Metalcom Estructural');
+        expect(tableText).toContain('Acero Galvanizado Estructural');
         expect(tableText).toContain('19 UF/m²');
 
         const faqHeading = page.locator('h3:has-text("Preguntas Frecuentes")');
@@ -161,7 +161,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
         const posts = JSON.parse(fs.readFileSync(postsJsonPath, 'utf8'));
         const postEntry = posts.find(p => p.slug === testSlug);
         expect(postEntry, `El post ${testSlug} debe estar presente en posts.json`).toBeDefined();
-        expect(postEntry.title).toContain('Guía de Construcción en Metalcom');
+        expect(postEntry.title).toContain('Guía de Construcción en Acero Galvanizado');
         expect(postEntry.category).toBe('Materiales & Sistemas');
 
         // 2. blog/index.html (SSR Fallback Card)
@@ -276,7 +276,7 @@ test.describe('Spec 003: Pipeline y Motor Automatizado de Publicación del Blog'
         // Contenido intencionalmente roto: sin delimitadores ---, sin fecha, sin slug, sin imagen
         const brokenContent = `# Radieres de Hormigón H-20 para Viviendas en Santiago
 
-En este artículo explicamos por qué el radier de hormigón armado H-20 es la solución estándar para construir viviendas sólidas y de Metalcom en la Región Metropolitana.
+En este artículo explicamos por qué el radier de hormigón armado H-20 es la solución estándar para construir viviendas sólidas y de Acero Galvanizado en la Región Metropolitana.
 
 ## Especificaciones Técnicas y Dosificación
 

@@ -28,7 +28,7 @@ test.describe('Spec 023: Agente Asesor Consultivo y Orquestación de Estados', (
             tipo: 'Casa Nueva',
             areaNum: 140,
             comunaHuman: 'Chicureo, Colina',
-            sistema: 'Metalcom Estructural',
+            sistema: 'Acero Galvanizado Estructural',
             minUF: 2660,
             maxUF: 2940
         });
@@ -101,7 +101,7 @@ test.describe('Spec 023: Agente Asesor Consultivo y Orquestación de Estados', (
             tipo: 'Casa Nueva',
             areaNum: 120,
             comunaHuman: 'Lo Barnechea',
-            sistema: 'Metalcom'
+            sistema: 'Acero Galvanizado'
         };
 
         const reply = await agentConsultor.generateConsultativeReply(
@@ -274,7 +274,7 @@ test.describe('Spec 023: Agente Asesor Consultivo y Orquestación de Estados', (
             method: 'POST',
             body: {
                 tipo: 'Casa Nueva',
-                sistema: 'Metalcon',
+                sistema: 'AceroGalvanizado',
                 area: 100,
                 pisos: 1,
                 terminaciones: 'Estandar',
