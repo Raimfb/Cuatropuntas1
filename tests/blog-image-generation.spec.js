@@ -232,4 +232,50 @@ test.describe('Spec 012: Generación Automatizada de Portadas con IA para el Blo
         }
     });
 
+    test('T01.7: Integridad y unicidad de portadas del blog (cero portadas duplicadas y rotación anti-repetición)', async () => {
+        const crypto = require('crypto');
+        const postsJsonPath = path.join(rootDir, 'public', 'blog', 'posts.json');
+        const posts = JSON.parse(fs.readFileSync(postsJsonPath, 'utf8'));
+        expect(posts.length).toBeGreaterThan(0);
+
+        const hashToSlugs = new Map();
+        for (const post of posts) {
+            expect(post.image, `${post.slug} debe definir image`).toBeTruthy();
+            const imgPath = path.join(rootDir, 'public', post.image.replace(/^\//, ''));
+            expect(fs.existsSync(imgPath), `Falta imagen física para ${post.slug}: ${post.image}`).toBe(true);
+
+            const hash = crypto.createHash('sha256').update(fs.readFileSync(imgPath)).digest('hex');
+            if (!hashToSlugs.has(hash)) hashToSlugs.set(hash, []);
+            hashToSlugs.get(hash).push(post.slug);
+        }
+
+        const duplicates = [...hashToSlugs.entries()].filter(([, slugs]) => slugs.length > 1);
+        expect(duplicates, `Portadas duplicadas detectadas: ${JSON.stringify(duplicates)}`).toEqual([]);
+
+        const { resolveFallbackAsset } = require(scriptCoverPath);
+
+        const noCatAsset = resolveFallbackAsset('', 'nuevo-slug-sin-categoria');
+        expect(fs.existsSync(noCatAsset)).toBe(true);
+        expect(path.basename(noCatAsset)).toMatch(/\.webp$/);
+        expect(path.basename(noCatAsset)).not.toBe('template-quinchos.webp');
+
+        const segAsset = resolveFallbackAsset('Segundos Pisos & Ampliaciones', 'ampliacion-prueba');
+        expect(fs.existsSync(segAsset)).toBe(true);
+        expect(path.basename(segAsset)).toBe('template-segundos-pisos.webp');
+
+        // Anti-repetición: si la plantilla preferida ya fue usada recientemente, elige otra alternativa no-quincho
+        const segHash = crypto.createHash('sha256').update(fs.readFileSync(segAsset)).digest('hex');
+        const rotatedAsset = resolveFallbackAsset('Segundos Pisos & Ampliaciones', 'ampliacion-prueba', new Set([segHash]));
+        expect(fs.existsSync(rotatedAsset)).toBe(true);
+        expect(rotatedAsset).not.toBe(segAsset);
+        expect(path.basename(rotatedAsset)).not.toBe('template-quinchos.webp');
+
+        const quinchoAsset = resolveFallbackAsset('Quinchos', 'quincho-obra-prueba');
+        expect(path.basename(quinchoAsset)).toBe('template-quinchos.webp');
+
+        // Sin modelos deprecados en scripts/generate-blog-cover.js
+        const coverSrc = fs.readFileSync(scriptCoverPath, 'utf8');
+        expect(coverSrc).not.toMatch(/gemini-(1\.5|2\.0|2\.5)/i);
+    });
+
 });

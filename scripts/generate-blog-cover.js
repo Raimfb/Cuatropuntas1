@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync, spawnSync } = require('child_process');
 try { require('dotenv').config(); } catch (e) {}
 
@@ -20,6 +21,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const IMAGES_DIR = path.join(PUBLIC_DIR, 'blog', 'images');
 const TEMPLATES_DIR = path.join(IMAGES_DIR, 'templates');
+const POSTS_JSON_PATH = path.join(PUBLIC_DIR, 'blog', 'posts.json');
 
 // Catálogo base de assets limpios de contingencia por categoría (WebP nativo < 90 KB)
 const FALLBACK_CATEGORY_ASSETS = {
@@ -29,6 +31,8 @@ const FALLBACK_CATEGORY_ASSETS = {
     'materiales y sistemas': path.join(TEMPLATES_DIR, 'template-materiales-sistemas.webp'),
     'segundos pisos': path.join(TEMPLATES_DIR, 'template-segundos-pisos.webp'),
     'segundos-pisos': path.join(TEMPLATES_DIR, 'template-segundos-pisos.webp'),
+    'segundos pisos & ampliaciones': path.join(TEMPLATES_DIR, 'template-segundos-pisos.webp'),
+    'segundos pisos y ampliaciones': path.join(TEMPLATES_DIR, 'template-segundos-pisos.webp'),
     'ampliaciones': path.join(TEMPLATES_DIR, 'template-segundos-pisos.webp'),
     'guías prácticas': path.join(TEMPLATES_DIR, 'template-default.webp'),
     'guias practicas': path.join(TEMPLATES_DIR, 'template-default.webp'),
@@ -39,6 +43,31 @@ const FALLBACK_CATEGORY_ASSETS = {
     'quinchos': path.join(TEMPLATES_DIR, 'template-quinchos.webp'),
     'default': path.join(TEMPLATES_DIR, 'template-default.webp')
 };
+
+function getFileSha256(filePath) {
+    if (!filePath || !fs.existsSync(filePath)) return null;
+    try {
+        return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+    } catch (e) {
+        return null;
+    }
+}
+
+function getRecentPostCoverHashes(limit = 6) {
+    const hashes = new Set();
+    if (!fs.existsSync(POSTS_JSON_PATH)) return hashes;
+    try {
+        const posts = JSON.parse(fs.readFileSync(POSTS_JSON_PATH, 'utf8'));
+        if (!Array.isArray(posts)) return hashes;
+        for (const p of posts.slice(0, limit)) {
+            if (!p || !p.image) continue;
+            const imgPath = path.join(PUBLIC_DIR, String(p.image).replace(/^\//, ''));
+            const h = getFileSha256(imgPath);
+            if (h) hashes.add(h);
+        }
+    } catch (e) {}
+    return hashes;
+}
 
 /**
  * Sintetiza un prompt fotográfico arquitectónico estricto según Spec 012
@@ -276,30 +305,56 @@ for q in [80, 72, 65, 55, 45, 38, 30]:
 }
 
 /**
- * Resuelve el asset base de contingencia según la categoría del post y slug (rotación determinista)
+ * Resuelve el asset base de contingencia según la categoría del post y slug (rotación determinista anti-duplicados)
  */
-function resolveFallbackAsset(category = '', slug = '') {
+function resolveFallbackAsset(category = '', slug = '', recentHashesOverride = null) {
     const key = (category || '').toLowerCase().trim();
-    if (FALLBACK_CATEGORY_ASSETS[key] && fs.existsSync(FALLBACK_CATEGORY_ASSETS[key])) {
-        // Si hay un slug provisto y existen múltiples plantillas, verificar rotación para evitar repeticiones consecutivas
-        if (slug && fs.existsSync(TEMPLATES_DIR)) {
-            const templates = fs.readdirSync(TEMPLATES_DIR)
-                .filter(f => f.endsWith('.webp'))
-                .map(f => path.join(TEMPLATES_DIR, f));
-            if (templates.length > 1) {
-                let hash = 0;
-                const seed = `${slug}-${category}`;
-                for (let i = 0; i < seed.length; i++) {
-                    hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-                    hash |= 0;
-                }
-                const selected = templates[Math.abs(hash) % templates.length];
-                if (fs.existsSync(selected)) return selected;
-            }
-        }
-        return FALLBACK_CATEGORY_ASSETS[key];
+    const isQuincho = /quincho/i.test(key) || /quincho/i.test(slug || '');
+
+    const allTemplates = fs.existsSync(TEMPLATES_DIR)
+        ? fs.readdirSync(TEMPLATES_DIR)
+            .filter(f => f.endsWith('.webp'))
+            .sort()
+            .map(f => path.join(TEMPLATES_DIR, f))
+        : [];
+
+    if (allTemplates.length === 0) {
+        return FALLBACK_CATEGORY_ASSETS[key] || FALLBACK_CATEGORY_ASSETS['default'];
     }
-    return FALLBACK_CATEGORY_ASSETS['default'];
+
+    const nonQuincho = allTemplates.filter(t => path.basename(t) !== 'template-quinchos.webp');
+    const eligible = (!isQuincho && nonQuincho.length > 0) ? nonQuincho : allTemplates;
+
+    const recentHashes = recentHashesOverride instanceof Set ? recentHashesOverride : getRecentPostCoverHashes(6);
+    const nonRecentEligible = eligible.filter(t => {
+        const h = getFileSha256(t);
+        return !h || !recentHashes.has(h);
+    });
+    const pool = nonRecentEligible.length > 0 ? nonRecentEligible : eligible;
+
+    const preferred = FALLBACK_CATEGORY_ASSETS[key];
+    const preferredEligible = preferred
+        && fs.existsSync(preferred)
+        && (isQuincho || path.basename(preferred) !== 'template-quinchos.webp');
+
+    if (preferredEligible) {
+        const prefHash = getFileSha256(preferred);
+        if (!slug || (pool.includes(preferred) && (!prefHash || !recentHashes.has(prefHash)))) {
+            return preferred;
+        }
+    }
+
+    if (slug) {
+        let hash = 0;
+        const seed = `${slug}-${key}`;
+        for (let i = 0; i < seed.length; i++) {
+            hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+            hash |= 0;
+        }
+        return pool[Math.abs(hash) % pool.length];
+    }
+
+    return pool[0];
 }
 
 /**
@@ -356,7 +411,10 @@ async function generateBlogCover(topicData = {}, slug = '', options = {}) {
             ];
             for (const modelName of modelCandidates) {
                 try {
-                    const model = genAI.getGenerativeModel({ model: modelName });
+                    const model = genAI.getGenerativeModel({
+                        model: modelName,
+                        generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+                    });
                     const fullPrompt = `${prompt}\nNegative prompt: ${negativePrompt}`;
                     const res = await model.generateContent(fullPrompt);
 
@@ -370,7 +428,7 @@ async function generateBlogCover(topicData = {}, slug = '', options = {}) {
                         }
                     }
                 } catch (subErr) {
-                    // Continuar al siguiente modelo o al fallback
+                    console.warn(`⚠️ [COVER GENERATOR] Modelo ${modelName} omitido: ${(subErr.message || '').slice(0, 140)}`);
                 }
             }
         } catch (err) {

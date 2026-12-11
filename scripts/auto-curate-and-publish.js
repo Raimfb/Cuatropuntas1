@@ -625,12 +625,14 @@ async function autoCurateAndPublish(options = {}) {
     // 3. Generación con Gemini
     let markdownContent = await generatePostWithGemini(selectedTopic, options);
 
-    // Extraer slug del frontmatter para nombrar el archivo borrador
+    // Extraer slug y categoría efectiva del frontmatter para nombrar borrador y portada
     const slugMatch = markdownContent.match(/slug:\s*["']?([^"'\n\r]+)["']?/);
     const slug = slugMatch ? slugMatch[1].trim() : `post-${Date.now()}`;
+    const catMatch = markdownContent.match(/^category:\s*["']?([^"'\n\r]+)["']?/m);
+    const effectiveCategory = (selectedTopic && selectedTopic.category) || (catMatch ? catMatch[1].trim() : '');
 
     // 3.5. Generar o procesar portada visual WebP única (Spec 012)
-    const coverResult = await generateBlogCover(selectedTopic, slug, options);
+    const coverResult = await generateBlogCover({ ...selectedTopic, category: effectiveCategory }, slug, options);
     const coverPath = coverResult.imagePath || `/blog/images/${slug}.webp`;
 
     // Sincronizar campo 'image' en el Frontmatter
