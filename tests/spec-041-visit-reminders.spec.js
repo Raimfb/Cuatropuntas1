@@ -654,4 +654,37 @@ test.describe('Spec 041 — Recordatorio, confirmación y anulación de visitas'
         expect(lead.visitCancellationNotifiedAt).toBe(ts + 200);
         expect(lead.visitCancellationReason).toBe(autoReason);
     });
+
+    test('T16: lead con visitSkipAutoCancel=true nunca se auto-anula tras el corte sin afectar leads normales', async () => {
+        makeLead({
+            bookingStartISO: '2026-12-12T15:00:00.000Z',
+            visitSkipAutoCancel: true,
+            visitReminder24SentAt: Date.now()
+        });
+        const cancelCalls = [];
+        const templates = [];
+        const emails = [];
+        const deps = {
+            calcom: {
+                listUpcoming: async () => ({ ok: true, data: [] }),
+                cancel: async (...args) => { cancelCalls.push(args); return { ok: true }; }
+            },
+            metaClient: { sendWhatsAppTemplate: async (payload) => { templates.push(payload); return { success: true }; } },
+            notifications: { sendVisitEmail: async (kind) => { emails.push(kind); return { success: true }; } }
+        };
+
+        const result = await reminders.runVisitReminderCycle({
+            now: Date.parse('2026-12-12T12:00:00.000Z'), // 09:00 Santiago (pasado corte de 08:00)
+            force: true,
+            deps,
+            config: { calcomKey: 'k' }
+        });
+
+        expect(result.cancellations).toHaveLength(0);
+        expect(cancelCalls).toHaveLength(0);
+        expect(templates).toHaveLength(0);
+        expect(emails).toHaveLength(0);
+        expect(result.skipped).toContainEqual({ reason: 'autocancel_exempt', count: 1 });
+        expect(leadsState.getLeadState(PHONE).estado).toBe('VISITA_AGENDADA');
+    });
 });
