@@ -188,8 +188,8 @@
       "muebles cocina"
     ],
     "intent": "prevencion_errores",
-    "used": false,
-    "lastUsedDate": null
+    "used": true,
+    "lastUsedDate": "2026-12-12"
   },
   {
     "id": "eg-13",
