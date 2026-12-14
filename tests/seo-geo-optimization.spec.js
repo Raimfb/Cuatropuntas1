@@ -59,10 +59,17 @@ test.describe('Spec 026 & Spec 028: SEO, Local GEO, AI Crawlers & IndexNow Verif
 
     htmlFiles.forEach(file => {
       const content = fs.readFileSync(file, 'utf8');
-      const canonicalMatch = content.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
-      expect(canonicalMatch, `Missing canonical in ${file}`).not.toBeNull();
-      if (canonicalMatch) {
-        const canonUrl = canonicalMatch[1];
+      const linkTags = content.match(/<link\b[^>]*>/gi) || [];
+      const canonicalTags = linkTags.filter(tag => /\brel=["']canonical["']/i.test(tag));
+      expect(
+        canonicalTags.length,
+        `Expected exactly 1 canonical in ${file}, found ${canonicalTags.length}`
+      ).toBe(1);
+
+      const hrefMatch = canonicalTags[0].match(/\bhref=["']([^"']+)["']/i);
+      expect(hrefMatch, `Missing href in canonical tag of ${file}`).not.toBeNull();
+      if (hrefMatch) {
+        const canonUrl = hrefMatch[1];
         expect(canonUrl.startsWith('https://www.cuatropuntas.com')).toBeTruthy();
         expect(canonUrl.endsWith('.html'), `Found .html in canonical ${canonUrl} in ${file}`).toBeFalsy();
         if (canonUrl !== 'https://www.cuatropuntas.com/') {
