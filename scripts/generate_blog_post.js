@@ -149,13 +149,13 @@ function generateHTMLPost(postData) {
     <meta name="keywords" content="${postData.tags.join(', ')}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="author" content="Equipo Técnico Cuatropuntas">
-    <link rel="canonical" href="https://www.cuatropuntas.com/blog/posts/${postData.slug}.html">
+    <link rel="canonical" href="https://www.cuatropuntas.com/blog/posts/${postData.slug}">
 
     <!-- Open Graph -->
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Cuatropuntas">
     <meta property="og:locale" content="es_CL">
-    <meta property="og:url" content="https://www.cuatropuntas.com/blog/posts/${postData.slug}.html">
+    <meta property="og:url" content="https://www.cuatropuntas.com/blog/posts/${postData.slug}">
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${excerpt}">
     <meta property="og:image" content="https://www.cuatropuntas.com${postData.image}">
@@ -192,7 +192,7 @@ function generateHTMLPost(postData) {
       "@graph": [
         {
           "@type": "Article",
-          "@id": "https://www.cuatropuntas.com/blog/posts/${postData.slug}.html#article",
+          "@id": "https://www.cuatropuntas.com/blog/posts/${postData.slug}#article",
           "headline": "${title}",
           "description": "${excerpt}",
           "author": {
@@ -344,12 +344,12 @@ function generateHTMLPost(postData) {
 function updateSitemap(newSlug) {
     if (!fs.existsSync(SITEMAP_PATH)) return;
     let sitemap = fs.readFileSync(SITEMAP_PATH, 'utf-8');
-    const newUrl = `  <url>\n    <loc>https://www.cuatropuntas.com/blog/posts/${newSlug}.html</loc>\n    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+    const newUrl = `  <url>\n    <loc>https://www.cuatropuntas.com/blog/posts/${newSlug}</loc>\n    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
 
     if (!sitemap.includes(newSlug)) {
         sitemap = sitemap.replace('</urlset>', `${newUrl}\n</urlset>`);
         fs.writeFileSync(SITEMAP_PATH, sitemap, 'utf-8');
-        console.log(`[SITEMAP UPDATED] Added /blog/posts/${newSlug}.html`);
+        console.log(`[SITEMAP UPDATED] Added /blog/posts/${newSlug}`);
     }
 }
 
