@@ -315,6 +315,49 @@ Agendamiento de Visita: https://cal.com/cuatropuntas.com/visita-tecnica
 `;
   }
 
+  // 4B. VERTICAL DE RECINTOS DEPORTIVOS (/servicios/espacios-deportivos)
+  if (!markdown && (page.includes('espacios-deportivos') || page.includes('deportiv'))) {
+    markdown = `# Construcción y Renovación de Multicanchas, Canchas y Recintos Deportivos en la RM
+**Constructora Cuatropuntas SpA** | Región Metropolitana, Chile | https://www.cuatropuntas.com/servicios/espacios-deportivos
+*Única Fuente de Verdad (SSOT) · Valores Netos +IVA*
+
+Ejecutamos **Obra Nueva Llave en Mano** y **Renovación / Habilitación Rápida** para colegios, condominios (Ley 21.442), clubes deportivos, empresas y mandantes particulares en toda la Región Metropolitana, bajo contrato a suma alzada y garantías legales Art. 18 LGUC.
+
+---
+
+## Matriz Referencial de Recintos Deportivos (UF/m² + IVA)
+| Tipología y Estándar | Superficie | Renovación / Habilitación | Obra Nueva Llave en Mano |
+| :--- | :--- | :--- | :--- |
+| Multicancha · Hormigón H-30 + Pintura Acrílica / Epóxica | 300–1.200 m² | 1,2 – 1,8 UF/m² | 2,8 – 3,8 UF/m² |
+| Multicancha · Carpeta Asfáltica + Sellado Acrílico | 300–1.200 m² | 1,6 – 2,2 UF/m² | 3,4 – 4,5 UF/m² |
+| Fútbol 7 / Futsal · Radier Pulido + Acrílico / Modular | 600–2.500 m² | 1,5 – 2,0 UF/m² | 2,5 – 3,3 UF/m² |
+| Fútbol 7 · Pasto Sintético 50 mm + Caucho / Sílice | 600–2.500 m² | 1,8 – 2,3 UF/m² | 3,1 – 4,0 UF/m² |
+| Tenis · Subbase + Ladrillo Molido / Maicillo | 500–900 m² | 1,3 – 1,8 UF/m² | 3,2 – 3,9 UF/m² |
+| Tenis · Radier / Asfalto + Acrílico Multicapa | 500–900 m² | 1,5 – 2,0 UF/m² | 3,6 – 4,4 UF/m² |
+| Tenis · Pasto Sintético Fibrilado / Monofilamento | 500–900 m² | 1,7 – 2,2 UF/m² | 3,9 – 4,8 UF/m² |
+| Camarines · Funcional (Acero Galvanizado / Tabiquería RH / Cerámica) | 30–300 m² | 15 – 20 UF/m² | 22 – 28 UF/m² |
+| Camarines · Comercial (Albañilería / Porcelanato / Fenólicas) | 30–300 m² | 19 – 24 UF/m² | 28 – 35 UF/m² |
+| Recinto Gimnasio · Básico Estructura (Acero + Zinc-alum + Radier) | 100–1.500 m² | 8 – 12 UF/m² | 16 – 21 UF/m² |
+| Recinto Gimnasio · Intermedio Aislado (Acero + Panel Sándwich + Radier) | 100–1.500 m² | 11 – 15 UF/m² | 21 – 26 UF/m² |
+
+---
+
+## Adicionales Compatibles y Exclusiones Taxativas
+- **Adicionales compatibles solo en canchas abiertas (Multicancha, Fútbol 7 y Tenis):** Iluminación LED nocturna + proyecto eléctrico SEC TE1 (**+50 a +130 UF**) y cierre perimetral reforzado / malla alta (**+45 a +120 UF**). No aplican en camarines ni recintos de gimnasio.
+- **Exclusión explícita en Recinto de Gimnasio:** Incluye exclusivamente el recinto y la obra civil completa (fundaciones, radier industrial, estructura metálica de acero galvanizado/estructural y cerramientos). **No incluye máquinas de musculación, equipamiento deportivo móvil ni mobiliario comercial.**
+- **Exclusión taxativa en Renovación / Habilitación:** **No incluye reparación estructural de losas fracturadas, hundimientos de sub-base ni problemas de drenaje ocultos, sujetos a verificación en visita técnica en terreno.**
+- **Permisos DOM / SEC y Normativa Chile:** En \`RenovacionExistente\` aplica evaluación técnica en terreno (\`factorPermisos = 1.00\`, sin recargo de diseño DOM desde cero). En \`ObraNueva\`, \`Idea\` (+8%) y \`Planos\` (-3%) cubren gestión DOM hasta Recepción Final sobre lo ejecutado por Cuatropuntas (\`PermisoAprobado\` / \`ArquitectoPropio\` -6% solo ejecución), con cumplimiento SEC TE1, OGUC / Ley 20.422, Ley 21.442 / D.S. 146 y Seremi de Salud según alcance.
+
+---
+
+## Canales Oficiales y Cotización Deportiva
+- **Cotizador Deportivo Online:** https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador
+- **Agendamiento Visita Técnica de Factibilidad:** https://cal.com/cuatropuntas.com/visita-tecnica
+- **WhatsApp Oficial:** +56 9 2738 4075 (https://wa.me/56927384075)
+- **Servidor MCP:** https://www.cuatropuntas.com/.well-known/mcp/server-card.json (tool \`cotizar_recinto_deportivo\`)
+`;
+  }
+
   // 5. PORTADA / DEFAULT
   if (!markdown) {
     markdown = `# Constructora Cuatro Puntas SpA
@@ -342,6 +385,7 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
   - **Planimetría, Cálculo y DOM:** **+8%** por etapa desde cero (\`Idea\`: arquitectura, cálculo y gestión DOM) o **-3%** con \`Planos\`, cubriendo el ciclo completo desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre obras ejecutadas por Cuatropuntas (derechos \`1,5%\` MINVU y empalmes aparte al costo real; excluye obras anexas no contratadas como quinchos/piscinas/exteriores de terceros o preexistencias sin regularizar). En \`-6%\` (permiso aprobado/arquitecto propio) aplica solo ejecución con carpeta técnica del constructor; \`0%\` evaluación en terreno en Quinchos/Remodelaciones; y **+8%** en obras \`<40 m²\`.
 
 ## Recursos para Agentes de Inteligencia Artificial (Agent-Ready)
+- **Espacios Deportivos (Markdown):** https://www.cuatropuntas.com/servicios/espacios-deportivos (Accept: text/markdown)
 - **Matriz de Precios (Markdown):** https://www.cuatropuntas.com/precios (Accept: text/markdown)
 - **Blog Técnico (Markdown):** https://www.cuatropuntas.com/blog (Accept: text/markdown)
 - **Resumen LLMs:** https://www.cuatropuntas.com/llms.txt

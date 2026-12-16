@@ -21,6 +21,13 @@
       "description": "Análisis técnico de aislación térmica, resistencia sísmica y velocidad constructiva entre Acero Galvanizado, Panel SIP y Albañilería.",
       "url": "/.well-known/agent-skills/asesoria-materiales/SKILL.md",
       "digest": "sha256:94dc43cfdfa599523ab5dca19c7e4dfe958574ca1b6303c74d191768b1e70995"
+    },
+    {
+      "name": "cotizar-recinto-deportivo",
+      "type": "skill-md",
+      "description": "Calcula presupuestos referenciales netos (+IVA) para multicanchas, fútbol 7/futsal, tenis, camarines y obra civil de gimnasios en la RM (Obra Nueva y Renovación / Habilitación).",
+      "url": "/.well-known/agent-skills/cotizar-recinto-deportivo/SKILL.md",
+      "digest": "sha256:91ea0f5b603180a1b2c8ba71f4b583f16b03bd465923481a7e299ae676057aad"
     }
   ]
 }

@@ -5,6 +5,23 @@ const { isBotSubmission } = require('./_botGuard');
 const { generateQrMatrix } = require('./_qrMatrix');
 const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail, checkAndIncrementRateLimit } = require('../lib/leads-state');
 const {
+    getFactorComuna,
+    getComunaLabel,
+    getPermisosData,
+    sanitizeNotesForPdf,
+    sanitizeSheetText,
+    extractSanitizedAttribution
+} = require('../lib/quote-shared');
+const {
+    isSportsQuotePayload,
+    validarSolicitudDeportiva,
+    calcularPresupuestoDeportivo,
+    generateSportsPdfBuffer,
+    buildSportsEmailData,
+    buildSportsAdminEmailData,
+    buildSportsAdminWhatsAppMessage
+} = require('../lib/sports-quote-engine');
+const {
     escapeHtml,
     buildQuoteFolderName,
     buildQuotePdfFileName,
@@ -16,16 +33,6 @@ const {
     isSafeDriveUrl,
     initDriveFolderAndPdf
 } = require('../lib/drive-storage');
-
-// Redacta datos de contacto en observaciones destinadas al PDF (Spec 020/022: sin WhatsApp ni teléfonos)
-function sanitizeNotesForPdf(raw) {
-    return sanitizeLeadNotes(raw, 160)
-        .replace(/(?:\+?56\s*9|\b569)\s*\d{4}\s*\d{4}\b/g, '[teléfono omitido]')
-        .replace(/(?:https?:\/\/|wa\.me\/)\S+/gi, '[enlace omitido]')
-        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[correo omitido]')
-        .replace(/\s+/g, ' ')
-        .trim();
-}
 
 // Coherencia Total 1:1 (AGENTS.md §7): whitelist estricta de materialidades por categoría.
 // Sin fallbacks silenciosos: una combinación fuera de matriz se rechaza con HTTP 400.
@@ -89,82 +96,6 @@ function validarMaterialidadPorCategoria(tipo, sistemaRaw) {
     }
 
     return { valida: true, categoria, materialidad: canonica };
-}
-
-// Mapeo legible de comunas para presentación ejecutiva
-function getComunaLabel(comunaVal) {
-    if (!comunaVal) return 'Región Metropolitana';
-    if (comunaVal === 'Tier1') return 'Sector Oriente, RM';
-    if (comunaVal.startsWith('Tier')) return 'Región Metropolitana';
-    if (comunaVal.includes('RM') || comunaVal.includes('Metropolitana')) return comunaVal;
-    return `${comunaVal}, RM`;
-}
-
-// Mapeo y factores para Estado de Planos y Permisos DOM (Contextualizado según tipología)
-function getPermisosData(permisosKey, tipo = '') {
-    const normTipo = String(tipo || '').toLowerCase();
-    const isQuincho = normTipo.includes('quincho');
-    const isRemodelacion = normTipo.includes('remodela');
-
-    switch (permisosKey) {
-        case 'PermisoAprobado':
-            return {
-                label: 'Permiso de Edificación DOM Aprobado (Solo ejecución de obra)',
-                factor: 0.94, // ~6% de descuento técnico por expediente aprobado
-                adminBadge: 'PERMISO DOM APROBADO (Listo para inicio inmediato)',
-                badgeShort: 'Permiso DOM Listo',
-                badgePdf: 'Permiso DOM Aprobado',
-                gestionPdf: 'Solo Obra (Patrocinio Externo)',
-                step4Pdf: 'Entrega de carpeta técnica del constructor (Libro de Obras, calidad y SEC).',
-                notePdf: 'Modalidad solo ejecución de obra con Permiso DOM aprobado. Cuatropuntas entrega carpeta técnica del constructor; la Recepción Final queda bajo el patrocinante externo.'
-            };
-        case 'ArquitectoPropio':
-            return {
-                label: 'Arquitecto propio a cargo de la DOM (Solo ejecución de obra)',
-                factor: 0.94, // ~6% de descuento técnico por gestión externa
-                adminBadge: 'ARQUITECTO PROPIO (Solo requiere Construcción)',
-                badgeShort: 'Arq. Propio',
-                badgePdf: 'Arq. Propio (Solo Obra)',
-                gestionPdf: 'Solo Obra (Arq. Externo)',
-                step4Pdf: 'Entrega de carpeta técnica del constructor bajo dirección del arquitecto propio.',
-                notePdf: 'Modalidad solo ejecución material de obra bajo tu arquitecto patrocinante externo, con entrega de carpeta técnica del constructor para Recepción Final.'
-            };
-        case 'Planos':
-            return {
-                label: 'Planos de arquitectura listos (Cálculo y gestión DOM hasta Recepción Final Definitiva)',
-                factor: 0.97, // ~3% de descuento técnico por diseño inicial
-                adminBadge: 'PLANOS LISTOS (Falta cálculo y trámite DOM)',
-                badgeShort: 'Con Planos',
-                badgePdf: 'Planos Listos (DOM Comp.)',
-                gestionPdf: 'DOM a Recepción Final*',
-                step4Pdf: 'Gestión hasta Recepción Final Definitiva en obra contratada.',
-                notePdf: 'Incluye ingeniería de cálculo y gestión DOM completa desde Permiso de Edificación hasta Certificado de Recepción Final Definitiva exclusivamente sobre la obra ejecutada por Cuatropuntas (derechos 1,5% MINVU y empalmes aparte; excluye obras anexas de terceros o preexistencias sin regularizar).'
-            };
-        case 'Idea':
-        default:
-            if (isQuincho || isRemodelacion) {
-                return {
-                    label: 'Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)',
-                    factor: 1.00,
-                    adminBadge: 'Evaluación de Factibilidad y Diseño en Terreno (Permiso municipal opcional según evaluación)',
-                    badgeShort: 'Eval. en Terreno',
-                    badgePdf: 'Eval. Terreno (DOM según caso)',
-                    gestionPdf: 'Eval. DOM en Terreno',
-                    step4Pdf: 'Entrega llave en mano de carpeta técnica y obra conforme.',
-                    notePdf: 'Evaluación técnica en terreno para determinar factibilidad y pertinencia municipal según características del proyecto.'
-                };
-            }
-            return {
-                label: 'Proyecto desde cero (Diseño, cálculo y gestión DOM hasta Recepción Final Definitiva)',
-                factor: 1.08, // +8% por diseño de arquitectura, cálculo estructural y tramitación DOM incluidos
-                adminBadge: 'PROYECTO COMPLETO (Diseño + DOM + Construcción)',
-                badgeShort: 'Desde Cero',
-                badgePdf: 'Diseño + DOM + Obra',
-                gestionPdf: 'DOM a Recepción Final*',
-                step4Pdf: 'Gestión hasta Recepción Final Definitiva en obra contratada.',
-                notePdf: 'Modalidad Llave en Mano Integral: incluye diseño, cálculo, obra y gestión DOM completa desde Permiso de Edificación hasta Certificado de Recepción Final Definitiva exclusivamente sobre lo ejecutado por Cuatropuntas (derechos 1,5% MINVU y empalmes aparte; excluye obras anexas no contratadas o preexistencias sin regularizar).'
-            };
-    }
 }
 
 /**
@@ -270,22 +201,6 @@ function resolveCommercialLabels({
         areaNum,
         pisosNum
     };
-}
-
-// Factor logístico y de mercado por Anillos Territoriales RM (Spec 029.3)
-const ANILLOS_RM = [
-    { factor: 1.22, comunas: ['las condes', 'vitacura', 'lo barnechea', 'la reina', 'providencia'] }, // Anillo 5 — Sector Oriente (+22%)
-    { factor: 1.18, comunas: ['colina', 'chicureo', 'piedra roja', 'chamisero'] },                   // Anillo 4 — Chicureo / Colina (+18%)
-    { factor: 1.08, comunas: ['buin', 'paine', 'calera de tango', 'talagante', 'penaflor', 'isla de maipo', 'el monte', 'padre hurtado', 'melipilla', 'curacavi', 'lampa', 'tiltil'] }, // Anillo 3 — Cordón Lejano RM (+8%)
-    { factor: 1.02, comunas: ['pirque'] }                                                             // Anillo 2 — Colindante Base Puente Alto (+2%)
-];
-
-function getFactorComuna(comunaVal) {
-    if (!comunaVal) return 1.00;
-    const name = String(comunaVal).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (name === 'tier1') return 1.22;
-    const anillo = ANILLOS_RM.find(({ comunas }) => comunas.some(c => name.includes(c)));
-    return anillo ? anillo.factor : 1.00; // Anillo 1 — Base Local (Puente Alto, La Florida) y Santiago Urbano (0%)
 }
 
 // --- ANÁLISIS SEMÁNTICO DE RECINTOS PARA REMODELACIÓN (SPEC 013) ---
@@ -507,7 +422,20 @@ async function persistLeadToGoogleSheets(leadData) {
             rango_uf_estimado: `${leadData.minUF} a ${leadData.maxUF} UF`,
             total_estimado_uf: leadData.totalEstimado,
             origen: "Web Cotizador Cuatropuntas",
-            estado_lead: "NUEVO_SIN_CONTACTAR"
+            estado_lead: "NUEVO_SIN_CONTACTAR",
+            vertical: leadData.vertical || 'residencial',
+            alcance_obra: sanitizeSheetText(leadData.alcance_obra || '', 60),
+            estandar_deportivo: sanitizeSheetText(leadData.estandar_deportivo || '', 120),
+            mandante: sanitizeSheetText(leadData.mandante || '', 80),
+            institucion: sanitizeSheetText(leadData.institucion || '', 120),
+            adicionales: sanitizeSheetText(leadData.adicionales || '', 160),
+            utm_source: sanitizeSheetText(leadData.utm_source || '', 120),
+            utm_medium: sanitizeSheetText(leadData.utm_medium || '', 120),
+            utm_campaign: sanitizeSheetText(leadData.utm_campaign || '', 120),
+            utm_term: sanitizeSheetText(leadData.utm_term || '', 120),
+            utm_content: sanitizeSheetText(leadData.utm_content || '', 120),
+            gclid: sanitizeSheetText(leadData.gclid || '', 120),
+            fbclid: sanitizeSheetText(leadData.fbclid || '', 120)
         };
 
         const response = await fetch(webhookUrl, {
@@ -1087,6 +1015,376 @@ function generateAdminEmailData(data = {}) {
     return { subject, html };
 }
 
+/**
+ * Handler aislado para cotizaciones de Recintos Deportivos (Spec 042).
+ * Persiste Fail-Safe en leads-state + Google Sheets ANTES de generar PDF o enviar SMTP.
+ */
+async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
+    const body = (req && req.body && typeof req.body === 'object') ? req.body : {};
+    const {
+        comuna,
+        nombre,
+        email,
+        telefono,
+        institucion: rawInstitucion,
+        notas: rawNotas,
+        solicitaVisita: rawSolicitaVisita,
+        attachmentsMeta
+    } = body;
+
+    if (!comuna || !nombre || !email || !telefono) {
+        return res.status(400).json({ error: 'Faltan campos obligatorios en el formulario (nombre, email, teléfono o comuna).' });
+    }
+
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email) || String(email).length > 100) {
+        return res.status(400).json({ error: 'El formato de correo electrónico no es válido.' });
+    }
+
+    const solicitaVisita = rawSolicitaVisita === true || rawSolicitaVisita === 'true' || rawSolicitaVisita === 'si';
+    const notas = sanitizeLeadNotes(rawNotas, 1000);
+    let declaredAttachments = [];
+    if (solicitaVisita && Array.isArray(attachmentsMeta) && attachmentsMeta.length > 0) {
+        const attachmentCheck = validateAttachmentMetadata(attachmentsMeta);
+        if (!attachmentCheck.valid) {
+            return res.status(400).json({ error: attachmentCheck.error });
+        }
+        declaredAttachments = attachmentCheck.files.map((f) => ({ name: f.name, size: f.size, ext: f.ext }));
+    }
+
+    // Whitelist estricta y límites por tipología (Constitución VI) — aborta con HTTP 400 antes de persistir/PDF/SMTP
+    const valid = validarSolicitudDeportiva(body);
+    if (!valid.valida) {
+        return res.status(400).json({ error: valid.error });
+    }
+
+    const attribution = extractSanitizedAttribution(body);
+    const institucion = sanitizeSheetText(rawInstitucion || '', 120);
+    const sportsQuote = calcularPresupuestoDeportivo({ ...valid.normalized, area: valid.normalized.areaNum, comuna });
+
+    const firstName = (nombre || '').trim().split(' ')[0] || 'Mandante';
+    const calendarUrl = 'https://cal.com/cuatropuntas.com/visita-tecnica';
+    const cleanClientPhone = (telefono || '').replace(/\D/g, '');
+    const formattedClientPhone = cleanClientPhone.startsWith('56')
+        ? cleanClientPhone
+        : (cleanClientPhone.length === 9 ? `56${cleanClientPhone}` : cleanClientPhone);
+    const normalizedEmail = normalizeEmail(email);
+
+    let driveRateLimited = false;
+    let uploadTicket = '';
+    if (solicitaVisita) {
+        const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
+        const leadKey = formattedClientPhone || normalizedEmail || 'anon';
+        const leadRate = await checkAndIncrementRateLimit(`rl:drive:lead:${leadKey}`, 3, 3600);
+        if (!ipRate.allowed || !leadRate.allowed) {
+            driveRateLimited = true;
+            console.warn(`⚠️ [DRIVE RATE LIMIT] Límite alcanzado para IP=${rawIp} lead=${leadKey}`);
+        } else if (declaredAttachments.length > 0) {
+            uploadTicket = crypto.randomBytes(16).toString('hex');
+        }
+    }
+
+    // --- PERSISTENCIA FAIL-SAFE PREVIA (Constitución IV) ---
+    await Promise.allSettled([
+        (async () => {
+            try {
+                const existingPhoneLead = await hydrateLeadState(formattedClientPhone, { bypassCache: true });
+                const nowTs = Date.now();
+                const preservedEstado = existingPhoneLead?.estado === 'VISITA_AGENDADA' ? 'VISITA_AGENDADA' : 'COTIZADO';
+
+                setLeadState(formattedClientPhone, {
+                    name: nombre,
+                    email: normalizedEmail,
+                    estado: preservedEstado,
+                    hasQuoted: true,
+                    quotedAt: nowTs,
+                    initialEmailSent: false,
+                    vertical: 'deportivo',
+                    tipo: sportsQuote.tipoDeportivo,
+                    tipoDeportivo: sportsQuote.tipoDeportivo,
+                    estandarDeportivo: sportsQuote.estandarDeportivo,
+                    alcanceObra: sportsQuote.alcanceObra,
+                    mandante: sportsQuote.mandante,
+                    institucion,
+                    iluminacionLed: sportsQuote.iluminacionLed,
+                    cierreAlto: sportsQuote.cierreAlto,
+                    terrenoComplejo: sportsQuote.terrenoComplejo,
+                    areaNum: sportsQuote.areaNum,
+                    comunaHuman: sportsQuote.comunaHuman,
+                    sistema: sportsQuote.estandarDeportivo,
+                    sistemaComercial: sportsQuote.estandarComercial,
+                    proyectoResumen: sportsQuote.proyectoResumen,
+                    ufMin: sportsQuote.ufMin,
+                    ufMax: sportsQuote.ufMax,
+                    minUF: sportsQuote.minUF,
+                    maxUF: sportsQuote.maxUF,
+                    permisos: sportsQuote.permisosData.adminBadge,
+                    permisosKey: sportsQuote.permisosKey,
+                    solicitaVisita,
+                    notas,
+                    declaredAttachments: solicitaVisita ? declaredAttachments : undefined,
+                    ...attribution
+                });
+                await flushLeadState(formattedClientPhone);
+
+                if (normalizedEmail) {
+                    await syncEmailLeadByEmail(normalizedEmail, {
+                        hasQuoted: true,
+                        quotedAt: nowTs,
+                        vertical: 'deportivo',
+                        tipo: sportsQuote.tipoDeportivo,
+                        tipoDeportivo: sportsQuote.tipoDeportivo,
+                        estandarDeportivo: sportsQuote.estandarDeportivo,
+                        alcanceObra: sportsQuote.alcanceObra,
+                        mandante: sportsQuote.mandante,
+                        institucion,
+                        permisosKey: sportsQuote.permisosKey,
+                        solicitaVisita,
+                        notas,
+                        ...attribution
+                    });
+                }
+            } catch (stateErr) {
+                console.warn('⚠️ No se pudo registrar estado deportivo previo en leads-state:', stateErr.message);
+            }
+        })(),
+        persistLeadToGoogleSheets({
+            vertical: 'deportivo',
+            nombre,
+            email,
+            telefono: formattedClientPhone,
+            tipo: sportsQuote.tipoComercial,
+            alcance_obra: sportsQuote.alcanceLabel,
+            estandar_deportivo: sportsQuote.estandarComercial,
+            mandante: sportsQuote.mandanteLabel,
+            institucion,
+            adicionales: sportsQuote.adicionalesResumen,
+            sistema: sportsQuote.estandarComercial,
+            areaNum: sportsQuote.areaNum,
+            pisosNum: 1,
+            terminaciones: sportsQuote.alcanceLabel,
+            comunaHuman: sportsQuote.comunaHuman,
+            permisosData: sportsQuote.permisosData,
+            minUF: sportsQuote.minUF,
+            maxUF: sportsQuote.maxUF,
+            totalEstimado: sportsQuote.ufMin,
+            ...attribution
+        })
+    ]);
+
+    const user = process.env.ZOHO_USER || 'contacto@cuatropuntas.com';
+    const pass = process.env.ZOHO_PASS;
+    if (!pass) {
+        console.error('ERROR: Variable de entorno ZOHO_PASS no configurada.');
+        return res.status(500).json({ error: 'Error en el servidor de correo. Por favor escríbenos a contacto@cuatropuntas.com o intenta nuevamente más tarde.' });
+    }
+
+    const adminWaText = encodeURIComponent(
+        `Hola ${firstName}, te escribo de Constructora Cuatropuntas respecto a tu solicitud de cotización deportiva para ${sportsQuote.proyectoResumen}. ¿Te parece si coordinamos una visita técnica a terreno para evaluar el recinto y afinar el presupuesto?`
+    );
+    const adminReplyWaUrl = `https://wa.me/${formattedClientPhone}?text=${adminWaText}`;
+
+    const pdfBuffer = await generateSportsPdfBuffer({
+        quote: sportsQuote,
+        nombre,
+        email,
+        institucion,
+        notas,
+        calendarUrl
+    });
+
+    const emailData = buildSportsEmailData({
+        quote: sportsQuote,
+        nombre,
+        email,
+        institucion,
+        notas,
+        solicitaVisita,
+        calendarUrl
+    });
+
+    const transporter = nodemailer.createTransport({
+        host: 'smtp.zoho.com',
+        port: 465,
+        secure: true,
+        connectionTimeout: 3000,
+        greetingTimeout: 3000,
+        socketTimeout: 4500,
+        auth: { user, pass }
+    });
+
+    const mailToClient = {
+        from: `"Constructora Cuatropuntas" <${user}>`,
+        to: email,
+        subject: emailData.subject,
+        html: emailData.html,
+        attachments: [
+            {
+                filename: `Cotizacion_Deportiva_Cuatropuntas_${firstName}_${sportsQuote.tipoDeportivo}.pdf`,
+                content: pdfBuffer,
+                contentType: 'application/pdf'
+            }
+        ]
+    };
+
+    const stage1Results = await Promise.allSettled([
+        solicitaVisita
+            ? (driveRateLimited
+                ? Promise.resolve({ enabled: false, status: 'rate_limited', folderId: null, folderUrl: null, scriptUrl: null })
+                : initDriveFolderAndPdf({
+                    nombre,
+                    comuna,
+                    pdfBuffer,
+                    pdfFileName: buildQuotePdfFileName(nombre, comuna),
+                    uploadTicket,
+                    expectsUploads: declaredAttachments.length > 0,
+                    timeoutMs: 4000,
+                    budgetDeadlineMs: startTimeMs + 5500
+                }))
+            : Promise.resolve({ enabled: false, status: 'not_requested', folderId: null, folderUrl: null, scriptUrl: null }),
+        transporter.sendMail(mailToClient)
+    ]);
+
+    const driveResult = stage1Results[0].status === 'fulfilled'
+        ? stage1Results[0].value
+        : { enabled: false, status: 'exception', detail: stage1Results[0].reason?.message || 'drive_error' };
+
+    if (stage1Results[1].status === 'rejected') {
+        throw stage1Results[1].reason;
+    }
+
+    const adminEmailData = buildSportsAdminEmailData({
+        quote: sportsQuote,
+        nombre,
+        email,
+        telefono,
+        institucion,
+        adminReplyWaUrl,
+        solicitaVisita,
+        notas,
+        driveResult,
+        declaredAttachments,
+        attribution
+    });
+
+    const mailToAdmin = {
+        from: `"Sitio Web Cuatropuntas" <${user}>`,
+        to: 'contacto@cuatropuntas.com',
+        subject: adminEmailData.subject,
+        html: adminEmailData.html,
+        attachments: [
+            {
+                filename: `Copia_Cotizacion_Deportiva_${nombre}.pdf`,
+                content: pdfBuffer,
+                contentType: 'application/pdf'
+            }
+        ]
+    };
+
+    const safeDriveUrlForWa = driveResult && driveResult.enabled && isSafeDriveUrl(driveResult.folderUrl)
+        ? driveResult.folderUrl
+        : '';
+
+    const stage2Results = await Promise.allSettled([
+        transporter.sendMail(mailToAdmin),
+        (async () => {
+            try {
+                setLeadState(formattedClientPhone, {
+                    initialEmailSent: true,
+                    driveFolderId: driveResult && driveResult.enabled ? driveResult.folderId : undefined,
+                    driveFolderUrl: safeDriveUrlForWa || undefined
+                });
+                await flushLeadState(formattedClientPhone);
+            } catch (stateErr) {
+                console.warn('⚠️ No se pudo actualizar confirmación post-envío en leads-state:', stateErr.message);
+            }
+        })(),
+        (async () => {
+            const token = process.env.WHATSAPP_TOKEN;
+            const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || '1243578125508024';
+            if (!token) return;
+            const waController = new AbortController();
+            const waTimer = setTimeout(() => waController.abort(), 2000);
+            try {
+                const adminMsg = buildSportsAdminWhatsAppMessage({
+                    quote: sportsQuote,
+                    nombre,
+                    telefono,
+                    email,
+                    institucion,
+                    formattedClientPhone,
+                    solicitaVisita,
+                    declaredAttachments,
+                    safeDriveUrlForWa,
+                    notas
+                });
+
+                await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        messaging_product: 'whatsapp',
+                        recipient_type: 'individual',
+                        to: '56979092027',
+                        type: 'text',
+                        text: { body: adminMsg }
+                    }),
+                    signal: waController.signal
+                });
+            } catch (waErr) {
+                console.log('Aviso WhatsApp deportivo opcional no despachado:', waErr.message);
+            } finally {
+                clearTimeout(waTimer);
+            }
+        })()
+    ]);
+
+    if (stage2Results[0].status === 'rejected') {
+        throw stage2Results[0].reason;
+    }
+
+    const canClientUpload = Boolean(
+        solicitaVisita &&
+        declaredAttachments.length > 0 &&
+        driveResult &&
+        driveResult.enabled &&
+        driveResult.folderId &&
+        driveResult.scriptUrl &&
+        uploadTicket
+    );
+
+    return res.status(200).json({
+        success: true,
+        vertical: 'deportivo',
+        message: 'Cotización deportiva generada y enviada correctamente',
+        calendarUrl,
+        ufMin: sportsQuote.ufMin,
+        ufMax: sportsQuote.ufMax,
+        minUF: sportsQuote.minUF,
+        maxUF: sportsQuote.maxUF,
+        ufM2Min: sportsQuote.ufM2Min,
+        ufM2Max: sportsQuote.ufM2Max,
+        alcanceObra: sportsQuote.alcanceObra,
+        tipoComercial: sportsQuote.tipoComercial,
+        estandarComercial: sportsQuote.estandarComercial,
+        alcanceResumen: sportsQuote.alcanceResumen,
+        exclusiones: sportsQuote.exclusiones,
+        notaPermisos: sportsQuote.notaPermisos,
+        solicitaVisita,
+        driveUpload: canClientUpload
+            ? {
+                enabled: true,
+                scriptUrl: driveResult.scriptUrl,
+                folderId: driveResult.folderId,
+                uploadTicket
+            }
+            : { enabled: false }
+    });
+}
+
 const quoteHandler = async (req, res) => {
 
 
@@ -1116,6 +1414,19 @@ const quoteHandler = async (req, res) => {
             // Responder con HTTP 200 para simular éxito y evitar que el bot reintente
             return res.status(200).json({ success: true, message: 'Cotización generada y enviada correctamente' });
         }
+
+        const rawIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+        const generalIpRate = await checkAndIncrementRateLimit(`rl:quote:ip:${rawIp}`, 20, 900);
+        if (!generalIpRate.allowed) {
+            return res.status(429).json({ error: 'Has enviado demasiadas solicitudes en pocos minutos. Intenta nuevamente más tarde.' });
+        }
+
+        if (isSportsQuotePayload(req.body)) {
+            return await handleSportsQuote(req, res, { rawIp, startTimeMs: Date.now() });
+        }
+
+        const attribution = extractSanitizedAttribution(req.body);
+        const presentAttribution = Object.fromEntries(Object.entries(attribution).filter(([, v]) => Boolean(v)));
 
         const {
             tipo,
@@ -1282,6 +1593,9 @@ const quoteHandler = async (req, res) => {
             host: 'smtp.zoho.com',
             port: 465,
             secure: true,
+            connectionTimeout: 3000,
+            greetingTimeout: 3000,
+            socketTimeout: 4500,
             auth: {
                 user: user,
                 pass: pass
@@ -1307,9 +1621,8 @@ const quoteHandler = async (req, res) => {
         let driveRateLimited = false;
         let uploadTicket = '';
         if (solicitaVisita) {
-            const rawIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-            const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
             const leadKey = formattedClientPhone || normalizedEmail || 'anon';
+            const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
             const leadRate = await checkAndIncrementRateLimit(`rl:drive:lead:${leadKey}`, 3, 3600);
             if (!ipRate.allowed || !leadRate.allowed) {
                 driveRateLimited = true;
@@ -1335,7 +1648,8 @@ const quoteHandler = async (req, res) => {
                 minUF,
                 maxUF,
                 totalEstimado,
-                espacios_remodelar: (espacios_remodelar || '').trim()
+                espacios_remodelar: (espacios_remodelar || '').trim(),
+                ...attribution
             }),
             solicitaVisita
                 ? (driveRateLimited
@@ -1429,7 +1743,8 @@ const quoteHandler = async (req, res) => {
                         notas: notas,
                         driveFolderId: driveResult && driveResult.enabled ? driveResult.folderId : undefined,
                         driveFolderUrl: safeDriveUrlForWa || undefined,
-                        declaredAttachments: solicitaVisita ? declaredAttachments : undefined
+                        declaredAttachments: solicitaVisita ? declaredAttachments : undefined,
+                        ...presentAttribution
                     });
                     await flushLeadState(formattedClientPhone);
 
@@ -1440,7 +1755,8 @@ const quoteHandler = async (req, res) => {
                             tipo: tipo,
                             permisosKey: permisos || 'Idea',
                             solicitaVisita: solicitaVisita,
-                            notas: notas
+                            notas: notas,
+                            ...presentAttribution
                         });
                     }
                 } catch (stateErr) {
@@ -1534,6 +1850,7 @@ module.exports.analyzeRemodelingSpaces = analyzeRemodelingSpaces;
 module.exports.getComunaLabel = getComunaLabel;
 module.exports.getPermisosData = getPermisosData;
 module.exports.getFactorComuna = getFactorComuna;
+module.exports.sanitizeNotesForPdf = sanitizeNotesForPdf;
 module.exports.persistLeadToGoogleSheets = persistLeadToGoogleSheets;
 module.exports.generatePdfBuffer = generatePdfBuffer;
 module.exports.generateEmailData = generateEmailData;

@@ -75,6 +75,7 @@ test.describe('Spec 034: Canalización de buscadores e IA hacia la web', () => {
     const posts = JSON.parse(read('public/blog/posts.json'));
     const queries = [
       {}, { page: 'index' }, { page: 'blog' }, { page: 'precios' }, { page: 'subsidio' },
+      { path: 'servicios/espacios-deportivos' },
       { post: posts[0].slug },
     ];
     for (const q of queries) {
@@ -89,13 +90,14 @@ test.describe('Spec 034: Canalización de buscadores e IA hacia la web', () => {
       'public/index.html', 'public/precios.html',
       'public/servicios/casas-nuevas.html', 'public/servicios/quinchos.html',
       'public/servicios/remodelaciones.html', 'public/servicios/segundos-pisos.html',
+      'public/servicios/espacios-deportivos.html',
       'public/politicas.html', 'public/privacidad.html',
     ];
     for (const rel of pages) {
       const visible = read(rel).replace(LD_RE, '');
       expect(visible, rel).toContain(EMAIL);
     }
-    for (const rel of pages.slice(0, 6)) {
+    for (const rel of pages.slice(0, 7)) {
       const footer = (read(rel).match(/<footer[\s\S]*?<\/footer>/i) || [''])[0];
       expect(footer, rel).toContain(EMAIL);
     }

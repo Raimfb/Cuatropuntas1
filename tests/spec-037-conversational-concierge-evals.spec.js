@@ -98,7 +98,7 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
 
         const listRes = await callMcp({ method: 'tools/list', id: 1 });
         expect(listRes.statusCode).toBe(200);
-        expect(listRes.payload.result.tools.map(t => t.name)).toEqual(['cotizar_construccion', 'consultar_subsidio_minvu']);
+        expect(listRes.payload.result.tools.map(t => t.name)).toEqual(['cotizar_construccion', 'consultar_subsidio_minvu', 'cotizar_recinto_deportivo']);
 
         const subsidioRes = await callMcp({
             method: 'tools/call',

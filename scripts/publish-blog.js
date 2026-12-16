@@ -625,6 +625,7 @@ ${schemaJson}
                                 <a href="/servicios/segundos-pisos" role="menuitem" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-primary rounded transition-colors">Segundos Pisos y Ampliaciones</a>
                                 <a href="/servicios/quinchos" role="menuitem" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-primary rounded transition-colors">Quinchos</a>
                                 <a href="/servicios/remodelaciones" role="menuitem" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-primary rounded transition-colors">Remodelaciones</a>
+                                <a href="/servicios/espacios-deportivos" role="menuitem" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-primary rounded transition-colors">Espacios Deportivos</a>
                                 <a href="/subsidio-minvu-sitio-propio" role="menuitem" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 hover:text-primary rounded transition-colors">Subsidio MINVU</a>
                             </div>
                         </div>
@@ -660,6 +661,7 @@ ${schemaJson}
                     <a href="/servicios/segundos-pisos" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2">Segundos Pisos y Ampliaciones</a>
                     <a href="/servicios/quinchos" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2">Quinchos</a>
                     <a href="/servicios/remodelaciones" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2">Remodelaciones</a>
+                    <a href="/servicios/espacios-deportivos" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2">Espacios Deportivos</a>
                     <a href="/subsidio-minvu-sitio-propio" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2">Subsidio MINVU</a>
                 </div>
             </div>

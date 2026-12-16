@@ -20,6 +20,14 @@ const DEFAULT_BASE_URL = 'https://www.cuatropuntas.com';
 const DEFAULT_WHATSAPP_PHONE_NUMBER_ID = '1243578125508024';
 const DEFAULT_WHATSAPP_ALERT_TEMPLATE = 'alerta_guardian_cuatropuntas';
 const DEFAULT_WHATSAPP_ALERT_TEMPLATE_LANG = 'es';
+const LLMS_TXT_MAX_CHARS = 4500;
+const SPORTS_LOCAL_SCHEMA_RULE = {
+    label: 'Espacios Deportivos RM',
+    lowPrice: '1.2',
+    highPrice: '35',
+    priceCurrency: 'CLF',
+    requireOfferCatalog: true
+};
 
 // Lista oficial de Crawlers clásicos y generativos a simular (Capa 1)
 const AI_AND_SEARCH_CRAWLERS = [
@@ -256,6 +264,47 @@ function validateCleanUrlsInArtifact(content, artifactName = '/sitemap.xml') {
 }
 
 /**
+ * Validador unitario de /llms.txt (cuota <= 4500 chars y URLs limpias sin .html)
+ */
+function validateLlmsTxt(content) {
+    const findings = [];
+    if (!content || typeof content !== 'string' || content.trim().length < 30) {
+        findings.push({
+            layer: 'Capa 1',
+            severity: 'CRÍTICO',
+            target: '/llms.txt',
+            message: 'El archivo /llms.txt está vacío o incompleto.',
+            remediation: 'Restaurar public/llms.txt con contenido SSOT válido.'
+        });
+        return findings;
+    }
+
+    const cleanUrlFindings = validateCleanUrlsInArtifact(content, '/llms.txt');
+    findings.push(...cleanUrlFindings.filter(f => f.severity === 'CRÍTICO'));
+
+    if (content.length > LLMS_TXT_MAX_CHARS) {
+        findings.push({
+            layer: 'Capa 1',
+            severity: 'CRÍTICO',
+            target: '/llms.txt',
+            message: `/llms.txt excede el máximo permitido de ${LLMS_TXT_MAX_CHARS} caracteres (${content.length} caracteres).`,
+            remediation: `Compactar public/llms.txt por debajo de ${LLMS_TXT_MAX_CHARS} caracteres en LF.`
+        });
+    }
+
+    if (findings.length === 0) {
+        findings.push({
+            layer: 'Capa 1',
+            severity: 'OK',
+            target: '/llms.txt',
+            message: `/llms.txt accesible, con URLs limpias y dentro del límite (${content.length}/${LLMS_TXT_MAX_CHARS} caracteres).`
+        });
+    }
+
+    return findings;
+}
+
+/**
  * Extrae todos los objetos Offer / AggregateOffer recursivamente desde un árbol JSON-LD parseado
  */
 function extractOffersFromJsonLd(node, collected = []) {
@@ -277,6 +326,9 @@ function extractOffersFromJsonLd(node, collected = []) {
     if (node.offers) {
         extractOffersFromJsonLd(node.offers, collected);
     }
+    if (node.hasOfferCatalog && Array.isArray(node.hasOfferCatalog.itemListElement)) {
+        extractOffersFromJsonLd(node.hasOfferCatalog.itemListElement, collected);
+    }
     if (node['@graph']) {
         extractOffersFromJsonLd(node['@graph'], collected);
     }
@@ -284,12 +336,25 @@ function extractOffersFromJsonLd(node, collected = []) {
     return collected;
 }
 
+function hasValidOfferCatalog(parsedBlocks, minItems = 1) {
+    for (const block of parsedBlocks) {
+        const nodes = Array.isArray(block && block['@graph']) ? block['@graph'] : [block];
+        for (const node of nodes) {
+            const cat = node && node.hasOfferCatalog;
+            if (cat && Array.isArray(cat.itemListElement) && cat.itemListElement.length >= minItems) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /**
  * Valida los bloques <script type="application/ld+json"> de una página HTML y su coherencia con la Matriz SSOT
  */
-function validatePageSchemas(htmlContent, routePath) {
+function validatePageSchemas(htmlContent, routePath, expectedRuleOverride = null) {
     const findings = [];
-    const expectedRule = SSOT_SCHEMA_PRICE_RULES[routePath];
+    const expectedRule = expectedRuleOverride || SSOT_SCHEMA_PRICE_RULES[routePath];
 
     if (!htmlContent || typeof htmlContent !== 'string') {
         findings.push({
@@ -372,6 +437,9 @@ function validatePageSchemas(htmlContent, routePath) {
         }
         if (expectedRule.priceCurrency && actualCurrency !== expectedRule.priceCurrency) {
             mismatches.push(`priceCurrency esperado="${expectedRule.priceCurrency}" vs encontrado="${actualCurrency}"`);
+        }
+        if (expectedRule.requireOfferCatalog && !hasValidOfferCatalog(parsedBlocks, 5)) {
+            mismatches.push('hasOfferCatalog requerido con al menos 5 ítems ausente o incompleto');
         }
 
         if (mismatches.length > 0) {
@@ -773,12 +841,7 @@ async function runGuardianAudit(options = {}) {
         } else if (artifactPath === '/sitemap.xml' || artifactPath === '/llms-full.txt') {
             findings.push(...validateCleanUrlsInArtifact(res.text, artifactPath));
         } else if (artifactPath === '/llms.txt') {
-            findings.push({
-                layer: 'Capa 1',
-                severity: 'OK',
-                target: '/llms.txt',
-                message: `/llms.txt accesible y con contenido válido (${res.text.length} caracteres).`
-            });
+            findings.push(...validateLlmsTxt(res.text));
         }
     }
 
@@ -885,8 +948,11 @@ module.exports = {
     DEFAULT_WHATSAPP_PHONE_NUMBER_ID,
     DEFAULT_WHATSAPP_ALERT_TEMPLATE,
     DEFAULT_WHATSAPP_ALERT_TEMPLATE_LANG,
+    LLMS_TXT_MAX_CHARS,
+    SPORTS_LOCAL_SCHEMA_RULE,
     buildWhatsAppTemplatePayload,
     validateRobotsTxt,
+    validateLlmsTxt,
     validateCleanUrlsInArtifact,
     validatePageSchemas,
     extractOffersFromJsonLd,

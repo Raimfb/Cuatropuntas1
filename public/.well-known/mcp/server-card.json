@@ -84,6 +84,87 @@
             }
           }
         }
+      },
+      {
+        "name": "cotizar_recinto_deportivo",
+        "description": "Calcula presupuesto estimado neto (+IVA) para multicanchas, fútbol 7/futsal, tenis, camarines o recinto de gimnasio (exclusivamente obra civil, sin máquinas).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tipo_deportivo": {
+              "type": "string",
+              "enum": [
+                "Multicancha",
+                "Futbol7_Futsal",
+                "Tenis",
+                "Camarines",
+                "Recinto_Gimnasio"
+              ],
+              "description": "Tipología deportiva: Multicancha (300-1200 m²), Futbol7_Futsal (600-2500 m²), Tenis (500-900 m²), Camarines (30-300 m²) o Recinto_Gimnasio solo obra civil (100-1500 m²)."
+            },
+            "estandar_deportivo": {
+              "type": "string",
+              "enum": [
+                "Hormigon_Acrilico",
+                "Asfalto_Deportivo",
+                "Carpeta_Futsal",
+                "PastoSintetico_50mm",
+                "Arcilla_Tenis",
+                "Dura_Acrilica",
+                "Pasto_Sintetico_Tenis",
+                "Funcional",
+                "Comercial",
+                "Basico_Estructura",
+                "Intermedio_Aislado"
+              ],
+              "description": "Estándar constructivo compatible con tipo_deportivo."
+            },
+            "alcance_obra": {
+              "type": "string",
+              "enum": [
+                "ObraNueva",
+                "RenovacionExistente"
+              ],
+              "description": "Modalidad: ObraNueva (llave en mano) o RenovacionExistente (renovación / habilitación sin reparación de losas fracturadas ni drenaje oculto)."
+            },
+            "metros_cuadrados": {
+              "type": "number",
+              "description": "Superficie estimada en m² dentro del rango permitido para tipo_deportivo."
+            },
+            "comuna": {
+              "type": "string",
+              "description": "Comuna de la Región Metropolitana."
+            },
+            "permisos": {
+              "type": "string",
+              "enum": [
+                "Idea",
+                "Planos",
+                "PermisoAprobado",
+                "ArquitectoPropio"
+              ],
+              "description": "Etapa de permisos DOM/SEC (en RenovacionExistente rige evaluación en terreno 1.00)."
+            },
+            "iluminacion_led": {
+              "type": "boolean",
+              "description": "Opcional (+50 a +130 UF): iluminación LED y proyecto SEC TE1 (permitido solo en canchas)."
+            },
+            "cierre_alto": {
+              "type": "boolean",
+              "description": "Opcional (+45 a +120 UF): cierre perimetral reforzado / malla alta (permitido solo en canchas)."
+            },
+            "terreno_complejo": {
+              "type": "boolean",
+              "description": "Opcional: movimiento de tierras complejo (permitido solo en ObraNueva)."
+            }
+          },
+          "required": [
+            "tipo_deportivo",
+            "estandar_deportivo",
+            "alcance_obra",
+            "metros_cuadrados"
+          ]
+        }
       }
     ],
     "resources": [

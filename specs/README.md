@@ -9,7 +9,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 ---
 
-## 1. Specs Canónicas (22 vigentes)
+## 1. Specs Canónicas (22 implementadas + 1 aprobada)
 
 | # | Spec canónica | Alcance | Estado | Última consolidación | Specs absorbidas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -35,6 +35,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 | 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + importador histórico | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 039 | [`cotizador_adjuntos_drive_visita`](039_cotizador_adjuntos_drive_visita/spec.md) | Cotizador *quote-first*, adjuntos a Google Drive y claridad in situ | IMPLEMENTED | 2026-12-04 | — (independiente) |
 | 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación por corte (19:30 previo / H-4) con liberación de bloque Cal.com | IMPLEMENTED | 2026-12-06 | — (independiente) |
+| 042 | [`recintos_deportivos_y_captacion`](042_recintos_deportivos_y_captacion/spec.md) | Vertical de recintos deportivos (multicanchas, fútbol 7, tenis, camarines, gimnasios obra civil), cotizador UF/m² sin nuevas funciones, SEO/GEO 2026 y playbook de captación | APPROVED | 2026-12-15 | — (independiente) |
 
 ---
 

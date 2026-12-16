@@ -1,5 +1,6 @@
 // api/mcp.js - Model Context Protocol HTTP Endpoint
 const { getFactorComuna, getPermisosData } = require('./quote');
+const { validarSolicitudDeportiva, calcularPresupuestoDeportivo } = require('../lib/sports-quote-engine');
 
 const TARIFAS_BASE_SSOT = {
   casa_nueva: { acero_galvanizado: 19, sip: 21, albanileria: 25, label: 'Casa Nueva Llave en Mano (1 Piso)' },
@@ -43,6 +44,77 @@ const SUBSIDIO_INPUT_SCHEMA = {
   }
 };
 
+const COTIZAR_DEPORTIVO_INPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    tipo_deportivo: {
+      type: "string",
+      enum: ["Multicancha", "Futbol7_Futsal", "Tenis", "Camarines", "Recinto_Gimnasio"],
+      description: "Tipología deportiva: Multicancha (300-1200 m²), Futbol7_Futsal (600-2500 m²), Tenis (500-900 m²), Camarines (30-300 m²) o Recinto_Gimnasio solo obra civil (100-1500 m²)."
+    },
+    estandar_deportivo: {
+      type: "string",
+      enum: [
+        "Hormigon_Acrilico", "Asfalto_Deportivo",
+        "Carpeta_Futsal", "PastoSintetico_50mm",
+        "Arcilla_Tenis", "Dura_Acrilica", "Pasto_Sintetico_Tenis",
+        "Funcional", "Comercial",
+        "Basico_Estructura", "Intermedio_Aislado"
+      ],
+      description: "Estándar constructivo compatible con tipo_deportivo."
+    },
+    alcance_obra: {
+      type: "string",
+      enum: ["ObraNueva", "RenovacionExistente"],
+      description: "Modalidad: ObraNueva (llave en mano) o RenovacionExistente (renovación / habilitación sin reparación de losas fracturadas ni drenaje oculto)."
+    },
+    metros_cuadrados: {
+      type: "number",
+      description: "Superficie estimada en m² dentro del rango permitido para tipo_deportivo."
+    },
+    comuna: {
+      type: "string",
+      description: "Comuna de la Región Metropolitana."
+    },
+    permisos: {
+      type: "string",
+      enum: ["Idea", "Planos", "PermisoAprobado", "ArquitectoPropio"],
+      description: "Etapa de permisos DOM/SEC (en RenovacionExistente rige evaluación en terreno 1.00)."
+    },
+    iluminacion_led: {
+      type: "boolean",
+      description: "Opcional (+50 a +130 UF): iluminación LED y proyecto SEC TE1 (permitido solo en canchas)."
+    },
+    cierre_alto: {
+      type: "boolean",
+      description: "Opcional (+45 a +120 UF): cierre perimetral reforzado / malla alta (permitido solo en canchas)."
+    },
+    terreno_complejo: {
+      type: "boolean",
+      description: "Opcional: movimiento de tierras complejo (permitido solo en ObraNueva)."
+    }
+  },
+  required: ["tipo_deportivo", "estandar_deportivo", "alcance_obra", "metros_cuadrados"]
+};
+
+const MCP_TOOLS = [
+  {
+    name: "cotizar_construccion",
+    description: "Calcula presupuesto estimado neto (+IVA) según matriz de precios, características de la obra/comuna RM y etapa de arquitectura/DOM.",
+    inputSchema: COTIZAR_INPUT_SCHEMA
+  },
+  {
+    name: "consultar_subsidio_minvu",
+    description: "Requisitos y tramos de ejecución para Subsidio DS1 / DS49 en Sitio Propio ya adjudicado (no tramita postulaciones).",
+    inputSchema: SUBSIDIO_INPUT_SCHEMA
+  },
+  {
+    name: "cotizar_recinto_deportivo",
+    description: "Calcula presupuesto estimado neto (+IVA) para multicanchas, fútbol 7/futsal, tenis, camarines o recinto de gimnasio (exclusivamente obra civil, sin máquinas).",
+    inputSchema: COTIZAR_DEPORTIVO_INPUT_SCHEMA
+  }
+];
+
 const SUBSIDIO_INFO_BY_TRAMO = {
   tramo1: "Subsidio DS1 Tramo 1 en Sitio Propio: costo de construcción referencial hasta 950 UF (proyecto habitacional optimizado).",
   tramo2: "Subsidio DS1 Tramo 2 en Sitio Propio: costo de construcción hasta 1.400 UF en terreno propio inscrito en el CBR.",
@@ -65,18 +137,7 @@ module.exports = async (req, res) => {
       version: "1.1.0",
       status: "online",
       description: "Servidor MCP de Constructora Cuatro Puntas para cotizaciones paramétricas SSOT en la Región Metropolitana (valores netos +IVA).",
-      tools: [
-        {
-          name: "cotizar_construccion",
-          description: "Calcula presupuesto estimado neto (+IVA) según matriz de precios, características de la obra/comuna RM y etapa de arquitectura/DOM.",
-          inputSchema: COTIZAR_INPUT_SCHEMA
-        },
-        {
-          name: "consultar_subsidio_minvu",
-          description: "Requisitos y tramos de ejecución para Subsidio DS1 / DS49 en Sitio Propio ya adjudicado (no tramita postulaciones).",
-          inputSchema: SUBSIDIO_INPUT_SCHEMA
-        }
-      ]
+      tools: MCP_TOOLS
     });
   }
 
@@ -88,18 +149,7 @@ module.exports = async (req, res) => {
         jsonrpc: "2.0",
         id: id || 1,
         result: {
-          tools: [
-            {
-              name: "cotizar_construccion",
-              description: "Calcula presupuesto estimado neto (+IVA) según matriz de precios, características de la obra/comuna RM y etapa de arquitectura/DOM.",
-              inputSchema: COTIZAR_INPUT_SCHEMA
-            },
-            {
-              name: "consultar_subsidio_minvu",
-              description: "Requisitos y tramos de ejecución para Subsidio DS1 / DS49 en Sitio Propio ya adjudicado (no tramita postulaciones).",
-              inputSchema: SUBSIDIO_INPUT_SCHEMA
-            }
-          ]
+          tools: MCP_TOOLS
         }
       });
     }
@@ -213,6 +263,54 @@ module.exports = async (req, res) => {
                 text: `Cotización preliminar para ${tipoConfig.label} de ${m2} m² en ${matNorm}: ${totalUF} UF netos (+IVA) (~${ufM2Final} UF/m² netos +IVA). Base SSOT: ${tarifaBase} UF/m² | Planimetría/DOM (${permisosKey}): x${factorPermisos.toFixed(2)} — ${permisosData.badgeShort}${factorEscala > 1 ? ' | Escala <40 m² (+8%)' : ''}.${notaTerritorial} Cotizador web: https://www.cuatropuntas.com/#cotizador | WhatsApp: https://wa.me/56927384075`
               }
             ]
+          }
+        });
+      }
+
+      if (toolName === 'cotizar_recinto_deportivo') {
+        const cotizadorDeportivoUrl = 'https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador';
+        const valid = validarSolicitudDeportiva({
+          tipoDeportivo: args.tipo_deportivo,
+          estandarDeportivo: args.estandar_deportivo,
+          alcanceObra: args.alcance_obra,
+          area: args.metros_cuadrados,
+          permisos: args.permisos || 'Idea',
+          iluminacionLed: Boolean(args.iluminacion_led),
+          cierreAlto: Boolean(args.cierre_alto),
+          terrenoComplejo: Boolean(args.terreno_complejo)
+        });
+
+        if (!valid.valida) {
+          return res.status(200).json({
+            jsonrpc: "2.0",
+            id: id || 1,
+            result: {
+              content: [{
+                type: "text",
+                text: `Parámetros no válidos: ${valid.error} Cotizador deportivo oficial: ${cotizadorDeportivoUrl}`
+              }]
+            }
+          });
+        }
+
+        const q = calcularPresupuestoDeportivo({
+          ...valid.normalized,
+          area: valid.normalized.areaNum,
+          permisos: valid.normalized.permisosKey,
+          comuna: args.comuna || ''
+        });
+        const notaTerritorial = q.factorComuna > 1
+          ? ' Nota: Los valores del presupuesto son estimativos y calculados en base al tipo de obra, características del suelo y ubicación en la Región Metropolitana.'
+          : '';
+
+        return res.status(200).json({
+          jsonrpc: "2.0",
+          id: id || 1,
+          result: {
+            content: [{
+              type: "text",
+              text: `Cotización preliminar deportiva para ${q.tipoComercial} (${q.alcanceLabel}, ${q.estandarComercial}) de ${q.areaNum} m²: ${q.minUF} a ${q.maxUF} UF netos (+IVA) (~${q.ufM2Min} a ${q.ufM2Max} UF/m² netos +IVA). Permisos DOM/SEC (${q.permisosKey}): ${q.permisosData.badgeShort}. Adicionales: ${q.adicionalesResumen}. Alcance: ${q.alcanceResumen} Exclusiones: ${q.exclusiones.join(' ')}${notaTerritorial} Cotizador deportivo: ${cotizadorDeportivoUrl} | Visita técnica: https://cal.com/cuatropuntas.com/visita-tecnica | WhatsApp: https://wa.me/56927384075`
+            }]
           }
         });
       }

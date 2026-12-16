@@ -1318,6 +1318,70 @@
     }
 
     /**
+     * Spec 042: Captura sanitizada de parámetros de atribución Ads (UTM / gclid / fbclid)
+     */
+    const ATTRIBUTION_STORAGE_KEY = 'cuatropuntas_attribution';
+    const ATTRIBUTION_KEYS = [
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'
+    ];
+
+    function sanitizeAttrValue(val) {
+        if (val === undefined || val === null) return '';
+        return String(val)
+            .replace(/[\r\n\t]+/g, ' ')
+            .trim()
+            .replace(/^[=+\-@]+/, '')
+            .trim()
+            .slice(0, 120);
+    }
+
+    function getStoredAttribution() {
+        const result = {};
+        try {
+            const raw = window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY);
+            if (!raw) return result;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                ATTRIBUTION_KEYS.forEach((key) => {
+                    if (parsed[key]) {
+                        const clean = sanitizeAttrValue(parsed[key]);
+                        if (clean) result[key] = clean;
+                    }
+                });
+            }
+        } catch (_) {}
+        return result;
+    }
+
+    function captureAttributionParams() {
+        const stored = getStoredAttribution();
+        try {
+            const params = new URLSearchParams(window.location.search || '');
+            let changed = false;
+            ATTRIBUTION_KEYS.forEach((key) => {
+                const raw = params.get(key);
+                if (raw !== null && raw.trim() !== '') {
+                    const clean = sanitizeAttrValue(raw);
+                    if (clean) {
+                        stored[key] = clean;
+                        changed = true;
+                    }
+                }
+            });
+            if (changed || !window.sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY)) {
+                window.sessionStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(stored));
+            }
+        } catch (_) {}
+        return stored;
+    }
+
+    function pushResidentialDataLayer(eventName, detail = {}) {
+        if (typeof window !== 'undefined' && Array.isArray(window.dataLayer)) {
+            window.dataLayer.push(Object.assign({ event: eventName }, detail));
+        }
+    }
+
+    /**
      * Configuración del envío de formulario
      */
     function bindSubmitHandler(form) {
@@ -1378,7 +1442,7 @@
             const tipoVal = document.getElementById('qTipo')?.value || 'Casa Nueva';
             const tipoConfig = getTipoConfig(tipoVal);
 
-            const payload = {
+            const payload = Object.assign({
                 tipo: tipoVal,
                 sistema: document.getElementById('qSistema')?.value || tipoConfig.defaultSistema || 'AceroGalvanizado',
                 espacios_remodelar: document.getElementById('espacios-remodelar')?.value || '',
@@ -1397,7 +1461,7 @@
                 _hp_check: document.getElementById('_hp_check')?.value || '',
                 _ts: _renderedAt,
                 _token: btoa(Math.floor(_renderedAt / 1000) + "_cuatropuntas_human")
-            };
+            }, getStoredAttribution());
 
             try {
                 let response;
@@ -1430,6 +1494,12 @@
 
                 if (response.ok) {
                     const data = await response.json();
+                    pushResidentialDataLayer('quote_submitted', {
+                        vertical: 'residencial',
+                        tipo: payload.tipo,
+                        uf_min: data && data.ufMin ? data.ufMin : 0,
+                        uf_max: data && data.ufMax ? data.ufMax : 0
+                    });
 
                     if (solicitaVisita && _selectedFiles.length > 0 && data && data.driveUpload && data.driveUpload.enabled && data.driveUpload.scriptUrl) {
                         _pendingDriveSession = {
@@ -1511,6 +1581,7 @@
                 syncPolymorphicStep1(tipoSelect.value);
             }
 
+            captureAttributionParams();
             prefillFromURL();
             checkHashForTipo();
         }

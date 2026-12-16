@@ -3,3 +3,4 @@
 # (ver AGENTS.md §6.3 y §7). Forzar LF evita divergencias entre el hash local y
 # el archivo desplegado en CDN.
 public/.well-known/** text eol=lf
+public/llms.txt text eol=lf

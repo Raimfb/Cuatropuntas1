@@ -127,6 +127,7 @@ function getRecordTimestamp(rec, preferQuoted = false) {
 }
 
 function classifyQuotedProfile(quoteRec) {
+    if (!quoteRec || quoteRec.vertical === 'deportivo') return null;
     const tipoNorm = normalizeAscii(quoteRec.tipo || quoteRec.proyectoResumen || '');
     if (!tipoNorm) return null;
 

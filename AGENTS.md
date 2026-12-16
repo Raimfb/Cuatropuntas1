@@ -81,6 +81,10 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
     - **Ciclo Completo (`Idea` `+8%` / `Planos` `-3%`):** En Casas Nuevas y Ampliaciones / Segundos Pisos, cubre desde el expediente de Permiso de Edificación hasta la obtención del **Certificado de Recepción Final Definitiva** (derechos municipales `1,5%` tabla MINVU y empalmes definitivos aparte al costo real en presupuesto formal).
     - **Solo Ejecución (`PermisoAprobado` / `ArquitectoPropio` `-6%`):** Aplica solo ejecución material de obra con entrega de carpeta técnica del constructor (Libro de Obras, informes de calidad y certificados SEC); la tramitación DOM queda bajo el arquitecto patrocinante externo salvo contratación aparte. En Quinchos y Remodelaciones (`0%`) rige evaluación técnica en terreno.
     - **Cláusula Taxativa de Exclusión:** La tramitación de Recepción Final aplica exclusivamente sobre obras ejecutadas y dirigidas por Cuatropuntas según planos aprobados. Si el mandante o terceros ejecutan obras anexas no contratadas (quinchos, piscinas, ampliaciones adicionales o paisajismo/obras exteriores) o existen construcciones preexistentes sin regularizar en el predio, **Constructora Cuatropuntas no tramitará la Recepción Final**.
+11. **Vertical de Recintos Deportivos (Spec 042 · `DEC-01` — Valores Netos +IVA):**
+    - **Modalidades y Tarifas Base (`UF/m² + IVA`):** Multicanchas (`300–1200 m²`: Renovación `1,2–2,2` | Obra Nueva `2,8–4,5`), Fútbol 7 / Futsal (`600–2500 m²`: Renovación carpeta `1,5–2,3` | Obra Nueva `2,5–4,0`), Tenis (`500–900 m²`: Renovación `1,3–2,2` | Obra Nueva `3,2–4,8`), Camarines con Baños y Duchas (`30–300 m²`: Habilitación `15–24` | Obra Nueva `22–35`), y Recinto de Gimnasio (`100–1500 m²`: Habilitación galpón `8–15` | Obra Nueva `16–26`). Matriz detallada en [`matriz-precios-deportivos-uf.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Proyectos%20Vyxa%20Core/Cuatropuntas-Secure/.agents/skills/cotizador-deportivo-pricing/references/matriz-precios-deportivos-uf.md) y `lib/sports-quote-engine.js`.
+    - **Exclusiones Taxativas y Adicionales:** Recinto de Gimnasio cubre exclusivamente **obra civil y estructura** (sin máquinas ni equipamiento móvil). La modalidad **Renovación / Habilitación** (`factorPermisos = 1.00`, sin recargo DOM `+8%` ni término `"remodelación"`) **excluye reparación estructural de losas fracturadas, hundimientos de sub-base y problemas de drenaje ocultos** sujetos a verificación en visita técnica. Los adicionales (`iluminacionLed` `+50 a +130 UF` + SEC TE1 y `cierreAlto` `+45 a +120 UF`) aplican únicamente en canchas abiertas (`HTTP 400` fuera de canchas).
+    - **Cuota API y Canales:** El backend deportivo despacha dentro de `api/quote.js` (`11/12` Serverless Functions, con persistencia previa Fail-Safe y `api/_emailNurturing.js` bloqueado para `vertical: 'deportivo'`) y MCP `cotizar_recinto_deportivo`.
 
 ---
 
@@ -131,7 +135,8 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
 
 ### 6.2. Anclas Canónicas de Conversión (no intercambiables)
 Ambos anclajes existen en `public/index.html` y están validados por pruebas; cada uno tiene un uso normativo:
-* `https://www.cuatropuntas.com/#cotizador` → CTA de asistentes conversacionales, cuerpo de artículos del blog y protocolo *Graceful Pivot* (`Spec 037`).
+* `https://www.cuatropuntas.com/#cotizador` → CTA de asistentes conversacionales residenciales, cuerpo de artículos del blog y protocolo *Graceful Pivot* (`Spec 037`).
+* `https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador` (y `#contacto` equivalente en la landing) → CTA de cotización para la vertical de Recintos Deportivos (`Spec 042`).
 * `https://www.cuatropuntas.com/#contacto` → CTA de cintillos de vigencia del blog, Lead Magnets PDF (`Spec 033`) y superficies agénticas `llms*.txt` / `auth.md` (`Spec 034`, `Spec 006`).
 * Prohibido inventar anclas nuevas (`#cotizar`, `#presupuesto`, `#agenda`) o dejar enlaces sin ancla en CTAs de conversión.
 

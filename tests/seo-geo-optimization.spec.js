@@ -129,7 +129,8 @@ test.describe('Spec 026 & Spec 028: SEO, Local GEO, AI Crawlers & IndexNow Verif
       'public/servicios/casas-nuevas.html',
       'public/servicios/segundos-pisos.html',
       'public/servicios/quinchos.html',
-      'public/servicios/remodelaciones.html'
+      'public/servicios/remodelaciones.html',
+      'public/servicios/espacios-deportivos.html'
     ];
 
     mainPages.forEach(file => {
@@ -254,6 +255,7 @@ test.describe('Spec 026 & Spec 028: SEO, Local GEO, AI Crawlers & IndexNow Verif
       'public/servicios/segundos-pisos.html',
       'public/servicios/quinchos.html',
       'public/servicios/remodelaciones.html',
+      'public/servicios/espacios-deportivos.html',
       'public/precios.html',
       'public/blog/index.html'
     ];
