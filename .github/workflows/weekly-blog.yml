@@ -10,6 +10,15 @@ on:
         description: 'Tema específico para el artículo (opcional)'
         required: false
         default: ''
+      vertical:
+        description: 'Vertical objetivo (auto alterna 50/50 según último post)'
+        required: false
+        type: choice
+        default: 'auto'
+        options:
+          - auto
+          - deportivo
+          - residencial
 
 permissions:
   contents: write
@@ -49,11 +58,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
           GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY || secrets.GEMINI_API_KEY }}
         run: |
+          ARGS=()
           if [ -n "${{ github.event.inputs.force_topic }}" ]; then
-            node scripts/auto-curate-and-publish.js --force-topic="${{ github.event.inputs.force_topic }}"
-          else
-            node scripts/auto-curate-and-publish.js
+            ARGS+=(--force-topic="${{ github.event.inputs.force_topic }}")
           fi
+          if [ -n "${{ github.event.inputs.vertical }}" ] && [ "${{ github.event.inputs.vertical }}" != "auto" ]; then
+            ARGS+=(--vertical="${{ github.event.inputs.vertical }}")
+          fi
+          node scripts/auto-curate-and-publish.js "${ARGS[@]}"
 
       - name: Instalar Playwright Chromium
         run: npx playwright install --with-deps chromium

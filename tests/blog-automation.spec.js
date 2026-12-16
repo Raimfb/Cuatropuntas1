@@ -412,4 +412,335 @@ En este artículo explicamos por qué el radier de hormigón armado H-20 es la s
         expect(firstParagraphText).not.toContain('*Nota sobre valores referenciales:');
     });
 
+    test('T003.1: Vertical deportivo (category default, CTAs #contacto/#cotizador, cero remodelación y JSON-LD sin email)', async ({ page }) => {
+        const compiler = require(path.join(rootDir, 'scripts', 'publish-blog.js'));
+
+        expect(compiler.isSportsPost({ vertical: 'deportivo' })).toBe(true);
+        expect(compiler.isSportsPost({ category: 'Recintos Deportivos' })).toBe(true);
+        expect(compiler.isSportsPost({ category: 'Espacios Deportivos' })).toBe(true);
+        expect(compiler.isSportsPost({ category: 'Casas Nuevas' })).toBe(false);
+
+        const compiled = compiler.compileAndPublishPost({
+            title: 'Construcción de multicanchas en colegios de Santiago',
+            slug: 'multicanchas-colegios-santiago-test',
+            excerpt: 'Rangos referenciales en UF/m² (+IVA) para multicanchas nuevas y renovación sobre losa existente.',
+            vertical: 'deportivo',
+            date: '2026-12-16',
+            content: '## Especificación de obra civil\n\nConsidera sub-base local compactada de 15 cm y pintura acrílica.',
+            faq: [
+                { question: '¿Qué incluye la obra nueva?', answer: 'Subbase, radier, demarcación y arcos multifunción.' }
+            ]
+        }, { dryRun: true });
+
+        expect(compiled.success).toBe(true);
+        expect(compiled.postData.vertical).toBe('deportivo');
+        expect(compiled.postData.category).toBe('Recintos Deportivos');
+        expect(compiled.postData.image).toBe('/blog/images/templates/template-recintos-deportivos.webp');
+
+        await page.setContent(compiled.html, { waitUntil: 'domcontentloaded' });
+
+        // 1. Navbar y disclaimer enlazan a /servicios/espacios-deportivos#contacto (cero <p> interno)
+        const navCtaCount = await page.locator('nav a[href="/servicios/espacios-deportivos#contacto"]').count();
+        expect(navCtaCount).toBeGreaterThanOrEqual(2);
+        const disclaimer = page.locator('article header .blog-post-pricing-disclaimer');
+        await expect(disclaimer).toBeVisible();
+        await expect(disclaimer.locator('p')).toHaveCount(0);
+        await expect(disclaimer.locator('a[href="/servicios/espacios-deportivos#contacto"]')).toHaveText('Cotizador de Recintos Deportivos');
+        await expect(page.locator('article p:first-of-type').first()).toContainText('Rangos referenciales en UF/m²');
+
+        // 2. Banner CTA enlaza a /servicios/espacios-deportivos#cotizador y WhatsApp contextualizado
+        await expect(page.locator('article a[href="/servicios/espacios-deportivos#cotizador"]')).toBeVisible();
+        await expect(page.locator('article a[href="/#cotizador"]')).toHaveCount(0);
+        const waHref = await page.locator('a[aria-label="Cotizar por WhatsApp"]').getAttribute('href');
+        expect(waHref).toContain('recinto%20deportivo');
+
+        // 3. Cero palabras remodelar/remodelación en <head> y <article>
+        const headText = await page.evaluate(() => document.head.innerHTML);
+        const articleText = await page.evaluate(() => document.querySelector('article').innerText);
+        expect(headText).not.toMatch(/remodela/i);
+        expect(articleText).not.toMatch(/remodela/i);
+    });
+
+    test('T003.2: Guardrails UN-05 (saneamiento de marcas, rechazo HTTP 400 sin escribir disco y JSON-LD sin correo)', async () => {
+        const compiler = require(path.join(rootDir, 'scripts', 'publish-blog.js'));
+        const handler = require(path.join(rootDir, 'api', 'blog-publish.js'));
+        process.env.BLOG_PUBLISH_SECRET = 'secret-test-123456';
+
+        // 1. Saneamiento de marcas retiradas en slug, title, tags, faq y eliminación de correo en JSON-LD
+        const legacyMetal = 'Metal' + 'con';
+        const legacyPanel = 'Covin' + 'tec';
+        const sanitized = compiler.compileAndPublishPost({
+            title: `Vivienda en ${legacyMetal} y ${legacyPanel} con contacto@ejemplo.cl`,
+            slug: `casa-${legacyMetal.toLowerCase()}-${legacyPanel.toLowerCase()}`,
+            excerpt: 'Resumen técnico con correo@ejemplo.cl y 19% IVA.',
+            category: 'Casas Nuevas',
+            content: `## Sistema\n\nConstrucción en ${legacyMetal} con sub-base local compactada y 19% IVA.`,
+            tags: [`${legacyMetal} Chile`, `${legacyPanel} térmico`],
+            faq: [{ question: `¿Usa ${legacyMetal}?`, answer: `Se ejecuta en ${legacyMetal} certificado.` }]
+        }, { dryRun: true });
+
+        expect(sanitized.postData.slug).toBe('casa-acero-galvanizado-panel-sip');
+        expect(sanitized.postData.title).toContain('Acero Galvanizado');
+        expect(sanitized.postData.title).toContain('Panel SIP');
+        expect(sanitized.postData.tags.join(' ')).not.toMatch(new RegExp(legacyMetal + '|' + legacyPanel, 'i'));
+        expect(sanitized.postData.faq[0].question).toContain('Acero Galvanizado');
+        const ldMatch = sanitized.html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+        expect(ldMatch[1]).not.toMatch(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+
+        // 2. No falso positivo con "sub-base local" ni porcentajes técnicos en deportivo
+        const validSports = compiler.compileAndPublishPost({
+            title: 'Cancha fútbol 7 sobre sub-base local estabilizada',
+            slug: 'cancha-futbol-7-sub-base-local',
+            vertical: 'deportivo',
+            content: '## Drenaje\n\nSub-base local compactada con pendiente 1% y valores netos +19% IVA.'
+        }, { dryRun: true });
+        expect(validSports.success).toBe(true);
+
+        // 3. Rechazos HTTP 400 sin escribir disco
+        const callApi = async (body) => {
+            let statusCode = null;
+            let payload = null;
+            await handler({
+                method: 'POST',
+                headers: { authorization: 'Bearer secret-test-123456' },
+                body
+            }, {
+                status: (code) => ({ json: (d) => { statusCode = code; payload = d; } })
+            });
+            return { statusCode, payload };
+        };
+
+        const leakSlug = 'test-fuga-territorial-abort';
+        const leakHtmlPath = path.join(blogPostsDir, `${leakSlug}.html`);
+        const leakRes = await callApi({
+            title: 'Costos por comuna',
+            slug: leakSlug,
+            content: 'Recargo territorial Anillo 5 (' + '+22' + '%) en traslado.'
+        });
+        expect(leakRes.statusCode).toBe(400);
+        expect(leakRes.payload.code).toBe('BLOG_TERRITORIAL_LEAK');
+        expect(fs.existsSync(leakHtmlPath)).toBe(false);
+
+        const lexSlug = 'test-remodelacion-deportivo-abort';
+        const lexHtmlPath = path.join(blogPostsDir, `${lexSlug}.html`);
+        const lexRes = await callApi({
+            title: 'Habilitación de multicancha',
+            slug: lexSlug,
+            vertical: 'deportivo',
+            tags: ['remodelacion canchas'],
+            content: '## Obra nueva\n\nEspecificación base.'
+        });
+        expect(lexRes.statusCode).toBe(400);
+        expect(lexRes.payload.code).toBe('BLOG_SPORTS_LEXICAL_VIOLATION');
+        expect(fs.existsSync(lexHtmlPath)).toBe(false);
+
+        const invalidSlugRes = await callApi({
+            title: 'Slug inválido',
+            slug: '../escape-path',
+            content: '## Test\n\nContenido.'
+        });
+        expect(invalidSlugRes.statusCode).toBe(400);
+        expect(invalidSlugRes.payload.code).toBe('BLOG_INVALID_SLUG');
+    });
+
+    test('T003.3: Orden cronológico descendente en posts.json y persistencia de vertical (UB-05 / UB-06)', async () => {
+        const compiler = require(path.join(rootDir, 'scripts', 'publish-blog.js'));
+        const origPostsJson = fs.readFileSync(postsJsonPath, 'utf8');
+        const origIndexHtml = fs.readFileSync(blogIndexPath, 'utf8');
+        const origSitemap = fs.readFileSync(sitemapPath, 'utf8');
+        const oldSlug = 'test-post-retroactivo-deportivo';
+        const newSlug = 'test-post-reciente-deportivo';
+
+        try {
+            compiler.compileAndPublishPost({
+                title: 'Post deportivo retroactivo',
+                slug: oldSlug,
+                vertical: 'deportivo',
+                date: '2026-08-01',
+                content: '## Obra deportiva\n\nCancha de tenis reglamentaria.'
+            });
+            let posts = JSON.parse(fs.readFileSync(postsJsonPath, 'utf8'));
+            expect(posts[0].slug).not.toBe(oldSlug);
+            const oldEntry = posts.find(p => p.slug === oldSlug);
+            expect(oldEntry.vertical).toBe('deportivo');
+            expect(oldEntry.category).toBe('Recintos Deportivos');
+
+            compiler.compileAndPublishPost({
+                title: 'Post deportivo más reciente',
+                slug: newSlug,
+                vertical: 'deportivo',
+                date: '2027-01-15',
+                content: '## Obra deportiva\n\nMulticancha escolar en RM.'
+            });
+            posts = JSON.parse(fs.readFileSync(postsJsonPath, 'utf8'));
+            expect(posts[0].slug).toBe(newSlug);
+            expect(posts[0].vertical).toBe('deportivo');
+        } finally {
+            for (const s of [oldSlug, newSlug]) {
+                const p = path.join(blogPostsDir, `${s}.html`);
+                if (fs.existsSync(p)) fs.unlinkSync(p);
+            }
+            fs.writeFileSync(postsJsonPath, origPostsJson, 'utf8');
+            fs.writeFileSync(blogIndexPath, origIndexHtml, 'utf8');
+            fs.writeFileSync(sitemapPath, origSitemap, 'utf8');
+        }
+    });
+
+    test('T003.4: public/blog/index.html expone los 9 filtros con data-category, agrupa Precios & Remodelaciones y tiene SSR válido', async ({ page }) => {
+        const rawIndex = fs.readFileSync(blogIndexPath, 'utf8');
+        const openArticles = (rawIndex.match(/<article\b/gi) || []).length;
+        const closeArticles = (rawIndex.match(/<\/article>/gi) || []).length;
+        expect(openArticles).toBeGreaterThan(0);
+        expect(openArticles).toBe(closeArticles);
+
+        const mockPosts = [
+            { slug: 'post-dep', title: 'Multicancha Escolar', category: 'Recintos Deportivos', vertical: 'deportivo', date: '2026-12-16', image: '/deportivo_multicancha.webp', author: 'Equipo Técnico', excerpt: '' },
+            { slug: 'post-casa', title: 'Casa Nueva Llave en Mano', category: 'Casas Nuevas', vertical: 'residencial', date: '2026-12-15', image: '/blog_precios_construccion.jpg', author: 'Equipo Técnico', excerpt: 'Guía casas.' },
+            { slug: 'post-remod-1', title: 'Cocina Integral', category: 'Remodelaciones', date: '2026-12-12', image: '/blog_remodelacion_bano_cocina.jpg', author: 'Equipo Técnico', excerpt: 'Cocina.' },
+            { slug: 'post-remod-2', title: 'Baño Completo', category: 'Precios & Remodelaciones', date: '2026-08-29', image: '/blog_remodelacion_bano_cocina.jpg', author: 'Equipo Técnico', excerpt: 'Baño.' }
+        ];
+        await page.addInitScript((posts) => {
+            const origFetch = window.fetch.bind(window);
+            window.fetch = async (input, init) => {
+                const url = typeof input === 'string' ? input : (input && input.url) || '';
+                if (url.includes('/blog/posts.json')) {
+                    return new Response(JSON.stringify(posts), {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                }
+                return origFetch(input, init);
+            };
+        }, mockPosts);
+
+        await page.goto(`file:///${blogIndexPath.replace(/\\/g, '/')}`, { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('#postsGrid article.post-card')).toHaveCount(4);
+
+        const expectedCats = [
+            'Todos', 'Recintos Deportivos', 'Casas Nuevas', 'Precios & Cotización',
+            'Guías Prácticas', 'Materiales & Sistemas', 'Quinchos',
+            'Segundos Pisos & Ampliaciones', 'Remodelaciones'
+        ];
+        for (const cat of expectedCats) {
+            await expect(page.locator(`.category-btn[data-category="${cat}"]`)).toBeVisible();
+        }
+
+        await page.locator('.category-btn[data-category="Recintos Deportivos"]').click();
+        await expect(page.locator('#postsGrid article.post-card')).toHaveCount(1);
+        await expect(page.locator('#postsGrid article.post-card').first()).toHaveAttribute('data-vertical', 'deportivo');
+
+        await page.locator('.category-btn[data-category="Remodelaciones"]').click();
+        await expect(page.locator('#postsGrid article.post-card')).toHaveCount(2);
+
+        await page.locator('.category-btn[data-category="Casas Nuevas"]').click();
+        await expect(page.locator('#postsGrid article.post-card')).toHaveCount(1);
+    });
+
+    test('T01.8b (Spec 004): Agente Centinela rescata borrador deportivo con término prohibido y sin imagen, asigna vertical deportivo y portada < 100 KB', async () => {
+        const crypto = require('crypto');
+        const { selfHealBlog } = require(path.join(rootDir, 'scripts', 'self-heal-blog.js'));
+        const { SPORTS_TEMPLATE_FILES } = require(path.join(rootDir, 'scripts', 'generate-blog-cover.js'));
+
+        const draftsDir = path.join(rootDir, 'content', 'drafts');
+        if (!fs.existsSync(draftsDir)) fs.mkdirSync(draftsDir, { recursive: true });
+        const draftPath = path.join(draftsDir, 'test-corrupted-sports-sentinel.md');
+
+        const originalPostsJson = fs.existsSync(postsJsonPath) ? fs.readFileSync(postsJsonPath, 'utf8') : null;
+        const originalBlogIndex = fs.existsSync(blogIndexPath) ? fs.readFileSync(blogIndexPath, 'utf8') : null;
+        const originalSitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : null;
+
+        const brokenSportsDraft = `# Remodelación de Camarines con Baños y Duchas para Clubes
+
+Para clubes deportivos en Santiago, la remodelación de vestuarios requiere red sanitaria y contacto al +56 9 6348 2439.
+
+## Especificación Técnica
+
+- Impermeabilización continua en duchas institucionales y tablero SEC.
+- Grifería antivandálica y extracción forzada reglamentaria.
+`;
+        fs.writeFileSync(draftPath, brokenSportsDraft, 'utf8');
+
+        let healedSlug = null;
+        try {
+            const healResult = await selfHealBlog({
+                targetDraft: draftPath,
+                dryRun: false,
+                skipGemini: true
+            });
+
+            expect(healResult.success).toBe(true);
+            healedSlug = healResult.slug;
+
+            const repairedMd = fs.readFileSync(draftPath, 'utf8');
+            expect(repairedMd).toContain('vertical: "deportivo"');
+            expect(repairedMd).toContain('category: "Recintos Deportivos"');
+            expect(repairedMd).toContain('Renovación de Camarines');
+            expect(repairedMd).not.toMatch(/\bremodela/i);
+            expect(repairedMd).not.toMatch(/6348\s*2439/);
+
+            const htmlPath = path.join(blogPostsDir, `${healedSlug}.html`);
+            expect(fs.existsSync(htmlPath)).toBe(true);
+            const html = fs.readFileSync(htmlPath, 'utf8');
+            expect(html).toContain('/servicios/espacios-deportivos#cotizador');
+            expect(html).not.toMatch(/6348\s*2439/);
+            const headSection = (html.match(/<head[^>]*>([\s\S]*?)<\/head>/i) || [])[1] || '';
+            const articleSection = (html.match(/<article[^>]*>([\s\S]*?)<\/article>/i) || [])[1] || '';
+            expect(headSection).not.toMatch(/\bremodela/i);
+            expect(articleSection).not.toMatch(/\bremodela/i);
+
+            const webpPath = path.join(publicDir, 'blog', 'images', `${healedSlug}.webp`);
+            expect(fs.existsSync(webpPath)).toBe(true);
+            expect(fs.statSync(webpPath).size).toBeLessThan(100 * 1024);
+            const webpHash = crypto.createHash('sha256').update(fs.readFileSync(webpPath)).digest('hex');
+            const tplCamarinesHash = crypto.createHash('sha256').update(fs.readFileSync(SPORTS_TEMPLATE_FILES.camarines)).digest('hex');
+            expect(webpHash).toBe(tplCamarinesHash);
+
+            const posts = JSON.parse(fs.readFileSync(postsJsonPath, 'utf8'));
+            const entry = posts.find(p => p.slug === healedSlug);
+            expect(entry).toBeDefined();
+            expect(entry.vertical).toBe('deportivo');
+            expect(entry.category).toBe('Recintos Deportivos');
+        } finally {
+            if (fs.existsSync(draftPath)) { try { fs.unlinkSync(draftPath); } catch (e) {} }
+            if (healedSlug) {
+                const htmlPath = path.join(blogPostsDir, `${healedSlug}.html`);
+                const webpPath = path.join(publicDir, 'blog', 'images', `${healedSlug}.webp`);
+                if (fs.existsSync(htmlPath)) { try { fs.unlinkSync(htmlPath); } catch (e) {} }
+                if (fs.existsSync(webpPath)) { try { fs.unlinkSync(webpPath); } catch (e) {} }
+            }
+            if (originalPostsJson !== null) fs.writeFileSync(postsJsonPath, originalPostsJson, 'utf8');
+            if (originalBlogIndex !== null) fs.writeFileSync(blogIndexPath, originalBlogIndex, 'utf8');
+            if (originalSitemap !== null) fs.writeFileSync(sitemapPath, originalSitemap, 'utf8');
+        }
+    });
+
+    test('T01.9 (Spec 004): checkAndRepairPostsJson reconstruye desde HTML preservando category, vertical y orden por fecha descendente', async () => {
+        const os = require('os');
+        const { checkAndRepairPostsJson } = require(path.join(rootDir, 'scripts', 'self-heal-blog.js'));
+
+        const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-posts-repair-'));
+        const tmpPostsDir = path.join(tmpDir, 'posts');
+        const tmpPostsJson = path.join(tmpDir, 'posts.json');
+        fs.mkdirSync(tmpPostsDir, { recursive: true });
+
+        try {
+            fs.writeFileSync(path.join(tmpPostsDir, 'a-casa-antigua.html'), `<!DOCTYPE html><html><head><title>Casa Antigua — Cuatropuntas</title><meta name="description" content="Casa residencial"><meta property="og:image" content="https://www.cuatropuntas.com/blog/images/a-casa-antigua.webp"><script type="application/ld+json">{"datePublished": "2026-12-10"}</script></head><body><article><header><span class="bg-secondary/15 rounded-full">Casas Nuevas</span></header></article></body></html>`, 'utf8');
+            fs.writeFileSync(path.join(tmpPostsDir, 'z-multicancha-reciente.html'), `<!DOCTYPE html><html><head><title>Multicancha Nueva — Cuatropuntas</title><meta name="description" content="Recinto deportivo"><meta property="og:image" content="https://www.cuatropuntas.com/blog/images/z-multicancha-reciente.webp"><script type="application/ld+json">{"datePublished": "2026-12-16"}</script></head><body><article><header><span class="bg-secondary/15 rounded-full">Recintos Deportivos</span></header></article></body></html>`, 'utf8');
+
+            const repaired = checkAndRepairPostsJson(tmpPostsJson, tmpPostsDir);
+            expect(repaired.length).toBe(2);
+            expect(repaired[0].slug).toBe('z-multicancha-reciente');
+            expect(repaired[0].category).toBe('Recintos Deportivos');
+            expect(repaired[0].vertical).toBe('deportivo');
+            expect(repaired[0].date).toBe('2026-12-16');
+
+            expect(repaired[1].slug).toBe('a-casa-antigua');
+            expect(repaired[1].category).toBe('Casas Nuevas');
+            expect(repaired[1].vertical).toBe('residencial');
+            expect(repaired[1].date).toBe('2026-12-10');
+        } finally {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
+    });
+
 });

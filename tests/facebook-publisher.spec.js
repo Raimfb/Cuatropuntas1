@@ -73,4 +73,22 @@ test.describe('Spec 027: Facebook Auto-Publisher (Estilo Radio Bío Bío) Tests'
     const history = loadHistory();
     expect(Array.isArray(history)).toBeTruthy();
   });
+
+  test('5. Spec 004: buildSocialCopy emits sports hashtags for deportivo posts', async () => {
+    const sportsCopy = buildSocialCopy({
+      slug: 'costo-multicancha-futbol-7-santiago',
+      title: '¿Cuánto cuesta construir una multicancha en Santiago? — Cuatropuntas',
+      excerpt: 'Valores referenciales UF/m² +IVA en Obra Nueva y Renovación para colegios y condominios.',
+      category: 'Recintos Deportivos',
+      vertical: 'deportivo'
+    });
+
+    expect(sportsCopy).toContain('#RecintosDeportivos');
+    expect(sportsCopy).toContain('#MulticanchasChile');
+    expect(sportsCopy).toContain('#Cuatropuntas');
+    expect(sportsCopy).toContain('#InfraestructuraDeportiva');
+    expect(sportsCopy).toContain('https://www.cuatropuntas.com/blog/posts/costo-multicancha-futbol-7-santiago');
+    expect(sportsCopy).toContain('+56 9 2738 4075');
+    expect(sportsCopy).not.toContain('63482439');
+  });
 });

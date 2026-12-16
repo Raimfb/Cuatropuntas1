@@ -278,4 +278,88 @@ test.describe('Spec 012: Generación Automatizada de Portadas con IA para el Blo
         expect(coverSrc).not.toMatch(/gemini-(1\.5|2\.0|2\.5)/i);
     });
 
+    test('T01.8 (Spec 004): buildVisualPrompt prioriza detección deportiva antes que baño/remodel y excluye máquinas en gimnasio', async () => {
+        const coverModule = require(scriptCoverPath);
+
+        const camarinesPrompt = coverModule.buildVisualPrompt({
+            title: 'Construcción de camarines con baños y duchas para clubes en Santiago',
+            category: 'Recintos Deportivos',
+            vertical: 'deportivo'
+        });
+        expect(camarinesPrompt.prompt.toLowerCase()).toContain('locker room');
+        expect(camarinesPrompt.prompt.toLowerCase()).not.toContain('residential single-family house');
+
+        const gymPrompt = coverModule.buildVisualPrompt({
+            title: 'Obra civil para gimnasios y centros deportivos en RM',
+            category: 'Recintos Deportivos',
+            vertical: 'deportivo'
+        });
+        expect(gymPrompt.prompt.toLowerCase()).toContain('zero exercise equipment');
+        expect(gymPrompt.prompt.toLowerCase()).not.toContain('residential single-family house');
+        expect(gymPrompt.negativePrompt.toLowerCase()).toContain('gym machines');
+    });
+
+    test('T01.9 (Spec 004): 5 plantillas deportivas (< 100 KB) aisladas bidireccionalmente y unicidad SHA-256 en fallbacks deportivos seguidos', async () => {
+        const crypto = require('crypto');
+        const coverModule = require(scriptCoverPath);
+
+        // 1. Verificar existencia, cabecera RIFF...WEBP y tamaño < 100 KB de las 5 plantillas deportivas
+        const sportsPaths = Object.values(coverModule.SPORTS_TEMPLATE_FILES);
+        expect(sportsPaths.length).toBe(5);
+        for (const tplPath of sportsPaths) {
+            expect(fs.existsSync(tplPath), `Falta plantilla deportiva ${tplPath}`).toBe(true);
+            const st = fs.statSync(tplPath);
+            expect(st.size).toBeGreaterThan(1000);
+            expect(st.size).toBeLessThan(100 * 1024);
+            const buf = fs.readFileSync(tplPath);
+            expect(buf.toString('ascii', 0, 4)).toBe('RIFF');
+            expect(buf.toString('ascii', 8, 12)).toBe('WEBP');
+        }
+
+        // 2. Aislamiento bidireccional entre pool residencial y pool deportivo
+        const allSportsSet = new Set(coverModule.SPORTS_TEMPLATE_NAMES);
+        const resAsset = coverModule.resolveFallbackAsset('Casas Nuevas', 'casa-nueva-prueba', new Set(), { vertical: 'residencial', title: 'Casa en Acero Galvanizado' });
+        expect(allSportsSet.has(path.basename(resAsset))).toBe(false);
+
+        const sportTenis = coverModule.resolveFallbackAsset('Recintos Deportivos', 'cancha-tenis-club', new Set(), { vertical: 'deportivo', title: 'Cancha de Tenis en Arcilla' });
+        expect(allSportsSet.has(path.basename(sportTenis))).toBe(true);
+        expect(path.basename(sportTenis)).toBe('template-deportivo-tenis.webp');
+
+        const sportCamarines = coverModule.resolveFallbackAsset('Recintos Deportivos', 'camarines-club', new Set(), { vertical: 'deportivo', title: 'Camarines con Baños y Duchas' });
+        expect(path.basename(sportCamarines)).toBe('template-deportivo-camarines.webp');
+
+        // 3. Unicidad SHA-256 ante fallbacks deportivos consecutivos con hashes previos saturados
+        const allSportsHashes = new Set(sportsPaths.map(p => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')));
+        const slugA = 'test-sport-unique-a-spec004';
+        const slugB = 'test-sport-unique-b-spec004';
+        const pathA = path.join(imagesDir, `${slugA}.webp`);
+        const pathB = path.join(imagesDir, `${slugB}.webp`);
+
+        try {
+            await coverModule.generateBlogCover(
+                { title: 'Multicancha escolar en RM', category: 'Recintos Deportivos', vertical: 'deportivo' },
+                slugA,
+                { apiKey: 'AIzaSy_FAKE_TEST_KEY', recentHashesOverride: allSportsHashes }
+            );
+            const hashA = crypto.createHash('sha256').update(fs.readFileSync(pathA)).digest('hex');
+
+            await coverModule.generateBlogCover(
+                { title: 'Multicancha condominio en RM', category: 'Recintos Deportivos', vertical: 'deportivo' },
+                slugB,
+                { apiKey: 'AIzaSy_FAKE_TEST_KEY', recentHashesOverride: new Set([...allSportsHashes, hashA]) }
+            );
+            const hashB = crypto.createHash('sha256').update(fs.readFileSync(pathB)).digest('hex');
+
+            expect(hashA).not.toBe(hashB);
+            expect(fs.statSync(pathA).size).toBeLessThan(100 * 1024);
+            expect(fs.statSync(pathB).size).toBeLessThan(100 * 1024);
+        } finally {
+            for (const p of [pathA, pathB]) {
+                if (fs.existsSync(p)) {
+                    try { fs.unlinkSync(p); } catch (e) {}
+                }
+            }
+        }
+    });
+
 });

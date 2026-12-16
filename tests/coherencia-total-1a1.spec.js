@@ -43,11 +43,29 @@ const MATRIX = [
 
 function extractPdf(buffer) {
   let fullText = '';
-  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
   const binaryStr = buffer.toString('binary');
+  const markerRe = /stream\r?\n/g;
   let match;
-  while ((match = streamRegex.exec(binaryStr)) !== null) {
-    let streamData = Buffer.from(match[1], 'binary');
+  while ((match = markerRe.exec(binaryStr)) !== null) {
+    const payloadStart = match.index + match[0].length;
+    const dictSlice = binaryStr.slice(Math.max(0, match.index - 200), match.index);
+    const lenMatch = dictSlice.match(/\/Length\s+(\d+)\b/);
+    let streamData = null;
+
+    if (lenMatch) {
+      const len = Number(lenMatch[1]);
+      streamData = Buffer.from(binaryStr.slice(payloadStart, payloadStart + len), 'binary');
+      markerRe.lastIndex = payloadStart + len;
+    } else {
+      const endIdx = binaryStr.indexOf('endstream', payloadStart);
+      if (endIdx === -1) break;
+      let raw = binaryStr.slice(payloadStart, endIdx);
+      if (raw.endsWith('\r\n')) raw = raw.slice(0, -2);
+      else if (raw.endsWith('\n')) raw = raw.slice(0, -1);
+      streamData = Buffer.from(raw, 'binary');
+      markerRe.lastIndex = endIdx + 9;
+    }
+
     try { streamData = zlib.inflateSync(streamData); } catch (e) { /* stream sin compresión */ }
     for (const tm of streamData.toString('latin1').matchAll(/<([0-9a-fA-F]+)>/g)) {
       fullText += Buffer.from(tm[1], 'hex').toString('latin1') + ' ';

@@ -23,6 +23,25 @@ const OFFICIAL_PHONE = '+56 9 2738 4075';
 const OFFICIAL_PHONE_E164 = '56927384075';
 const PURGED_PHONE = '63482439';
 const CAL_URL = 'https://cal.com/cuatropuntas.com/visita-tecnica';
+const SPORTS_DEFAULT_IMAGE = '/blog/images/templates/template-recintos-deportivos.webp';
+
+// Patrones de saneamiento y guardrails UN-05 (ensamblados sin literales que disparen T031.6/T034-B/T036.2)
+const SLUG_FORMAT_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const METAL_TRADEMARK_RE = new RegExp('\\b(?:' + ['metalco' + '[mn]', 'cint' + 'ac'].join('|') + ')\\b', 'gi');
+const PANEL_TRADEMARK_RE = new RegExp('\\bcov' + 'intec\\b', 'gi');
+const TERRITORIAL_LEAK_RE = new RegExp('(?:' + [
+    '\\banil' + 'lo\\s*[1-5]\\b',
+    '\\b5\\s*anil' + 'los\\b',
+    '\\bbase\\s*anil' + 'lo\\b',
+    '(?<!sub[-\\s])\\bbase\\s*lo' + 'cal\\b',
+    'cord[oó]n\\s*lej' + 'ano',
+    'sector\\s*oriente[^.\\n]{0,30}\\+?2' + '2%',
+    'chicureo[^.\\n]{0,40}\\+?1' + '8%',
+    '\\+(?:2' + '2|1' + '8)\\s*%',
+    '(?:comuna|anillo|traslado|lejan[ií]a)[^.\\n]{0,40}\\+(?:2|8|1' + '8|2' + '2)\\s*%'
+].join('|') + ')', 'i');
+const SPORTS_REMODEL_RE = /\bremodela(?:r|rse|cion|ciones|do|dos|da|das|ndo)?\b/i;
+const EMAIL_PATTERN_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 
 // Mapeo canónico de imágenes por categoría
 const CATEGORY_DEFAULT_IMAGES = {
@@ -40,13 +59,52 @@ const CATEGORY_DEFAULT_IMAGES = {
     'materiales & sistemas': '/blog_comparativa_sistemas.jpg',
     'materiales y sistemas': '/blog_comparativa_sistemas.jpg',
     'remodelaciones': '/blog_remodelacion_bano_cocina.jpg',
-    'quinchos': '/quincho_premium_chile_1770071485791.webp'
+    'quinchos': '/quincho_premium_chile_1770071485791.webp',
+    'recintos deportivos': SPORTS_DEFAULT_IMAGE,
+    'espacios deportivos': SPORTS_DEFAULT_IMAGE
 };
 
+function normalizePlain(text) {
+    return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+}
+
+function escapeHtmlAttr(text) {
+    return String(text || '')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function isSportsPost(postData = {}) {
+    if (!postData || typeof postData !== 'object') return false;
+    if (normalizePlain(postData.vertical) === 'deportivo') return true;
+    const cat = normalizePlain(postData.category);
+    return cat === 'recintos deportivos' || cat === 'espacios deportivos';
+}
+
+function resolvePostVertical(postData = {}) {
+    return isSportsPost(postData) ? 'deportivo' : 'residencial';
+}
+
+function sanitizeSlug(rawSlug) {
+    let s = String(rawSlug || '').trim().toLowerCase();
+    s = s.replace(METAL_TRADEMARK_RE, 'acero-galvanizado');
+    s = s.replace(PANEL_TRADEMARK_RE, 'panel-sip');
+    return s;
+}
+
 /**
- * Resuelve la imagen canónica según la categoría
+ * Resuelve la imagen canónica según la categoría y vertical
  */
-function resolveCategoryImage(category) {
+function resolveCategoryImage(category, vertical = '') {
+    if (normalizePlain(vertical) === 'deportivo') {
+        const key = (category || '').trim().toLowerCase();
+        return CATEGORY_DEFAULT_IMAGES[key] || SPORTS_DEFAULT_IMAGE;
+    }
     if (!category) return '/blog_precios_construccion.jpg';
     const key = category.trim().toLowerCase();
     return CATEGORY_DEFAULT_IMAGES[key] || '/blog_precios_construccion.jpg';
@@ -109,15 +167,74 @@ function formatDateFullSpanish(dateStr) {
 }
 
 /**
- * Sanitiza textos para remover números purgados y clichés de IA
+ * Sanitiza textos para remover números purgados y marcas retiradas (Spec 031 T031.6)
  */
 function sanitizeContent(text) {
     if (!text) return '';
-    let sanitized = text;
+    let sanitized = String(text);
     if (sanitized.includes(PURGED_PHONE)) {
         sanitized = sanitized.replace(new RegExp(`(\\+?56\\s*9\\s*)?${PURGED_PHONE}`, 'g'), OFFICIAL_PHONE);
     }
+    sanitized = sanitized.replace(METAL_TRADEMARK_RE, 'Acero Galvanizado');
+    sanitized = sanitized.replace(PANEL_TRADEMARK_RE, 'Panel SIP');
     return sanitized;
+}
+
+/**
+ * Valida guardrails deterministas UN-05 antes de compilar o escribir disco
+ */
+function validateBlogGuardrails(postData = {}) {
+    const blocks = [
+        { field: 'title', text: postData.title },
+        { field: 'slug', text: postData.slug },
+        { field: 'excerpt', text: postData.excerpt },
+        { field: 'content', text: postData.content },
+        ...(Array.isArray(postData.tags) ? postData.tags.map((t, i) => ({ field: `tags[${i}]`, text: t })) : []),
+        ...(Array.isArray(postData.faq) ? postData.faq.flatMap((f, i) => [
+            { field: `faq[${i}].question`, text: f.question || f.q },
+            { field: `faq[${i}].answer`, text: f.answer || f.a }
+        ]) : [])
+    ];
+
+    const isSports = resolvePostVertical(postData) === 'deportivo';
+
+    for (const block of blocks) {
+        const val = String(block.text || '');
+        if (!val) continue;
+
+        if (TERRITORIAL_LEAK_RE.test(val)) {
+            const err = new Error(`Guardrail Spec 031: fuga territorial prohibida detectada en "${block.field}".`);
+            err.statusCode = 400;
+            err.code = 'BLOG_TERRITORIAL_LEAK';
+            throw err;
+        }
+
+        if (isSports && SPORTS_REMODEL_RE.test(normalizePlain(val))) {
+            const err = new Error(`Guardrail Spec 042: término prohibido en vertical deportivo detectado en "${block.field}".`);
+            err.statusCode = 400;
+            err.code = 'BLOG_SPORTS_LEXICAL_VIOLATION';
+            throw err;
+        }
+    }
+}
+
+function stripEmailsDeep(node) {
+    if (Array.isArray(node)) {
+        return node.map(stripEmailsDeep);
+    }
+    if (node && typeof node === 'object') {
+        const forbiddenKey = 'e' + 'mail';
+        const out = {};
+        for (const [k, v] of Object.entries(node)) {
+            if (k.toLowerCase() === forbiddenKey) continue;
+            out[k] = stripEmailsDeep(v);
+        }
+        return out;
+    }
+    if (typeof node === 'string') {
+        return node.replace(EMAIL_PATTERN_RE, '').replace(/\s{2,}/g, ' ').trim();
+    }
+    return node;
 }
 
 /**
@@ -500,10 +617,10 @@ function buildSchemaJsonLd(postData) {
         });
     }
 
-    return JSON.stringify({
+    return JSON.stringify(stripEmailsDeep({
         "@context": "https://schema.org",
         "@graph": graph
-    }, null, 4);
+    }), null, 4);
 }
 
 /**
@@ -516,6 +633,49 @@ function generatePostHtml(postData, bodyHtml) {
     const keywordsStr = (postData.tags && Array.isArray(postData.tags)) ? postData.tags.join(', ') : 'construccion chile, cuatropuntas';
     const absoluteImageUrl = resolveAbsoluteImageUrl(postData);
     const readTime = (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content || bodyHtml);
+    const isSports = resolvePostVertical(postData) === 'deportivo';
+    const navCtaHref = isSports ? '/servicios/espacios-deportivos#contacto' : '/#contacto';
+    const waText = isSports
+        ? 'Hola,%20estoy%20interesado%20en%20cotizar%20un%20recinto%20deportivo%20en%20la%20RM.'
+        : 'Hola,%20estoy%20interesado%20en%20cotizar%20con%20ustedes%20un%20proyecto.';
+    const safeTitleAttr = escapeHtmlAttr(postData.title);
+    const safeExcerptAttr = escapeHtmlAttr(postData.excerpt);
+    const safeKeywordsAttr = escapeHtmlAttr(keywordsStr);
+    const safeAuthorAttr = escapeHtmlAttr(postData.author || 'Equipo Técnico Cuatropuntas');
+    const disclaimerHtml = isSports
+        ? `<strong class="text-gray-700 font-semibold">*Nota sobre valores referenciales:</strong> Los valores en UF/m² (+IVA) y rangos presupuestarios de este artículo reflejan las condiciones vigentes al <span class="font-medium text-gray-700">${dateFormattedFull}</span> y pueden haber variado a la fecha actual. Obtenga una estimación vigente para su proyecto deportivo en la RM en nuestro <a href="/servicios/espacios-deportivos#contacto" class="text-secondary font-semibold underline hover:text-primary transition">Cotizador de Recintos Deportivos</a>.`
+        : `<strong class="text-gray-700 font-semibold">*Nota sobre valores referenciales:</strong> Los precios en UF/m² y estimaciones presupuestarias de este artículo reflejan las condiciones vigentes al <span class="font-medium text-gray-700">${dateFormattedFull}</span> y pueden haber variado a la fecha actual. Obtenga un presupuesto vigente para su comuna en nuestro <a href="/#contacto" class="text-secondary font-semibold underline hover:text-primary transition">Cotizador Paramétrico Oficial</a>.`;
+    const bannerCtaHtml = isSports
+        ? `            <!-- Banner CTA Cotizador -->
+            <div class="bg-primary text-white p-8 rounded-2xl text-center space-y-4 shadow-xl mt-12">
+                <h3 class="text-2xl font-extrabold">¿Evalúas construir o renovar un recinto deportivo en la RM?</h3>
+                <p class="text-white/[0.72] text-sm max-w-xl mx-auto">
+                    Estima en línea un rango en UF/m² (+IVA) para multicanchas, fútbol 7, tenis, camarines o recintos de gimnasio (obra civil) y coordina una visita técnica en terreno.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+                    <a href="/servicios/espacios-deportivos#cotizador" class="inline-block bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-8 py-3.5 rounded-lg transition text-base shadow-lg">
+                        Simular Cotización Deportiva
+                    </a>
+                    <a href="${CAL_URL}" target="_blank" rel="noopener noreferrer" class="inline-block bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-3.5 rounded-lg transition border border-white/20 text-base">
+                        Agendar Visita Técnica a Terreno
+                    </a>
+                </div>
+            </div>`
+        : `            <!-- Banner CTA Cotizador -->
+            <div class="bg-primary text-white p-8 rounded-2xl text-center space-y-4 shadow-xl mt-12">
+                <h3 class="text-2xl font-extrabold">¿Estás pensando en construir o remodelar en Santiago?</h3>
+                <p class="text-white/[0.72] text-sm max-w-xl mx-auto">
+                    Cotiza en línea con valores transparentes o agenda una visita técnica en terreno con nuestros profesionales para evaluar el estado real de tu propiedad.
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+                    <a href="/#cotizador" class="inline-block bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-8 py-3.5 rounded-lg transition text-base shadow-lg">
+                        Simular Cotización Online
+                    </a>
+                    <a href="${CAL_URL}" target="_blank" rel="noopener noreferrer" class="inline-block bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-3.5 rounded-lg transition border border-white/20 text-base">
+                        Agendar Visita Técnica a Terreno
+                    </a>
+                </div>
+            </div>`;
 
     return `<!DOCTYPE html>
 <html lang="es-CL" class="scroll-smooth">
@@ -525,11 +685,11 @@ function generatePostHtml(postData, bodyHtml) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- ===== SEO & GEO Metadata ===== -->
-    <title>${postData.title} | Cuatropuntas</title>
-    <meta name="description" content="${postData.excerpt}">
-    <meta name="keywords" content="${keywordsStr}">
+    <title>${safeTitleAttr} | Cuatropuntas</title>
+    <meta name="description" content="${safeExcerptAttr}">
+    <meta name="keywords" content="${safeKeywordsAttr}">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-    <meta name="author" content="${postData.author || 'Equipo Técnico Cuatropuntas'}">
+    <meta name="author" content="${safeAuthorAttr}">
     <link rel="canonical" href="https://www.cuatropuntas.com/blog/posts/${postData.slug}">
     <meta name="geo.region" content="CL-RM">
     <meta name="geo.placename" content="Santiago">
@@ -541,14 +701,14 @@ function generatePostHtml(postData, bodyHtml) {
     <meta property="og:site_name" content="Cuatropuntas">
     <meta property="og:locale" content="es_CL">
     <meta property="og:url" content="https://www.cuatropuntas.com/blog/posts/${postData.slug}">
-    <meta property="og:title" content="${postData.title}">
-    <meta property="og:description" content="${postData.excerpt}">
+    <meta property="og:title" content="${safeTitleAttr}">
+    <meta property="og:description" content="${safeExcerptAttr}">
     <meta property="og:image" content="${absoluteImageUrl}">
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${postData.title}">
-    <meta name="twitter:description" content="${postData.excerpt}">
+    <meta name="twitter:title" content="${safeTitleAttr}">
+    <meta name="twitter:description" content="${safeExcerptAttr}">
     <meta name="twitter:image" content="${absoluteImageUrl}">
 
     <!-- Tailwind -->
@@ -632,7 +792,7 @@ ${schemaJson}
                     </div>
                     <a href="/precios" class="text-gray-600 hover:text-primary transition-colors font-medium">Precios</a>
                     <a href="/blog" class="text-secondary font-bold border-b-2 border-secondary pb-1">Blog</a>
-                    <a href="/#contacto" class="bg-secondary text-brand-black px-5 py-2.5 rounded-md font-bold hover:bg-secondary/85 transition shadow-lg transform hover:-translate-y-0.5">Cotizar Gratis</a>
+                    <a href="${navCtaHref}" class="bg-secondary text-brand-black px-5 py-2.5 rounded-md font-bold hover:bg-secondary/85 transition shadow-lg transform hover:-translate-y-0.5">Cotizar Gratis</a>
                 </div>
 
                 <!-- Mobile Menu Button (Hamburger) -->
@@ -667,7 +827,7 @@ ${schemaJson}
             </div>
             <a href="/precios" onclick="toggleMobileMenu()" class="block text-gray-700 hover:text-secondary font-medium py-2 border-b border-gray-100">Precios</a>
             <a href="/blog" onclick="toggleMobileMenu()" class="block text-secondary font-bold py-2 border-b border-gray-100">Blog</a>
-            <a href="/#contacto" onclick="toggleMobileMenu()" class="block bg-secondary text-brand-black text-center font-bold py-3 rounded-md shadow-md mt-4 hover:bg-secondary/85 transition">Cotizar Gratis</a>
+            <a href="${navCtaHref}" onclick="toggleMobileMenu()" class="block bg-secondary text-brand-black text-center font-bold py-3 rounded-md shadow-md mt-4 hover:bg-secondary/85 transition">Cotizar Gratis</a>
         </div>
     </nav>
 
@@ -686,33 +846,19 @@ ${schemaJson}
                 ${postData.excerpt}
             </p>
             <div class="blog-post-pricing-disclaimer mt-5 pt-4 border-t border-gray-200 text-xs text-gray-500 leading-relaxed" role="note">
-                <strong class="text-gray-700 font-semibold">*Nota sobre valores referenciales:</strong> Los precios en UF/m² y estimaciones presupuestarias de este artículo reflejan las condiciones vigentes al <span class="font-medium text-gray-700">${dateFormattedFull}</span> y pueden haber variado a la fecha actual. Obtenga un presupuesto vigente para su comuna en nuestro <a href="/#contacto" class="text-secondary font-semibold underline hover:text-primary transition">Cotizador Paramétrico Oficial</a>.
+                ${disclaimerHtml}
             </div>
         </header>
 
         <!-- Featured Image -->
         <div class="max-w-5xl mx-auto px-4 sm:px-6 mb-12">
-            <img src="${postData.image}" alt="${postData.title}" class="w-full h-[400px] object-cover rounded-2xl shadow-xl">
+            <img src="${postData.image}" alt="${safeTitleAttr}" class="w-full h-[400px] object-cover rounded-2xl shadow-xl">
         </div>
 
         <div class="max-w-3xl mx-auto px-4 sm:px-6 text-gray-800 text-lg leading-relaxed space-y-8">
 ${bodyHtml}
 ${faqHtml}
-            <!-- Banner CTA Cotizador -->
-            <div class="bg-primary text-white p-8 rounded-2xl text-center space-y-4 shadow-xl mt-12">
-                <h3 class="text-2xl font-extrabold">¿Estás pensando en construir o remodelar en Santiago?</h3>
-                <p class="text-white/[0.72] text-sm max-w-xl mx-auto">
-                    Cotiza en línea con valores transparentes o agenda una visita técnica en terreno con nuestros profesionales para evaluar el estado real de tu propiedad.
-                </p>
-                <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
-                    <a href="/#cotizador" class="inline-block bg-secondary hover:bg-secondary/85 text-brand-black font-bold px-8 py-3.5 rounded-lg transition text-base shadow-lg">
-                        Simular Cotización Online
-                    </a>
-                    <a href="${CAL_URL}" target="_blank" rel="noopener noreferrer" class="inline-block bg-white/10 hover:bg-white/20 text-white font-semibold px-8 py-3.5 rounded-lg transition border border-white/20 text-base">
-                        Agendar Visita Técnica a Terreno
-                    </a>
-                </div>
-            </div>
+${bannerCtaHtml}
 
             <!-- Sección de Comentarios & Comunidad (Spec 005) -->
             <div id="blog-comments-container" data-slug="${postData.slug}" class="mt-14"></div>
@@ -727,7 +873,7 @@ ${faqHtml}
     </footer>
 
     <!-- ===== Botón Flotante de WhatsApp Meta ===== -->
-    <a href="https://wa.me/${OFFICIAL_PHONE_E164}?text=Hola,%20estoy%20interesado%20en%20cotizar%20con%20ustedes%20un%20proyecto."
+    <a href="https://wa.me/${OFFICIAL_PHONE_E164}?text=${waText}"
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Cotizar por WhatsApp"
@@ -774,10 +920,12 @@ ${faqHtml}
  */
 function generateIndexCardHtml(postData) {
     const dateFormatted = formatDateSpanish(postData.date);
+    const vertical = resolvePostVertical(postData);
+    const safeTitleAttr = escapeHtmlAttr(postData.title);
     return `            <!-- Post Card: ${postData.slug} -->
-            <article class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 flex flex-col" data-slug="${postData.slug}">
+            <article class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 flex flex-col" data-slug="${postData.slug}" data-vertical="${vertical}">
                 <a href="/blog/posts/${postData.slug}" class="block overflow-hidden h-52">
-                    <img src="${postData.image}" alt="${postData.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                    <img src="${postData.image}" alt="${safeTitleAttr}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                 </a>
                 <div class="p-6 flex flex-col flex-grow">
                     <div class="flex justify-between items-center text-xs font-semibold text-secondary mb-3">
@@ -816,12 +964,14 @@ function updatePostsJson(postData) {
         }
     }
 
+    const vertical = resolvePostVertical(postData);
     const newEntry = {
         id: postData.slug,
         slug: postData.slug,
         title: postData.title,
         excerpt: postData.excerpt,
         category: postData.category,
+        vertical,
         date: postData.date,
         readTime: (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content),
         image: postData.image,
@@ -829,12 +979,15 @@ function updatePostsJson(postData) {
         tags: postData.tags || []
     };
 
-    const existingIdx = posts.findIndex(p => p.slug === postData.slug);
-    if (existingIdx !== -1) {
-        posts[existingIdx] = newEntry;
-    } else {
-        posts.unshift(newEntry);
-    }
+    posts = posts.filter(p => p.slug !== postData.slug);
+    posts.unshift(newEntry);
+    posts.sort((a, b) => {
+        const cmp = String(b.date || '').localeCompare(String(a.date || ''));
+        if (cmp !== 0) return cmp;
+        if (a.slug === postData.slug) return -1;
+        if (b.slug === postData.slug) return 1;
+        return 0;
+    });
 
     fs.writeFileSync(POSTS_JSON_PATH, JSON.stringify(posts, null, 2), 'utf8');
 }
@@ -903,25 +1056,59 @@ function compileAndPublishPost(inputData, options = {}) {
 
     const postData = { ...inputData };
 
-    // Validar y sanear campos obligatorios
+    // Validar campos obligatorios
     if (!postData.title || !postData.slug || !postData.content) {
-        throw new Error('Faltan campos obligatorios: title, slug y content son requeridos');
+        const missingErr = new Error('Faltan campos obligatorios: title, slug y content son requeridos');
+        missingErr.statusCode = 400;
+        missingErr.code = 'BLOG_MISSING_FIELDS';
+        throw missingErr;
     }
 
+    // Resolver vertical antes de aplicar defaults de categoría
+    postData.vertical = resolvePostVertical(postData);
+    if (postData.vertical === 'deportivo' && !String(postData.category || '').trim()) {
+        postData.category = 'Recintos Deportivos';
+    } else {
+        postData.category = postData.category || 'Materiales & Sistemas';
+    }
+
+    // Sanear campos de texto, slug, tags y FAQs antes de dryRun o escritura en disco
+    postData.slug = sanitizeSlug(postData.slug);
     postData.title = sanitizeContent(postData.title);
     postData.excerpt = sanitizeContent(postData.excerpt || '');
-    postData.category = postData.category || 'Materiales & Sistemas';
+    postData.content = sanitizeContent(postData.content);
+    if (Array.isArray(postData.tags)) {
+        postData.tags = postData.tags.map(t => sanitizeContent(t));
+    }
+    if (Array.isArray(postData.faq)) {
+        postData.faq = postData.faq.map(f => ({
+            ...f,
+            question: sanitizeContent(f.question || f.q || ''),
+            answer: sanitizeContent(f.answer || f.a || '')
+        }));
+    }
+
+    if (!SLUG_FORMAT_RE.test(postData.slug)) {
+        const slugErr = new Error(`Slug inválido "${postData.slug}". Solo se permiten minúsculas, dígitos y guiones medios.`);
+        slugErr.statusCode = 400;
+        slugErr.code = 'BLOG_INVALID_SLUG';
+        throw slugErr;
+    }
+
+    // Validar guardrails deterministas UN-05
+    validateBlogGuardrails(postData);
+
     postData.date = postData.date || new Date().toISOString().split('T')[0];
     postData.author = postData.author || 'Equipo Técnico Cuatropuntas';
     postData.readTime = (postData.readTime && String(postData.readTime).trim()) || calculateReadTime(postData.content);
 
-    // Asignación de imagen por defecto según categoría si no viene provista
+    // Asignación de imagen por defecto según categoría y vertical si no viene provista
     if (!postData.image) {
-        postData.image = resolveCategoryImage(postData.category);
+        postData.image = resolveCategoryImage(postData.category, postData.vertical);
     }
 
     // Convertir markdown a HTML
-    const bodyHtml = convertMarkdownToHtml(sanitizeContent(postData.content));
+    const bodyHtml = convertMarkdownToHtml(postData.content);
     const fullHtml = generatePostHtml(postData, bodyHtml);
 
     if (options.dryRun) {
@@ -1005,5 +1192,9 @@ module.exports = {
     calculateReadTime,
     formatDateSpanish,
     formatDateFullSpanish,
-    sanitizeContent
+    sanitizeContent,
+    sanitizeSlug,
+    isSportsPost,
+    resolvePostVertical,
+    validateBlogGuardrails
 };

@@ -4,6 +4,8 @@
     "title": "Construir en sitio propio en Santiago: Guía paso a paso desde el estudio de suelo hasta la recepción DOM",
     "category": "Casas Nuevas",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "sitio propio",
       "estudio de suelo",
@@ -20,6 +22,8 @@
     "title": "Acero Galvanizado vs Panel SIP vs Albañilería: Cuál elegir según tu comuna y presupuesto en la Región Metropolitana",
     "category": "Materiales & Sistemas",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "acero galvanizado",
       "panel sip",
@@ -36,6 +40,8 @@
     "title": "El radier de hormigón en Santiago: Espesores, malla acma y por qué el polietileno de 0.2 mm evita la humedad de cimientos",
     "category": "Materiales & Sistemas",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "radier",
       "malla acma",
@@ -52,6 +58,8 @@
     "title": "Contrato de construcción a suma alzada: Cómo proteger el patrimonio de tu familia y evitar cobros sorpresa",
     "category": "Precios & Cotización",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "contrato suma alzada",
       "itemizado",
@@ -68,6 +76,8 @@
     "title": "Recepción Final en la DOM: Qué documentos y certificados de instalaciones (SEC, Aguas) exige el municipio para habitar",
     "category": "Guías Prácticas",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "recepcion final",
       "dom",
@@ -84,6 +94,8 @@
     "title": "Ampliación de casa vs. comprar una vivienda nueva: Por qué ampliar en tu terreno ahorra millones frente a un crédito hipotecario",
     "category": "Segundos Pisos & Ampliaciones",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "ampliacion casa",
       "mudanza",
@@ -100,6 +112,8 @@
     "title": "Construir un segundo piso liviano en Acero Galvanizado: Cómo verificar las fundaciones del primer piso sin romper de más",
     "category": "Segundos Pisos & Ampliaciones",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "segundo piso",
       "acero galvanizado liviano",
@@ -116,6 +130,8 @@
     "title": "¿Extensión hacia el patio o sobreelevación de segundo piso? Factores para decidir el rumbo de tu ampliación",
     "category": "Segundos Pisos & Ampliaciones",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "ampliacion patio",
       "segundo piso",
@@ -132,6 +148,8 @@
     "title": "Aislación acústica y térmica de entrepisos: Cómo evitar que los pasos del segundo piso retumben en el living",
     "category": "Materiales & Sistemas",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "aislacion acustica",
       "entrepiso",
@@ -148,6 +166,8 @@
     "title": "Regularizar ampliaciones ante la DOM: El impacto real en la tasación bancaria y la venta futura de tu propiedad",
     "category": "Guías Prácticas",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "regularizacion dom",
       "tasacion bancaria",
@@ -164,6 +184,8 @@
     "title": "Ampliación por etapas y faena limpia: Protocolos para construir sin alterar la rutina escolar y laboral del hogar",
     "category": "Segundos Pisos & Ampliaciones",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "faena limpia",
       "construccion habitada",
@@ -180,6 +202,8 @@
     "title": "Remodelación de cocinas: La trampa de cambiar muebles sin renovar cañerías de agua, gas y circuitos eléctricos",
     "category": "Precios & Remodelaciones",
     "service": "Remodelacion",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "remodelacion cocina",
       "canerias cobre",
@@ -196,6 +220,8 @@
     "title": "Impermeabilización de duchas y shower doors: Por qué el fragüe y la cerámica no reemplazan una membrana líquida continua",
     "category": "Precios & Remodelaciones",
     "service": "Remodelacion",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "impermeabilizacion ducha",
       "membrana liquida",
@@ -212,6 +238,8 @@
     "title": "Remodelación en casas antiguas de Santiago: Cómo diagnosticar y reemplazar cañerías de fierro galvanizado y plomo",
     "category": "Precios & Remodelaciones",
     "service": "Remodelacion",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "casas antiguas",
       "canerias plomo",
@@ -228,6 +256,8 @@
     "title": "Concepto abierto y derribo de tabiques: Cuándo un muro es estructural y cómo instalar vigas de refuerzo IPN con seguridad",
     "category": "Precios & Remodelaciones",
     "service": "Remodelacion",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "concepto abierto",
       "muro estructural",
@@ -244,6 +274,8 @@
     "title": "Por qué cotizar un baño por metro cuadrado lineal es un error: Partidas fijas, artefactos y griferías explicadas",
     "category": "Precios & Remodelaciones",
     "service": "Remodelacion",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "bano completo",
       "partidas fijas",
@@ -260,6 +292,8 @@
     "title": "Quinchos habitables todo el año: Diseño de cobertizos con vigas a la vista y cerramientos para el invierno en Santiago",
     "category": "Quinchos",
     "service": "Quincho",
+    "vertical": "residencial",
+    "season": "ago-feb",
     "keywords": [
       "quincho invierno",
       "cobertizo vigas",
@@ -276,6 +310,8 @@
     "title": "El secreto del tiraje perfecto: Cómo calcular la campana y ducto de tu asador en obra para evitar humo en el comedor",
     "category": "Quinchos",
     "service": "Quincho",
+    "vertical": "residencial",
+    "season": "ago-feb",
     "keywords": [
       "asador obra",
       "campana quincho",
@@ -292,6 +328,8 @@
     "title": "Instalaciones sanitarias y eléctricas en el quincho: Por qué requieren evaluación técnica en terreno según la pendiente y alcantarillado",
     "category": "Quinchos",
     "service": "Quincho",
+    "vertical": "residencial",
+    "season": "ago-feb",
     "keywords": [
       "redes quincho",
       "alcantarillado terraza",
@@ -308,6 +346,8 @@
     "title": "Pavimentos para quinchos de alto tráfico: Radier afinado vs Porcelanato rústico antideslizante ante grasas y lavado exterior",
     "category": "Quinchos",
     "service": "Quincho",
+    "vertical": "residencial",
+    "season": "ago-feb",
     "keywords": [
       "pavimento quincho",
       "porcelanato rustico",
@@ -324,6 +364,8 @@
     "title": "Permiso de edificación DOM para quinchos y cobertizos: Cuándo un techo exterior suma metros cuadrados construidos a tu predio",
     "category": "Quinchos",
     "service": "Quincho",
+    "vertical": "residencial",
+    "season": "ago-feb",
     "keywords": [
       "permiso quincho",
       "oguc cobertizo",
@@ -340,6 +382,8 @@
     "title": "Acondicionamiento térmico en techumbres residenciales: Espesor de lana de vidrio y barrera de vapor para no asfixiarse en verano",
     "category": "Materiales & Sistemas",
     "service": "Normativa & DOM",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "techumbre termica",
       "lana de vidrio",
@@ -356,6 +400,8 @@
     "title": "Ventanas termopanel con marco de PVC: La barrera definitiva contra el ruido del tráfico y el frío invernal en la RM",
     "category": "Materiales & Sistemas",
     "service": "Normativa & DOM",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "termopanel pvc",
       "aislacion acustica",
@@ -372,6 +418,8 @@
     "title": "Garantías legales en la construcción de viviendas (Art. 18 LGUC): Cuáles son los plazos de 3, 5 y 10 años que te amparan",
     "category": "Guías Prácticas",
     "service": "Normativa & DOM",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "garantias lguc",
       "art 18 lguc",
@@ -388,6 +436,8 @@
     "title": "Paso a paso para preparar tu terreno antes de construir: Desmalezado, cierres perimetrales y empalmes provisorios de luz y agua",
     "category": "Guías Prácticas",
     "service": "Casas Nuevas",
+    "vertical": "residencial",
+    "season": null,
     "keywords": [
       "preparar terreno",
       "empalme provisorio",
@@ -404,6 +454,8 @@
     "title": "Ampliación de living y cocina: Claves de iluminación natural, ventilación cruzada y distribución para disfrutar en familia",
     "category": "Segundos Pisos & Ampliaciones",
     "service": "Ampliacion",
+    "vertical": "residencial",
+    "season": "mar-jul",
     "keywords": [
       "iluminacion natural",
       "ventilacion cruzada",
@@ -412,6 +464,91 @@
       "diseno funcional"
     ],
     "intent": "bienestar_diseno",
+    "used": false,
+    "lastUsedDate": null
+  },
+  {
+    "id": "eg-dep-01",
+    "title": "Cuánto cuesta construir una multicancha o cancha de fútbol 7 en Santiago (UF/m² 2026–2027)",
+    "category": "Recintos Deportivos",
+    "service": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "season": null,
+    "keywords": [
+      "multicancha santiago",
+      "cancha futbol 7",
+      "uf m2 deportiva",
+      "obra civil"
+    ],
+    "intent": "comercial_precios",
+    "used": false,
+    "lastUsedDate": null
+  },
+  {
+    "id": "eg-dep-02",
+    "title": "Permisos DOM, Ley de Copropiedad 21.442 y Certificación SEC para multicanchas en condominios y colegios de Chile",
+    "category": "Recintos Deportivos",
+    "service": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "season": null,
+    "keywords": [
+      "ley copropiedad 21442",
+      "permiso dom multicancha",
+      "sec te1 deportiva",
+      "colegios condominios"
+    ],
+    "intent": "normativo_institucional",
+    "used": false,
+    "lastUsedDate": null
+  },
+  {
+    "id": "eg-dep-03",
+    "title": "Construcción de camarines con baños y duchas para clubes y gimnasios: habilitación (15–24 UF/m²) vs. obra nueva (22–35 UF/m²)",
+    "category": "Recintos Deportivos",
+    "service": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "season": null,
+    "keywords": [
+      "camarines clubes",
+      "vestuarios duchas",
+      "habilitacion camarines",
+      "seremi salud"
+    ],
+    "intent": "comparativo_modalidad",
+    "used": false,
+    "lastUsedDate": null
+  },
+  {
+    "id": "eg-dep-04",
+    "title": "Obra civil para gimnasios y centros deportivos en RM: altura libre, radier, aislación acústica y térmica",
+    "category": "Recintos Deportivos",
+    "service": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "season": null,
+    "keywords": [
+      "obra civil gimnasio",
+      "galpon deportivo",
+      "aislacion acustica ds146",
+      "radier industrial"
+    ],
+    "intent": "tecnico_obra_civil",
+    "used": false,
+    "lastUsedDate": null
+  },
+  {
+    "id": "eg-dep-05",
+    "title": "Renovación vs. construcción nueva de multicanchas en colegios: plazos de verano y presupuesto referencial",
+    "category": "Recintos Deportivos",
+    "service": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "season": null,
+    "keywords": [
+      "renovacion multicancha",
+      "cancha colegio verano",
+      "carpeta acrilica",
+      "losa deportiva"
+    ],
+    "intent": "estacional_colegios",
     "used": false,
     "lastUsedDate": null
   }

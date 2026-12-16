@@ -75,10 +75,17 @@ module.exports = async function handler(req, res) {
             success: true,
             slug: result.slug,
             url: result.url,
+            vertical: result.postData.vertical,
             message: 'Artículo publicado y catálogos sincronizados con éxito.'
         });
 
     } catch (error) {
+        if (error && error.statusCode === 400) {
+            return res.status(400).json({
+                error: error.message,
+                code: error.code || 'VALIDATION_ERROR'
+            });
+        }
         console.error('Error en api/blog-publish:', error);
         return res.status(500).json({
             error: `Error interno al procesar publicación: ${error.message}`

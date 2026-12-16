@@ -138,7 +138,7 @@ test.describe('Spec 006 & Spec 025: AI Agent Readiness & Discovery Tests', () =>
 
     // 2. Blog Index
     const blogMd = runMd({ page: 'blog' });
-    expect(blogMd.out).toContain('# Blog Técnico de Construcción y Arquitectura Residencial en Chile');
+    expect(blogMd.out).toContain('# Blog Técnico de Construcción, Arquitectura y Recintos Deportivos en Chile');
     expect(blogMd.out).toContain('Artículos Técnicos Publicados');
     expect(blogMd.out).toContain('seguimos-construyendo-casas-como-hace-30-anos');
 

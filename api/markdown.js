@@ -2,6 +2,7 @@
 // Constructora Cuatropuntas SpA - SSOT Matrix Compliant
 const fs = require('fs');
 const path = require('path');
+const { isSportsPost } = require('../scripts/publish-blog');
 
 function getBlogPosts() {
   try {
@@ -130,6 +131,17 @@ module.exports = (req, res) => {
         fullBody = extracted.bodyText ? `${extracted.bodyText}${extracted.faqSection}` : '';
       }
 
+      const isSports = isSportsPost(foundPost);
+      const relatedLinksBlock = isSports
+        ? `- **Cotizador Deportivo Oficial:** https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador
+- **Agendamiento Visita a Terreno:** https://cal.com/cuatropuntas.com/visita-tecnica
+- **WhatsApp Captura:** +56 9 2738 4075 (https://wa.me/56927384075)
+- **Sitio Web Oficial:** https://www.cuatropuntas.com/ (Espacios Deportivos: https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador)`
+        : `- **Cotizador Oficial Preliminar:** https://www.cuatropuntas.com/#cotizador
+- **Agendamiento Visita a Terreno:** https://cal.com/cuatropuntas.com/visita-tecnica
+- **WhatsApp Captura:** +56 9 2738 4075 (https://wa.me/56927384075)
+- **Sitio Web Oficial:** https://www.cuatropuntas.com/ (Guías DOM: https://www.cuatropuntas.com/#guias-dom · Cotizador: https://www.cuatropuntas.com/#contacto)`;
+
       markdown = `# ${foundPost.title}
 
 > **Publicado por:** ${foundPost.author} | **Fecha:** ${foundPost.date} | **Categoría:** ${foundPost.category} | **Tiempo estimado:** ${foundPost.readTime}
@@ -145,10 +157,7 @@ https://www.cuatropuntas.com/blog/posts/${foundPost.slug}`}
 ---
 
 ## Servicios Relacionados y Contacto
-- **Cotizador Oficial Preliminar:** https://www.cuatropuntas.com/#cotizador
-- **Agendamiento Visita a Terreno:** https://cal.com/cuatropuntas.com/visita-tecnica
-- **WhatsApp Captura:** +56 9 2738 4075 (https://wa.me/56927384075)
-- **Sitio Web Oficial:** https://www.cuatropuntas.com/ (Guías DOM: https://www.cuatropuntas.com/#guias-dom · Cotizador: https://www.cuatropuntas.com/#contacto)
+${relatedLinksBlock}
 `;
     }
   }
@@ -156,15 +165,16 @@ https://www.cuatropuntas.com/blog/posts/${foundPost.slug}`}
   // 2. ÍNDICE PRINCIPAL DEL BLOG
   if (!markdown && (page === 'blog' || page.includes('blog'))) {
     const posts = getBlogPosts();
-    markdown = `# Blog Técnico de Construcción y Arquitectura Residencial en Chile
+    markdown = `# Blog Técnico de Construcción, Arquitectura y Recintos Deportivos en Chile
 **Constructora Cuatropuntas SpA** | Santiago, Chile | https://www.cuatropuntas.com/blog
 
-Publicaciones especializadas sobre sistemas constructivos modernos (Acero Galvanizado, Paneles SIP, Hormigón Celular, Albañilería), reglamentación térmica OGUC Zona 3 RM, tramitación de permisos de edificación en la DOM y subsidios estatales MINVU.
+Publicaciones especializadas sobre sistemas constructivos residenciales modernos (Acero Galvanizado, Paneles SIP, Hormigón Celular, Albañilería), reglamentación térmica OGUC Zona 3 RM, tramitación de permisos de edificación en la DOM, subsidios estatales MINVU e infraestructura para recintos deportivos (multicanchas, fútbol 7, tenis, camarines y gimnasios obra civil).
 
 ## Categorías Temáticas
 1. **Materiales & Sistemas Constructivos:** Comparativas de costo, velocidad y aislamiento térmico entre Acero Galvanizado (Steel Frame), SIP, hormigón celular y albañilería tradicional.
 2. **Guías Prácticas y Costos:** Criterios de cubicación, partidas críticas de obra, preparación de terreno y contratos a suma alzada.
 3. **Normativas y Permisos DOM:** Exigencias para ampliaciones, regularización de segundos pisos y carpetas técnicas de arquitectura y cálculo para recepción final.
+4. **Recintos Deportivos (Obra Civil y Canchas):** Costos en UF/m² (+IVA) de Obra Nueva y Renovación / Habilitación para multicanchas, fútbol 7 / futsal, tenis, camarines y recintos de gimnasio solo obra civil.
 
 ## Artículos Técnicos Publicados (${posts.length} artículos)
 
@@ -177,7 +187,8 @@ ${posts.map((p, idx) => `### ${idx + 1}. [${p.title}](https://www.cuatropuntas.c
 ---
 
 ## Canales Oficiales y Asesoría Técnica
-- **Cotizador Oficial Web:** https://www.cuatropuntas.com/#cotizador
+- **Cotizador Oficial Web (Residencial):** https://www.cuatropuntas.com/#cotizador
+- **Cotizador Recintos Deportivos:** https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador
 - **Agendar Visita Técnica en Terreno:** https://cal.com/cuatropuntas.com/visita-tecnica
 - **WhatsApp Oficial:** +56 9 2738 4075 (https://wa.me/56927384075)
 - **Índice de Skills para Agentes:** https://www.cuatropuntas.com/.well-known/agent-skills/index.json

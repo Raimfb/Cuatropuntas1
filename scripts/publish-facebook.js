@@ -9,6 +9,7 @@ try { require('dotenv').config(); } catch (_) {}
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { isSportsPost } = require('./publish-blog');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const POSTS_JSON_PATH = path.join(ROOT_DIR, 'public', 'blog', 'posts.json');
@@ -65,8 +66,11 @@ function buildSocialCopy(post) {
 
     // 1-2 líneas intrigantes y llamado directo a la web
     const hook = post.excerpt ? `${post.excerpt.split('.')[0]}.` : headline;
+    const hashtags = isSportsPost(post)
+        ? '#RecintosDeportivos #MulticanchasChile #Cuatropuntas #InfraestructuraDeportiva'
+        : '#ConstruccionSantiago #Cuatropuntas #ArquitecturaChile #PreciosConstruccion';
 
-    return `${headline}\n\n${hook}\n\nLee la guía técnica completa y revisa costos en nuestro sitio web:\n👉 ${canonicalUrl}\n\n📲 Asesoría directa al WhatsApp: ${OFFICIAL_PHONE}\n\n#ConstruccionSantiago #Cuatropuntas #ArquitecturaChile #PreciosConstruccion`;
+    return `${headline}\n\n${hook}\n\nLee la guía técnica completa y revisa costos en nuestro sitio web:\n👉 ${canonicalUrl}\n\n📲 Asesoría directa al WhatsApp: ${OFFICIAL_PHONE}\n\n${hashtags}`;
 }
 
 /**

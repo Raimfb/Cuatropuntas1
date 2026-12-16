@@ -15,6 +15,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync, spawnSync } = require('child_process');
+const { isSportsPost } = require('./publish-blog');
+const { isSportsQuery } = require('../lib/knowledge-retriever');
 try { require('dotenv').config(); } catch (e) {}
 
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -23,7 +25,23 @@ const IMAGES_DIR = path.join(PUBLIC_DIR, 'blog', 'images');
 const TEMPLATES_DIR = path.join(IMAGES_DIR, 'templates');
 const POSTS_JSON_PATH = path.join(PUBLIC_DIR, 'blog', 'posts.json');
 
-// Catálogo base de assets limpios de contingencia por categoría (WebP nativo < 90 KB)
+const SPORTS_TEMPLATE_NAMES = [
+    'template-recintos-deportivos.webp',
+    'template-deportivo-futbol7.webp',
+    'template-deportivo-tenis.webp',
+    'template-deportivo-camarines.webp',
+    'template-deportivo-gimnasio.webp'
+];
+const SPORTS_TEMPLATE_SET = new Set(SPORTS_TEMPLATE_NAMES);
+const SPORTS_TEMPLATE_FILES = {
+    multicancha: path.join(TEMPLATES_DIR, 'template-recintos-deportivos.webp'),
+    futbol7: path.join(TEMPLATES_DIR, 'template-deportivo-futbol7.webp'),
+    tenis: path.join(TEMPLATES_DIR, 'template-deportivo-tenis.webp'),
+    camarines: path.join(TEMPLATES_DIR, 'template-deportivo-camarines.webp'),
+    gimnasio: path.join(TEMPLATES_DIR, 'template-deportivo-gimnasio.webp')
+};
+
+// Catálogo base de assets limpios de contingencia por categoría (WebP nativo < 100 KB)
 const FALLBACK_CATEGORY_ASSETS = {
     'casas-nuevas': path.join(TEMPLATES_DIR, 'template-casas-nuevas.webp'),
     'casas nuevas': path.join(TEMPLATES_DIR, 'template-casas-nuevas.webp'),
@@ -41,8 +59,33 @@ const FALLBACK_CATEGORY_ASSETS = {
     'precios & cotizacion': path.join(TEMPLATES_DIR, 'template-casas-nuevas.webp'),
     'precios & remodelaciones': path.join(TEMPLATES_DIR, 'template-remodelaciones.webp'),
     'quinchos': path.join(TEMPLATES_DIR, 'template-quinchos.webp'),
+    'recintos deportivos': SPORTS_TEMPLATE_FILES.multicancha,
+    'espacios deportivos': SPORTS_TEMPLATE_FILES.multicancha,
     'default': path.join(TEMPLATES_DIR, 'template-default.webp')
 };
+
+function normalizeText(text = '') {
+    return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+}
+
+function isSportsTopicTitle(title = '') {
+    const norm = normalizeText(title);
+    if (!norm) return false;
+    return isSportsQuery(norm) || /\b(camarin|camarines|espacios?\s+deportivos?|recintos?\s+deportivos?)\b/i.test(norm);
+}
+
+function isSportsTopic(topicData = {}) {
+    if (!topicData || typeof topicData !== 'object') return false;
+    const vert = normalizeText(topicData.vertical || '');
+    if (vert === 'deportivo') return true;
+    if (vert === 'residencial' && !isSportsPost(topicData)) return false;
+    const slugWords = String(topicData.slug || '').replace(/-/g, ' ');
+    return isSportsPost(topicData) || isSportsTopicTitle(topicData.title || '') || isSportsTopicTitle(slugWords);
+}
 
 function getFileSha256(filePath) {
     if (!filePath || !fs.existsSync(filePath)) return null;
@@ -75,8 +118,30 @@ function getRecentPostCoverHashes(limit = 6) {
 function buildVisualPrompt(topicData = {}) {
     const title = (topicData.title || '').toLowerCase();
     const category = (topicData.category || '').toLowerCase();
+    const baseNegative = `luxury mansion, mega villa, swimming pool, futuristic, skyscraper, high rise, people, humans, faces, silhouettes, typography, text, watermark, signature, logo, low resolution, 3d cartoon render, blur, distorted, surreal, miniature model`;
 
-    // Detección de materialidad contextual chilena
+    // Prioridad absoluta: detección deportiva antes que reglas residenciales (baño, remodel, acero, albañilería)
+    if (isSportsTopic(topicData)) {
+        const titleNorm = normalizeText(`${topicData.title || ''} ${topicData.slug || ''}`);
+        let sportsScene = 'regulation multi-sport outdoor acrylic concrete court with basketball hoops, futsal goals, crisp painted court lines and perimeter fencing';
+        let extraNegative = '';
+
+        if (/\b(camarin|camarines|vestuario|vestuarios|ducha|duchas)\b/.test(titleNorm)) {
+            sportsScene = 'contemporary institutional sports locker room building exterior and wet area architecture with clean ventilation, ceramic tile finish and steel roof';
+        } else if (/\b(gimnasio|gimnasios|galpon|galpones|nave)\b/.test(titleNorm)) {
+            sportsScene = 'empty structural galvanized steel sports hall and insulated sandwich panel gymnasium building interior and exterior, polished concrete slab floor, high clear span ceiling, zero exercise equipment';
+            extraNegative = ', gym machines, treadmills, dumbbells, weight racks, fitness equipment';
+        } else if (/\b(futbol|futsal|pasto\s+sintetico)\b/.test(titleNorm)) {
+            sportsScene = 'outdoor 7-a-side synthetic turf football sports pitch (50mm grass with rubber infill), galvanized steel perimeter netting and LED floodlights';
+        } else if (/\b(tenis|arcilla)\b/.test(titleNorm)) {
+            sportsScene = 'regulation outdoor acrylic or clay tennis court with clean court markings, official net posts and perimeter fencing';
+        }
+
+        const prompt = `Architectural photography of a contemporary sports facility project in Santiago, Chile: ${sportsScene}. Clear blue sky with Andean mountain foothills in soft natural morning sunlight. Editorial architectural magazine quality, 8k resolution, photorealistic real-world construction view.`;
+        return { prompt, negativePrompt: `${baseNegative}${extraNegative}` };
+    }
+
+    // Detección de materialidad contextual chilena (residencial)
     let materialFocus = "perfiles de acero galvanizado estructural y losa de hormigón armado (radier)";
     if (title.includes('sip') || title.includes('panel')) {
         materialFocus = "paneles SIP estructurales con alma aislante de alta densidad y ventanales termopanel herméticos";
@@ -94,10 +159,7 @@ function buildVisualPrompt(topicData = {}) {
 
     const prompt = `Architectural photography of a contemporary residential single-family house in Santiago, Chile. Built with ${materialFocus}, large double-glazed hermetic windows (termopanel), clean geometry, flat or low-pitch roof, concrete foundation. Clear blue sky with Andean mountain foothills in soft natural morning sunlight. Editorial architectural magazine quality, 8k resolution, photorealistic exterior view of a realistic Chilean suburban home.`;
 
-    // Negative prompt estricto según EARS-012-02 (evitando mansiones de lujo o renders irreales)
-    const negativePrompt = `luxury mansion, mega villa, swimming pool, futuristic, skyscraper, high rise, people, humans, faces, silhouettes, typography, text, watermark, signature, logo, low resolution, 3d cartoon render, blur, distorted, surreal, miniature model`;
-
-    return { prompt, negativePrompt };
+    return { prompt, negativePrompt: baseNegative };
 }
 
 /**
@@ -152,6 +214,13 @@ async function processImageToWebp(inputBufferOrPath, targetPath, options = {}) {
     let success = false;
     let lastError = null;
 
+    const overrideQ = Number.isInteger(options.qualityOverride) && options.qualityOverride >= 30 && options.qualityOverride <= 90
+        ? options.qualityOverride
+        : null;
+    const pyQualities = overrideQ
+        ? [overrideQ, ...[80, 72, 65, 55, 45, 38, 30].filter(q => q < overrideQ)]
+        : [80, 72, 65, 55, 45, 38, 30];
+
     // 1. Intento A: Python Pillow (disponible en entorno local Windows o runners con Pillow)
     const pythonBin = !options.forceNoExternalTools ? (findExecutable('python') || findExecutable('python3')) : null;
     if (pythonBin) {
@@ -187,7 +256,7 @@ else:
 img = img.resize((tw, th), Image.Resampling.LANCZOS)
 
 # Bucle dinámico de compresión (< 100 KB)
-for q in [80, 72, 65, 55, 45, 38, 30]:
+for q in ${JSON.stringify(pyQualities)}:
     img.save(out_path, 'WEBP', quality=q, method=6)
     if os.path.getsize(out_path) < mb:
         break
@@ -222,7 +291,10 @@ for q in [80, 72, 65, 55, 45, 38, 30]:
         if (ffmpegBin) {
             try {
                 // Probar calidades descendentes hasta cumplir el presupuesto
-                for (const q of [80, 70, 60, 50]) {
+                const ffQualities = overrideQ
+                    ? [overrideQ, ...[80, 70, 60, 50].filter(q => q < overrideQ)]
+                    : [80, 70, 60, 50];
+                for (const q of ffQualities) {
                     const vfFilter = `scale=${targetWidth}:${targetHeight}:force_original_aspect_ratio=increase,crop=${targetWidth}:${targetHeight}`;
                     const ffRes = spawnSync(ffmpegBin, [
                         '-y',
@@ -275,9 +347,15 @@ for q in [80, 72, 65, 55, 45, 38, 30]:
             }
         }
 
-        // Último recurso de supervivencia absoluta: cualquier plantilla en TEMPLATES_DIR
+        // Último recurso de supervivencia absoluta: cualquier plantilla del mismo vertical en TEMPLATES_DIR
         if (!success && fs.existsSync(TEMPLATES_DIR)) {
-            const files = fs.readdirSync(TEMPLATES_DIR).filter(f => f.endsWith('.webp'));
+            const wantSports = String(options.vertical || '').toLowerCase() === 'deportivo';
+            const allWebp = fs.readdirSync(TEMPLATES_DIR).filter(f => f.endsWith('.webp')).sort();
+            const scoped = wantSports
+                ? allWebp.filter(f => SPORTS_TEMPLATE_SET.has(f))
+                : allWebp.filter(f => !SPORTS_TEMPLATE_SET.has(f));
+            const nonQuincho = wantSports ? scoped : scoped.filter(f => f !== 'template-quinchos.webp');
+            const files = nonQuincho.length > 0 ? nonQuincho : (scoped.length > 0 ? scoped : allWebp);
             if (files.length > 0) {
                 const emergencyTemplate = path.join(TEMPLATES_DIR, files[0]);
                 fs.copyFileSync(emergencyTemplate, targetPath);
@@ -307,9 +385,15 @@ for q in [80, 72, 65, 55, 45, 38, 30]:
 /**
  * Resuelve el asset base de contingencia según la categoría del post y slug (rotación determinista anti-duplicados)
  */
-function resolveFallbackAsset(category = '', slug = '', recentHashesOverride = null) {
+function resolveFallbackAsset(category = '', slug = '', recentHashesOverride = null, options = {}) {
     const key = (category || '').toLowerCase().trim();
     const isQuincho = /quincho/i.test(key) || /quincho/i.test(slug || '');
+    const sports = isSportsTopic({
+        vertical: options && options.vertical,
+        category,
+        title: options && options.title,
+        slug
+    });
 
     const allTemplates = fs.existsSync(TEMPLATES_DIR)
         ? fs.readdirSync(TEMPLATES_DIR)
@@ -319,13 +403,55 @@ function resolveFallbackAsset(category = '', slug = '', recentHashesOverride = n
         : [];
 
     if (allTemplates.length === 0) {
+        if (sports) return SPORTS_TEMPLATE_FILES.multicancha;
         return FALLBACK_CATEGORY_ASSETS[key] || FALLBACK_CATEGORY_ASSETS['default'];
     }
 
-    const nonQuincho = allTemplates.filter(t => path.basename(t) !== 'template-quinchos.webp');
-    const eligible = (!isQuincho && nonQuincho.length > 0) ? nonQuincho : allTemplates;
-
+    const sportsTemplates = allTemplates.filter(t => SPORTS_TEMPLATE_SET.has(path.basename(t)));
+    const residentialTemplates = allTemplates.filter(t => !SPORTS_TEMPLATE_SET.has(path.basename(t)));
     const recentHashes = recentHashesOverride instanceof Set ? recentHashesOverride : getRecentPostCoverHashes(6);
+
+    if (sports && sportsTemplates.length > 0) {
+        const eligible = sportsTemplates;
+        const nonRecentEligible = eligible.filter(t => {
+            const h = getFileSha256(t);
+            return !h || !recentHashes.has(h);
+        });
+        const pool = nonRecentEligible.length > 0 ? nonRecentEligible : eligible;
+
+        const hint = normalizeText(`${(options && options.title) || ''} ${slug || ''}`);
+        let preferred = SPORTS_TEMPLATE_FILES.multicancha;
+        if (/\b(futbol|futsal|pasto\s+sintetico)\b/.test(hint)) preferred = SPORTS_TEMPLATE_FILES.futbol7;
+        else if (/\b(tenis|arcilla)\b/.test(hint)) preferred = SPORTS_TEMPLATE_FILES.tenis;
+        else if (/\b(camarin|camarines|vestuario|vestuarios|ducha|duchas)\b/.test(hint)) preferred = SPORTS_TEMPLATE_FILES.camarines;
+        else if (/\b(gimnasio|gimnasios|galpon|galpones|nave)\b/.test(hint)) preferred = SPORTS_TEMPLATE_FILES.gimnasio;
+
+        if (fs.existsSync(preferred) && pool.includes(preferred)) {
+            const prefHash = getFileSha256(preferred);
+            if (!prefHash || !recentHashes.has(prefHash) || nonRecentEligible.length === 0) {
+                if (!prefHash || !recentHashes.has(prefHash) || !slug) {
+                    return preferred;
+                }
+            }
+        }
+
+        if (slug) {
+            let hash = 0;
+            const seed = `${slug}-${key || 'deportivo'}`;
+            for (let i = 0; i < seed.length; i++) {
+                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+                hash |= 0;
+            }
+            return pool[Math.abs(hash) % pool.length];
+        }
+
+        return pool[0];
+    }
+
+    const baseResidential = residentialTemplates.length > 0 ? residentialTemplates : allTemplates;
+    const nonQuincho = baseResidential.filter(t => path.basename(t) !== 'template-quinchos.webp');
+    const eligible = (!isQuincho && nonQuincho.length > 0) ? nonQuincho : baseResidential;
+
     const nonRecentEligible = eligible.filter(t => {
         const h = getFileSha256(t);
         return !h || !recentHashes.has(h);
@@ -335,6 +461,7 @@ function resolveFallbackAsset(category = '', slug = '', recentHashesOverride = n
     const preferred = FALLBACK_CATEGORY_ASSETS[key];
     const preferredEligible = preferred
         && fs.existsSync(preferred)
+        && !SPORTS_TEMPLATE_SET.has(path.basename(preferred))
         && (isQuincho || path.basename(preferred) !== 'template-quinchos.webp');
 
     if (preferredEligible) {
@@ -436,17 +563,53 @@ async function generateBlogCover(topicData = {}, slug = '', options = {}) {
         }
     }
 
+    const recentHashes = options.recentHashesOverride instanceof Set
+        ? options.recentHashesOverride
+        : getRecentPostCoverHashes(6);
+    const verticalFlag = isSportsTopic(topicData) ? 'deportivo' : 'residencial';
+
     // Mecanismo Graceful Fallback (EARS-012-08)
     if (!aiGeneratedBuffer) {
         console.log(`ℹ️ [COVER FALLBACK] Utilizando plantilla base limpia optimizada para "${slug}"...`);
-        const fallbackSource = resolveFallbackAsset(topicData.category, slug);
+        const fallbackSource = resolveFallbackAsset(topicData.category, slug, recentHashes, {
+            vertical: verticalFlag,
+            title: topicData.title
+        });
+        let qualityOverride = null;
+        const fallbackHash = getFileSha256(fallbackSource);
+        if (fallbackHash && recentHashes.has(fallbackHash)) {
+            let h = 0;
+            for (let i = 0; i < slug.length; i++) {
+                h = ((h << 5) - h) + slug.charCodeAt(i);
+                h |= 0;
+            }
+            qualityOverride = 79 - (Math.abs(h) % 15);
+        }
+
         await processImageToWebp(fallbackSource, targetPhysicalPath, {
             width: 1200,
             height: 675,
             maxBytes: 100 * 1024,
             templatePath: fallbackSource,
+            vertical: verticalFlag,
+            qualityOverride,
             forceNoExternalTools: options.forceNoExternalTools || false
         });
+
+        if (qualityOverride !== null && !options.forceNoExternalTools) {
+            const outHash = getFileSha256(targetPhysicalPath);
+            if (outHash && recentHashes.has(outHash)) {
+                await processImageToWebp(fallbackSource, targetPhysicalPath, {
+                    width: 1200,
+                    height: 675,
+                    maxBytes: 100 * 1024,
+                    templatePath: fallbackSource,
+                    vertical: verticalFlag,
+                    qualityOverride: Math.max(40, qualityOverride - 4),
+                    forceNoExternalTools: false
+                });
+            }
+        }
 
         return {
             success: true,
@@ -457,12 +620,16 @@ async function generateBlogCover(topicData = {}, slug = '', options = {}) {
     }
 
     // Procesar buffer descargado de IA
-    const fallbackTemplate = resolveFallbackAsset(topicData.category, slug);
+    const fallbackTemplate = resolveFallbackAsset(topicData.category, slug, recentHashes, {
+        vertical: verticalFlag,
+        title: topicData.title
+    });
     await processImageToWebp(aiGeneratedBuffer, targetPhysicalPath, {
         width: 1200,
         height: 675,
         maxBytes: 100 * 1024,
         templatePath: fallbackTemplate,
+        vertical: verticalFlag,
         forceNoExternalTools: options.forceNoExternalTools || false
     });
 
@@ -500,6 +667,12 @@ module.exports = {
     processImageToWebp,
     generateBlogCover,
     resolveFallbackAsset,
+    isSportsTopicTitle,
+    isSportsTopic,
+    getFileSha256,
+    getRecentPostCoverHashes,
+    SPORTS_TEMPLATE_NAMES,
+    SPORTS_TEMPLATE_FILES,
     FALLBACK_CATEGORY_ASSETS,
     IMAGES_DIR,
     TEMPLATES_DIR

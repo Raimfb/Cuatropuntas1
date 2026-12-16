@@ -9,14 +9,14 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 ---
 
-## 1. Specs Canónicas (23 implementadas)
+## 1. Specs Canónicas (23 canónicas)
 
 | # | Spec canónica | Alcance | Estado | Última consolidación | Specs absorbidas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 001 | [`core_quote_engine`](001_core_quote_engine/spec.md) | Motor de cotización, matriz UF/m², tarifado húmedo, factores DOM y reserva territorial interna | IMPLEMENTED | 2026-12-03 | `013` (backend), `014` (backend), `029` + `029.1` + `029.2`, `029.3` (lógica interna) |
 | 002 | [`modular_quote_wizard`](002_modular_quote_wizard/spec.md) | Cotizador web polimórfico en 7 vistas y guardas de idempotencia | IMPLEMENTED | 2026-12-03 | `016`, `018`, `024` (+`024.1`–`024.3`), piezas UI de `013`/`014`, `017`, `022`, `029.1`, `035` |
-| 003 | [`blog_automation_engine`](003_blog_automation_engine/spec.md) | Pipeline de compilación y publicación del blog, sitemap, disclaimer de vigencia | IMPLEMENTED | 2026-12-03 | `032`, `017` (`EARS-017-R01`) |
-| 004 | [`weekly_blog_cron_automation`](004_weekly_blog_cron_automation/spec.md) | Piloto semanal, curaduría multi-fuente, portadas IA, auto-reparación, modelos Gemini 3.5+ | IMPLEMENTED | 2026-12-03 | `019`, `012`, `040` (`REQ-040-03`, `REQ-040-04`) |
+| 003 | [`blog_automation_engine`](003_blog_automation_engine/spec.md) | Pipeline de compilación y publicación del blog, sitemap, disclaimer de vigencia, aislamiento vertical deportivo, guardrails `400` y filtros | IMPLEMENTED | 2026-12-16 | `032`, `017` (`EARS-017-R01`) |
+| 004 | [`weekly_blog_cron_automation`](004_weekly_blog_cron_automation/spec.md) | Piloto semanal, curaduría multi-fuente, alternancia 50/50 + estacionalidad `DEC-05`, vertical deportivo, 5 plantillas WebP `< 100 KB`, auto-reparación, Facebook y modelos Gemini 3.5+ | IMPLEMENTED | 2026-12-16 | `019`, `012`, `040` (`REQ-040-03`, `REQ-040-04`) |
 | 005 | [`blog_comments_and_leads`](005_blog_comments_and_leads/spec.md) | Comentarios del blog y captura de leads para email marketing | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 006 | [`agent_auth_discovery`](006_agent_auth_discovery/spec.md) | `auth.md`, `.well-known/*`, RFC 9728, Poppy, Agent Skills + digests SHA-256 | IMPLEMENTED | 2026-12-03 | `025` |
 | 007 | [`homepage_commercial_hierarchy`](007_homepage_commercial_hierarchy/spec.md) | Jerarquía comercial, estándar térmico OGUC, copywriting, saneamiento de landings | IMPLEMENTED | 2026-12-03 | `010`, `011`, alcance web de `014` |
@@ -39,7 +39,7 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 ---
 
-## 2. Mapa de Absorción (41 carpetas originales → 22 canónicas)
+## 2. Mapa de Absorción (41 carpetas originales → 23 canónicas)
 
 Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona una spec fuera de esta lista, se refiere a una **spec absorbida** y debe citarse por su canónica.
 
@@ -67,15 +67,15 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 
 ---
 
-## 3. Suites de Prueba (37 archivos · 255 tests)
+## 3. Suites de Prueba
 
 | Spec | Suites principales |
 | :--- | :--- |
 | **Transversal (Constitución VI / `AGENTS.md` §7)** | `coherencia-total-1a1` — matriz categoría × materialidad, fidelidad literal en correo/PDF/aviso interno y aislamiento entre tipologías |
 | 001 | `quote-engine`, `remodeling-scope`, `quincho-scope`, `spec-029-traduccion-humana-coherencia-comercial` |
 | 002 | `quote-wizard`, `polymorphic-wizard`, `full-funnel`, `spec-024-segmentacion-4-tipologias` |
-| 003 | `blog-automation`, `blog-image-generation` |
-| 004 | `blog-cron-automation`, `multi-source-curation`, `blog-image-generation`, `blog-automation` |
+| 003 | `blog-automation`, `blog-image-generation`, `spec-031-coherencia-precios-global`, `spec-034-canalizacion-buscadores-ia`, `spec-036-ocultar-anillos-publicos`, `seo-geo-optimization`, `verify` |
+| 004 | `blog-cron-automation`, `multi-source-curation`, `blog-image-generation`, `blog-automation`, `spec-031-coherencia-precios-global`, `spec-036-ocultar-anillos-publicos`, `facebook-publisher` |
 | 005 | `blog-comments` |
 | 006 | `agent-readiness` |
 | 007 | `verify`, `normative-compliance`, `quincho-scope` (capa landing) |
@@ -94,6 +94,7 @@ Ninguna spec del histórico quedó huérfana. Si un documento o commit menciona 
 | 038 | `spec-038-email-nurturing`, `spec-038-historical-import` |
 | 039 | `spec-039-cotizador-drive-visita` |
 | 041 | `spec-041-visit-reminders` |
+| 042 | `spec-042-recintos-deportivos` + regresión transversal (`coherencia-total-1a1`, `seo-geo-optimization`, `spec-031-coherencia-precios-global`, `spec-034-canalizacion-buscadores-ia`, `spec-037-conversational-concierge-evals`, `spec-041-visit-reminders`) |
 
 ---
 
@@ -123,6 +124,7 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 | **OAuth declarativo (`/api/auth/*`, `jwks.json`)** | `oauth-authorization-server` y `auth.md` publican endpoints de autorización sin función serverless detrás | **Decisión 2026-12-04:** se mantiene documentado como limitación conocida en `Spec 006` §4 **sin implementar**, para preservar los 2 slots libres de Vercel (`10/12`) |
 | **Alcance del blog** | Los posts pueden citar precios históricos y sistemas retirados | **Decisión 2026-12-04:** `public/blog/**` se mantiene **excluido** de `Spec 031`; la matriz vigente rige solo superficies comerciales y agénticas. La única referencia técnica a paneles alternativos fuera de alcance es la normalización de datos históricos en `scripts/import-historical-leads.js`, que los convierte a `SIP` |
 | **Asignación de spec `041`** | El último correlativo existente es `039` y `040` está absorbido por `004`/`030`/`037`; reutilizarlo rompería la trazabilidad histórica | **Decisión 2026-12-05:** se asigna `041_recordatorio_confirmacion_visitas` como spec nueva independiente (DRAFT). No absorbe specs ni reutiliza IDs |
+| **Blog multi-vertical 50/50 y estacionalidad (`Spec 003` + `Spec 004`)** | El apartado de Recintos Deportivos (`Spec 042`) requiere publicación editorial alternada 50/50 con residencial estacional (`DEC-05`), aislamiento de CTAs y guardrails en el motor de blog existente | **Decisión 2026-12-16:** Fusionado en las specs canónicas [`003_blog_automation_engine`](003_blog_automation_engine/spec.md) y [`004_weekly_blog_cron_automation`](004_weekly_blog_cron_automation/spec.md) bajo la Regla de Spec Única (`AGENTS.md` §6.1), sin crear `Spec 043`. Revisión Goldfish resuelta (`/egm:egm-resolve`: 28/28 hallazgos `C-01`–`C-09`, `M-01`–`M-12`, `N-01`–`N-07`), con anclas `#cotizador` (banner CTA y `api/markdown.js`) y `#contacto` (navbar y disclaimer), evaluación *lazy* de feeds + reinicio anual `DEC-05`, 5 plantillas WebP deportivas `< 100 KB`, `plan.md` y `tasks.md` creados y estado **`APPROVED`** (pendiente de implementación en código). |
 
 ---
 
@@ -130,10 +132,10 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 
 ```bash
 node -c api/quote.js                          # sintaxis de cada .js intervenido
-npx playwright test                           # 37 suites / 255 tests
-node scripts/seo-geo-guardian.js --dry-run    # 25 chequeos, 0 críticos sobre producción
+npx playwright test                           # suite completa en verde
+node scripts/seo-geo-guardian.js --dry-run    # 0 críticos sobre producción
 ```
 
-**Estado de referencia 2026-12-06:** `node -c` 0 fallos · Playwright **255/255** · Guardián SEO/GEO `25 OK / 0 advertencias / 0 críticos` · 32 páginas HTML y 22 posts con sitemap sincronizado (0 URLs `.html`, 0 enlaces internos rotos) · `llms.txt` ≤ 4500 caracteres · digest `sha256` de Agent Skills sincronizado · **catálogo cerrado verificado**: 0 menciones a paneles alternativos fuera de `public/blog/`, quinchos con Madera/Acero Galvanizado/Albañilería, whitelist `400` por categoría y fidelidad 1:1 en correo/PDF (`T031.6` + `coherencia-total-1a1`) · **11/12 funciones** (Spec 041 incluida).
+**Estado de referencia 2026-12-16:** `Spec 042` desplegada y verificada en producción (`11/12` funciones Vercel, Guardián SEO/GEO `0` críticos, IndexNow activo) · `23` artículos publicados en `public/blog/posts.json` (último `2026-12-12`) · ampliaciones `v2` de [`Spec 003`](003_blog_automation_engine/spec.md) y [`Spec 004`](004_weekly_blog_cron_automation/spec.md) en estado **`IMPLEMENTED`** (`280/280` pruebas Playwright y Guardián SEO/GEO `26 OK / 0 críticos` en verde).
 
 **Spec `041` implementada y verificada en producción (2026-12-06):** Fases 0–10 completadas (plantillas Meta aprobadas, flags `VISIT_REMINDERS_ENABLED=true` y `VISIT_AUTOCANCEL_ENABLED=true` en Vercel Production, pruebas reales H-24, confirmación, H-4 e idempotencia verificadas sin afectar reservas reales, copy chileno cercano y workflow `443446128` activo cada 30 min).

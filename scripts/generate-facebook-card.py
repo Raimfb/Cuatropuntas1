@@ -29,7 +29,9 @@ HIGHLIGHT_KEYWORDS = {
     "permiso", "permisos", "regularizar", "presupuesto", "contrato", "suma", 
     "alzada", "garantía", "santiago", "precio", "precios", "costo", "costos", 
     "térmica", "aislación", "oguc", "quincho", "quinchos", "segundo", "piso", 
-    "remodelación", "minvu", "ds1", "ds49", "obra", "2026", "hormigón"
+    "remodelación", "minvu", "ds1", "ds49", "obra", "2026", "hormigón",
+    "multicancha", "multicanchas", "cancha", "canchas", "fútbol", "futsal",
+    "tenis", "camarines", "gimnasio", "deportivo", "deportivos"
 }
 
 def resolve_font(size):

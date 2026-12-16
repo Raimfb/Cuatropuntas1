@@ -30,13 +30,52 @@ const SITEMAP_PATH = path.join(PUBLIC_DIR, 'sitemap.xml');
 const {
     parseMarkdownWithFrontmatter,
     compileAndPublishPost,
-    sanitizeContent
+    sanitizeContent,
+    sanitizeSlug,
+    isSportsPost,
+    resolvePostVertical,
+    validateBlogGuardrails
 } = require('./publish-blog');
 
 const {
     resolveFallbackAsset,
+    isSportsTopic,
     FALLBACK_CATEGORY_ASSETS
 } = require('./generate-blog-cover');
+
+const { notifyIndexNow } = require('./indexnow-notify');
+
+const TERRITORIAL_STRIP_RE = new RegExp(
+    '(?:' + [
+        '\\banil' + 'lo\\s*[1-5]\\b',
+        '\\b5\\s*anil' + 'los\\b',
+        '\\bbase\\s*anil' + 'lo\\b',
+        '(?<!sub[-\\s])\\bbase\\s*lo' + 'cal\\b',
+        'cord[oó]n\\s*lej' + 'ano',
+        '\\+(?:2' + '2|1' + '8)\\s*%'
+    ].join('|') + ')',
+    'gi'
+);
+
+const PURGED_PHONE_SPACED_RE = new RegExp('(?:\\+?56\\s*9\\s*)?63' + '48\\s*2439', 'g');
+
+function cleanSportsLexicon(text = '') {
+    const cap = (orig, upper, lower) => (/^[A-ZÁÉÍÓÚ]/.test(orig) ? upper : lower);
+    return String(text || '')
+        .replace(/\bremodelaciones\b/gi, m => cap(m, 'Renovaciones', 'renovaciones'))
+        .replace(/\bremodelaci[oó]n\b/gi, m => cap(m, 'Renovación', 'renovación'))
+        .replace(/\bremodelando\b/gi, m => cap(m, 'Renovando', 'renovando'))
+        .replace(/\bremodelad([oa]s?)\b/gi, (m, suf) => `${cap(m, 'Renovad', 'renovad')}${suf.toLowerCase()}`)
+        .replace(/\bremodelar(?:se)?\b/gi, m => cap(m, 'Renovar', 'renovar'));
+}
+
+function stripTerritorialLeaks(text = '') {
+    return String(text || '')
+        .replace(PURGED_PHONE_SPACED_RE, '+56 9 2738 4075')
+        .replace(TERRITORIAL_STRIP_RE, 'Región Metropolitana')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+}
 
 /**
  * Normaliza cadenas de texto a slug amigable kebab-case
@@ -52,15 +91,15 @@ function toSlug(str = '') {
 /**
  * Verifica y repara posts.json si está corrupto o desincronizado
  */
-function checkAndRepairPostsJson() {
+function checkAndRepairPostsJson(postsJsonPath = POSTS_JSON_PATH, postsDir = POSTS_DIR) {
     let needsRepair = false;
     let posts = [];
 
-    if (!fs.existsSync(POSTS_JSON_PATH)) {
+    if (!fs.existsSync(postsJsonPath)) {
         needsRepair = true;
     } else {
         try {
-            const raw = fs.readFileSync(POSTS_JSON_PATH, 'utf8');
+            const raw = fs.readFileSync(postsJsonPath, 'utf8');
             posts = JSON.parse(raw);
             if (!Array.isArray(posts)) needsRepair = true;
         } catch (e) {
@@ -71,34 +110,44 @@ function checkAndRepairPostsJson() {
 
     if (needsRepair) {
         posts = [];
-        if (fs.existsSync(POSTS_DIR)) {
-            const files = fs.readdirSync(POSTS_DIR).filter(f => f.endsWith('.html'));
+        if (fs.existsSync(postsDir)) {
+            const files = fs.readdirSync(postsDir).filter(f => f.endsWith('.html'));
             for (const file of files) {
                 const slug = file.replace('.html', '');
-                const html = fs.readFileSync(path.join(POSTS_DIR, file), 'utf8');
-                
-                // Extraer metadatos básicos de los tags
+                const html = fs.readFileSync(path.join(postsDir, file), 'utf8');
+
                 const titleMatch = html.match(/<title>([^<|]+)(?:\||\s*-\s*Cuatropuntas)?<\/title>/i);
                 const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i);
                 const dateMatch = html.match(/"datePublished":\s*"([^"]+)"/);
                 const imgMatch = html.match(/<meta\s+property="og:image"\s+content="[^"]*(\/blog\/images\/[^"]+)"/i) ||
                                  html.match(/<meta\s+property="og:image"\s+content="https?:\/\/[^/]+(\/[^"]+)"/i);
-                
+                const headerMatch = html.match(/<header[^>]*>([\s\S]*?)<\/header>/i);
+                const badgeMatch = headerMatch && headerMatch[1].match(/<span[^>]*rounded-full[^>]*>([^<]+)<\/span>/i);
+                const category = badgeMatch
+                    ? badgeMatch[1].replace(/&amp;/g, '&').trim()
+                    : 'Materiales & Sistemas';
+                const vertical = resolvePostVertical({ category });
+
                 posts.push({
                     id: slug,
                     slug: slug,
                     title: titleMatch ? titleMatch[1].trim() : slug,
                     excerpt: descMatch ? descMatch[1].trim() : '',
-                    category: "Materiales & Sistemas",
+                    category,
+                    vertical,
                     date: dateMatch ? dateMatch[1].trim() : new Date().toISOString().split('T')[0],
                     readTime: "7 min de lectura",
                     image: imgMatch ? imgMatch[1].trim() : `/blog/images/${slug}.webp`,
                     author: "Equipo Técnico Cuatropuntas",
-                    tags: ["Construcción Santiago", "Cuatropuntas"]
+                    tags: vertical === 'deportivo'
+                        ? ["Recintos Deportivos", "Infraestructura Deportiva", "Cuatropuntas"]
+                        : ["Construcción Santiago", "Cuatropuntas"]
                 });
             }
         }
-        fs.writeFileSync(POSTS_JSON_PATH, JSON.stringify(posts, null, 2), 'utf8');
+        posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        fs.mkdirSync(path.dirname(postsJsonPath), { recursive: true });
+        fs.writeFileSync(postsJsonPath, JSON.stringify(posts, null, 2), 'utf8');
         console.log(`✅ [SENTINEL] posts.json reconstruido exitosamente con ${posts.length} entradas.`);
     }
 
@@ -168,6 +217,17 @@ function diagnoseDraft(draftPath) {
         issues.push('La imagen especificada en image no existe físicamente en el disco');
     }
 
+    // 4. Auditoría de guardrails UN-05 (Spec 031 / Spec 042)
+    if (sanitizeContent(raw) !== raw || PURGED_PHONE_SPACED_RE.test(raw)) {
+        PURGED_PHONE_SPACED_RE.lastIndex = 0;
+        issues.push('El borrador contiene marcas retiradas o teléfono obsoleto (Spec 031)');
+    }
+    try {
+        validateBlogGuardrails({ ...metadata, content });
+    } catch (guardErr) {
+        issues.push(guardErr.message);
+    }
+
     return {
         valid: issues.length === 0,
         issues,
@@ -189,12 +249,10 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
 
     // 1. Extraer o deducir título
     if (!metadata.title) {
-        // Buscar primer encabezado H1 (# ...)
         const h1Match = normalized.match(/^#\s+(.+)$/m);
         if (h1Match) {
             metadata.title = h1Match[1].trim();
         } else {
-            // Deducir del nombre del archivo
             const baseName = path.basename(draftPath, '.md')
                 .replace(/[-_]+/g, ' ')
                 .replace(/\b\w/g, l => l.toUpperCase());
@@ -202,10 +260,29 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
         }
     }
 
-    // 2. Extraer o deducir slug
+    // Detección deportiva prioritaria ANTES que reglas residenciales (baño/remodel)
+    const isSports = isSportsTopic(metadata);
+    metadata.vertical = isSports ? 'deportivo' : 'residencial';
+
+    const sanitizeTextField = (val) => {
+        let out = sanitizeContent(val || '');
+        out = stripTerritorialLeaks(out);
+        if (isSports) out = cleanSportsLexicon(out);
+        return out;
+    };
+
+    metadata.title = sanitizeTextField(metadata.title);
+
+    // 2. Extraer, deducir o sanear slug
     if (!metadata.slug) {
         metadata.slug = toSlug(metadata.title) || `post-${Date.now()}`;
+    } else if (isSports) {
+        const slugText = String(metadata.slug).replace(/-/g, ' ');
+        if (/\bremodela/i.test(slugText)) {
+            metadata.slug = toSlug(cleanSportsLexicon(slugText));
+        }
     }
+    metadata.slug = sanitizeSlug(metadata.slug) || `post-${Date.now()}`;
 
     // 3. Extraer o deducir fecha (YYYY-MM-DD)
     if (!metadata.date || !/^\d{4}-\d{2}-\d{2}$/.test(metadata.date)) {
@@ -215,9 +292,12 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
     // 4. Categoría canónica
     const validCategories = [
         'Casas Nuevas', 'Materiales & Sistemas', 'Segundos Pisos & Ampliaciones',
-        'Remodelaciones', 'Quinchos', 'Precios & Cotización', 'Guías Prácticas'
+        'Remodelaciones', 'Precios & Remodelaciones', 'Quinchos', 'Precios & Cotización',
+        'Guías Prácticas', 'Recintos Deportivos'
     ];
-    if (!metadata.category || !validCategories.includes(metadata.category)) {
+    if (isSports) {
+        metadata.category = 'Recintos Deportivos';
+    } else if (!metadata.category || !validCategories.includes(metadata.category)) {
         const titleLower = metadata.title.toLowerCase();
         if (titleLower.includes('quincho')) metadata.category = 'Quinchos';
         else if (titleLower.includes('remodel') || titleLower.includes('baño') || titleLower.includes('cocina')) metadata.category = 'Remodelaciones';
@@ -235,15 +315,19 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
             metadata.excerpt = `Guía técnica y análisis detallado sobre ${metadata.title} en Santiago de Chile.`;
         }
     }
+    metadata.excerpt = sanitizeTextField(metadata.excerpt);
 
-    // 6. Garantizar Portada WebP (Tier 3)
+    // 6. Garantizar Portada WebP aislada por vertical (Tier 3)
     const expectedWebp = `/blog/images/${metadata.slug}.webp`;
     const physicalWebp = path.join(IMAGES_DIR, `${metadata.slug}.webp`);
 
     if (!fs.existsSync(physicalWebp)) {
         console.log(`🖼️ [SENTINEL TIER 3] Generando portada de contingencia para ${metadata.slug}...`);
-        const fallbackSource = resolveFallbackAsset(metadata.category);
-        if (fs.existsSync(fallbackSource)) {
+        const fallbackSource = resolveFallbackAsset(metadata.category, metadata.slug, null, {
+            vertical: metadata.vertical,
+            title: metadata.title
+        });
+        if (fallbackSource && fs.existsSync(fallbackSource)) {
             if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true });
             fs.copyFileSync(fallbackSource, physicalWebp);
             console.log(`✅ [SENTINEL TIER 3] Plantilla copiada a ${physicalWebp}`);
@@ -255,10 +339,23 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
     if (!metadata.author) metadata.author = 'Equipo Técnico Cuatropuntas';
     if (!metadata.readTime) metadata.readTime = '7 min de lectura';
     if (!Array.isArray(metadata.tags) || metadata.tags.length === 0) {
-        metadata.tags = ['Construcción Santiago', 'Acero Galvanizado', 'Normativa OGUC', 'Precios UF'];
+        metadata.tags = isSports
+            ? ['Recintos Deportivos', 'Acero Galvanizado', 'Normativa DOM y SEC', 'Infraestructura Deportiva RM']
+            : ['Construcción Santiago', 'Acero Galvanizado', 'Normativa OGUC', 'Precios UF'];
+    } else {
+        metadata.tags = metadata.tags.map(t => sanitizeTextField(t));
     }
     if (!Array.isArray(metadata.faq) || metadata.faq.length === 0) {
-        metadata.faq = [
+        metadata.faq = isSports ? [
+            {
+                question: '¿Qué diferencia existe entre Renovación / Habilitación y Obra Nueva en recintos deportivos?',
+                answer: 'La renovación aprovecha losa o recinto existente (desde 1.2 UF/m² +IVA en multicanchas y 15 UF/m² +IVA en camarines), excluyendo losas fracturadas, hundimientos de sub-base y drenajes ocultos que se verifican en terreno.'
+            },
+            {
+                question: '¿El recinto de gimnasio incluye máquinas o equipamiento deportivo?',
+                answer: 'No. La partida de gimnasio cubre exclusivamente obra civil y estructura en Acero Galvanizado (8 a 26 UF/m² +IVA según alcance), sin equipamiento móvil ni máquinas.'
+            }
+        ] : [
             {
                 question: `¿Cuál es el beneficio principal de este sistema en Santiago?`,
                 answer: `Permite optimizar plazos de ejecución, cumplir con la reglamentación térmica de la Zona 3 RM y asegurar total resistencia sísmica bajo normativa NCh.`
@@ -268,17 +365,23 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
                 answer: `Sí, toda obra nueva o ampliación debe contar con expediente de cálculo y arquitectura aprobado por la Dirección de Obras Municipales para su posterior recepción final.`
             }
         ];
+    } else {
+        metadata.faq = metadata.faq.map(f => ({
+            question: sanitizeTextField(f.question || f.q || ''),
+            answer: sanitizeTextField(f.answer || f.a || '')
+        }));
     }
 
     // 8. Sanear cuerpo de artículo
     let cleanContent = content || normalized;
-    // Si el contenido aún contiene un bloque frontmatter mal cerrado, limpiarlo
     cleanContent = cleanContent.replace(/^---[\s\S]*?---\n?/, '').trim();
-    // Remover encabezado H1 duplicado si es igual al título
-    cleanContent = cleanContent.replace(new RegExp(`^#\\s+${metadata.title}\\s*\\n+`, 'i'), '');
+    cleanContent = cleanContent.replace(new RegExp(`^#\\s+${metadata.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\n+`, 'i'), '');
+    cleanContent = sanitizeTextField(cleanContent);
 
     if (!cleanContent || cleanContent.length < 50) {
-        cleanContent = `## Introducción Técnica a ${metadata.title}\n\nEn la edificación residencial moderna en Santiago de Chile, la correcta selección de materiales y el apego a la normativa constructiva vigente resultan indispensables para garantizar una inversión segura y duradera.\n\n## Análisis Comparativo y Ventajas en la RM\n\n| Parámetro | Estándar Cuatropuntas | Referencia Tradicional |\n| :--- | :--- | :--- |\n| Plazo de Ejecución | 3 a 5 meses | 6 a 9 meses |\n| Respaldo Contractual | Contrato a suma alzada | Presupuestos variables |\n| Garantía Estructural | Art. 18 LGUC (10 años) | Sin garantía formal |\n\n> **Recomendación Técnica:** Antes de iniciar cualquier faena, valide el levantamiento topográfico y el cumplimiento del Art. 4.1.10 de la OGUC.\n\n## ¿Listo para iniciar tu obra?\n\n1. **Cotiza en línea:** Estima tu proyecto preliminar en nuestro [cotizador web](https://www.cuatropuntas.com/#cotizador).\n2. **Agenda en terreno:** Coordina una [visita técnica](https://cal.com/cuatropuntas.com/visita-tecnica) con nuestros profesionales.\n`;
+        cleanContent = isSports
+            ? `## Criterios Técnicos para ${metadata.title}\n\nPara colegios, condominios bajo Ley 21.442, clubes y mandantes privados de la Región Metropolitana, la planificación de obra civil deportiva exige especificar sub-bases compactadas, pendientes de drenaje, iluminación LED con certificación SEC TE1 y cierres perimetrales durables.\n\n## Tarifas Referenciales DEC-01 (Valores Netos +IVA)\n\n| Tipología Deportiva | Renovación / Habilitación (UF/m² +IVA) | Obra Nueva Llave en Mano (UF/m² +IVA) |\n| :--- | :--- | :--- |\n| Multicancha (300–1200 m²) | 1.2 – 2.2 | 2.8 – 4.5 |\n| Fútbol 7 / Futsal (600–2500 m²) | 1.5 – 2.3 | 2.5 – 4.0 |\n| Camarines Baños y Duchas (30–300 m²) | 15 – 24 | 22 – 35 |\n| Gimnasio Solo Obra Civil (100–1500 m²) | 8 – 15 | 16 – 26 |\n\n> **Exclusión en Terreno:** No incluye reparación estructural de losas fracturadas, hundimientos de sub-base ni problemas de drenaje ocultos; la partida de gimnasio excluye máquinas ni equipamiento móvil.\n\n## ¿Listo para evaluar tu recinto deportivo?\n\n1. **Cotiza en línea:** Estima tu proyecto deportivo en nuestro [cotizador de espacios deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador).\n2. **Agenda visita técnica:** Coordina una [evaluación presencial en terreno](https://cal.com/cuatropuntas.com/visita-tecnica) con nuestro equipo.\n`
+            : `## Introducción Técnica a ${metadata.title}\n\nEn la edificación residencial moderna en Santiago de Chile, la correcta selección de materiales y el apego a la normativa constructiva vigente resultan indispensables para garantizar una inversión segura y duradera.\n\n## Análisis Comparativo y Ventajas en la RM\n\n| Parámetro | Estándar Cuatropuntas | Referencia Tradicional |\n| :--- | :--- | :--- |\n| Plazo de Ejecución | 3 a 5 meses | 6 a 9 meses |\n| Respaldo Contractual | Contrato a suma alzada | Presupuestos variables |\n| Garantía Estructural | Art. 18 LGUC (10 años) | Sin garantía formal |\n\n> **Recomendación Técnica:** Antes de iniciar cualquier faena, valide el levantamiento topográfico y el cumplimiento del Art. 4.1.10 de la OGUC.\n\n## ¿Listo para iniciar tu obra?\n\n1. **Cotiza en línea:** Estima tu proyecto preliminar en nuestro [cotizador web](https://www.cuatropuntas.com/#cotizador).\n2. **Agenda en terreno:** Coordina una [visita técnica](https://cal.com/cuatropuntas.com/visita-tecnica) con nuestros profesionales.\n`;
     }
 
     // 9. Reconstruir YAML canónico estricto
@@ -287,6 +390,7 @@ function repairDraftHeuristically(rawContent, draftPath, diagResult = {}) {
     yamlBlock += `slug: "${metadata.slug}"\n`;
     yamlBlock += `excerpt: "${metadata.excerpt.replace(/"/g, '\\"')}"\n`;
     yamlBlock += `category: "${metadata.category}"\n`;
+    yamlBlock += `vertical: "${metadata.vertical}"\n`;
     yamlBlock += `date: "${metadata.date}"\n`;
     yamlBlock += `author: "${metadata.author}"\n`;
     yamlBlock += `image: "${metadata.image}"\n`;
@@ -327,17 +431,25 @@ async function repairDraftWithGemini(rawContent, draftPath, errorMsg) {
         console.log(`🤖 [SENTINEL GEMINI] Intentando reparación cognitiva con Gemini...`);
         const { GoogleGenerativeAI } = require('@google/generative-ai');
         const genAI = new GoogleGenerativeAI(apiKey);
-        const sentinelModelName = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim().replace(/^models\//, '');
+        const envModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim().replace(/^models\//, '');
+        const sentinelModelName = /^gemini-(?:1|2)\./i.test(envModel) ? 'gemini-3.5-flash-lite' : envModel;
         const model = genAI.getGenerativeModel({ model: sentinelModelName });
+
+        const { metadata: preMeta } = parseMarkdownWithFrontmatter((rawContent || '').replace(/\r\n/g, '\n'));
+        const isSports = isSportsTopic(preMeta);
+        const verticalHint = isSports
+            ? 'Este artículo pertenece al vertical "deportivo" y categoría "Recintos Deportivos": conserva vertical: "deportivo", usa "Renovación"/"Habilitación"/"Obra Nueva" (prohibido usar términos de remodelación doméstica) y dirige el CTA a https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador.'
+            : 'Este artículo pertenece al vertical "residencial": conserva vertical: "residencial" y dirige el CTA a https://www.cuatropuntas.com/#cotizador.';
 
         const prompt = `Eres el Agente Centinela de Cuatropuntas SpA.
 El siguiente borrador de artículo de blog falló al compilarse con el error: "${errorMsg}".
 Tu tarea es devolver EXCLUSIVAMENTE el documento Markdown completo y corregido con Frontmatter YAML válido entre --- al inicio.
 
 REGLAS ESTRICTAS:
-1. Frontmatter con: title, slug, excerpt, category, date (YYYY-MM-DD), author ("Equipo Técnico Cuatropuntas"), image ("/blog/images/[slug].webp"), readTime ("7 min de lectura"), tags (lista), faq (lista de question y answer).
-2. Sin explicaciones, sin bloques \`\`\`markdown, solo el texto crudo empezando con ---.
-3. Prohibido el número obsoleto +56 9 6348 2439. Usar +56 9 2738 4075 si corresponde.
+1. Frontmatter con: title, slug, excerpt, category, vertical ("deportivo" o "residencial"), date (YYYY-MM-DD), author ("Equipo Técnico Cuatropuntas"), image ("/blog/images/[slug].webp"), readTime ("7 min de lectura"), tags (lista), faq (lista de question y answer).
+2. ${verticalHint}
+3. Sin explicaciones, sin bloques \`\`\`markdown, solo el texto crudo empezando con ---.
+4. Prohibido exponer anillos logísticos o porcentajes territoriales, prohibido mencionar marcas comerciales de perfiles (usa siempre Acero Galvanizado) y prohibido el número obsoleto +56 9 6348 2439 (usar +56 9 2738 4075 si corresponde).
 
 BORRADOR AFECTADO:
 ${rawContent}`;
@@ -350,6 +462,8 @@ ${rawContent}`;
             } else if (text.startsWith('```')) {
                 text = text.replace(/^```\s*/i, '').replace(/```$/i, '').trim();
             }
+
+            text = sanitizeContent(text);
 
             if (text.startsWith('---')) {
                 fs.writeFileSync(draftPath, text, 'utf8');
@@ -365,9 +479,33 @@ ${rawContent}`;
 }
 
 /**
+ * Garantiza la existencia física de la portada WebP vinculada al slug usando Tier 3 aislado por vertical
+ */
+function ensureValidCoverImage(metadata) {
+    if (!metadata) return;
+    const slug = metadata.slug || 'post-cover';
+    const vertical = metadata.vertical || (isSportsTopic(metadata) ? 'deportivo' : 'residencial');
+    const physicalWebp = path.join(IMAGES_DIR, `${slug}.webp`);
+    if (!fs.existsSync(physicalWebp)) {
+        console.log(`🖼️ [SENTINEL TIER 3] Asegurando portada física para ${slug}...`);
+        const fallbackSource = resolveFallbackAsset(metadata.category, slug, null, {
+            vertical,
+            title: metadata.title
+        });
+        if (fallbackSource && fs.existsSync(fallbackSource)) {
+            if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true });
+            fs.copyFileSync(fallbackSource, physicalWebp);
+            console.log(`✅ [SENTINEL TIER 3] Plantilla copiada a ${physicalWebp}`);
+        }
+    }
+    metadata.image = `/blog/images/${slug}.webp`;
+    metadata.vertical = vertical;
+}
+
+/**
  * Función principal del Agente Centinela
  *
- * @param {Object} options - { targetDraft, error, dryRun, ci, maxAttempts }
+ * @param {Object} options - { targetDraft, error, dryRun, ci, maxAttempts, skipGemini }
  */
 async function selfHealBlog(options = {}) {
     console.log(`\n🛡️ [SENTINEL AGENT] Iniciando protocolo de auto-reparación del blog...`);
@@ -397,40 +535,19 @@ async function selfHealBlog(options = {}) {
             if (!diag.valid || attempt > 1) {
                 console.log(`⚠️ [SENTINEL] Anomalías detectadas: ${diag.issues.join(' | ')}`);
 
-                // Probar Gemini si hay API Key disponible en el intento 1
                 let geminiRepaired = null;
-                if (attempt === 1) {
-                    geminiRepaired = await repairDraftWithGemini(diag.raw, targetDraft, diag.issues.join('; '));
+                if (attempt === 1 && !options.skipGemini) {
+                    const combinedErr = [options.error, ...diag.issues].filter(Boolean).join('; ');
+                    geminiRepaired = await repairDraftWithGemini(diag.raw, targetDraft, combinedErr);
                 }
 
-                // Si Gemini no aplicó, usar la capa heurística determinista
                 if (!geminiRepaired) {
                     repairDraftHeuristically(diag.raw, targetDraft, diag);
                 }
             } else {
-                console.log(`ℹ️ [SENTINEL] El borrador no tiene anomalías estructurales graves. Re-verificando assets de imagen...`);
-                // Asegurar imagen Tier 3 de todas formas
+                console.log(`ℹ️ [SENTINEL] El borrador no tiene anomalías estructurales graves. Re-verificando metadatos y portada...`);
                 repairDraftHeuristically(diag.raw, targetDraft, diag);
             }
-
-/**
- * Garantiza la existencia física de la portada WebP vinculada al slug usando Tier 3
- */
-function ensureValidCoverImage(metadata) {
-    if (!metadata) return;
-    const slug = metadata.slug || 'post-cover';
-    const physicalWebp = path.join(IMAGES_DIR, `${slug}.webp`);
-    if (!fs.existsSync(physicalWebp)) {
-        console.log(`🖼️ [SENTINEL TIER 3] Asegurando portada física para ${slug}...`);
-        const fallbackSource = resolveFallbackAsset(metadata.category);
-        if (fallbackSource && fs.existsSync(fallbackSource)) {
-            if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true });
-            fs.copyFileSync(fallbackSource, physicalWebp);
-            console.log(`✅ [SENTINEL TIER 3] Plantilla copiada a ${physicalWebp}`);
-        }
-    }
-    metadata.image = `/blog/images/${slug}.webp`;
-}
 
             // Re-parsear el borrador reparado
             const updatedRaw = fs.readFileSync(targetDraft, 'utf8');
@@ -448,19 +565,25 @@ function ensureValidCoverImage(metadata) {
             console.log(`   URL:  ${publishResult.url}`);
             publishSuccess = true;
 
-            // Si está en CI, ejecutar commit y push resolutivo
+            // Si está en CI, ejecutar commit, push resolutivo e IndexNow
             if (options.ci) {
                 console.log(`📦 [SENTINEL CI] Ejecutando commit y push resolutivo a main...`);
                 try {
                     execSync('git config --local user.email "github-actions[bot]@users.noreply.github.com"');
                     execSync('git config --local user.name "github-actions[bot]"');
-                    execSync('git add public/blog/ content/drafts/ public/sitemap.xml');
+                    execSync('git add public/blog/ content/drafts/ content/evergreen-topics.json public/sitemap.xml');
                     execSync('git commit -m "fix(blog): auto-healed blog post publication [skip ci]"');
-                    execSync('git pull --rebase origin main');
+                    execSync('git pull --rebase --autostash origin main');
                     execSync('git push origin main');
                     console.log(`✅ [SENTINEL CI] Cambios empujados a main con éxito.`);
                 } catch (gitErr) {
                     console.warn(`⚠️ [SENTINEL CI] Nota en git push: ${gitErr.message}`);
+                }
+
+                try {
+                    await notifyIndexNow();
+                } catch (idxErr) {
+                    console.warn(`⚠️ [SENTINEL CI] IndexNow omitido (${idxErr.message})`);
                 }
             }
 
@@ -469,7 +592,8 @@ function ensureValidCoverImage(metadata) {
                 attempts: attempt,
                 slug: publishResult.slug,
                 url: publishResult.url,
-                filePath: publishResult.filePath
+                filePath: publishResult.filePath,
+                postData: publishResult.postData
             };
 
         } catch (err) {

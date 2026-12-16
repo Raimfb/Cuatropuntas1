@@ -232,10 +232,15 @@
     <!-- ===== Categorías ===== -->
     <section class="py-6 bg-white border-b border-gray-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-2 md:gap-4 text-sm font-medium">
-            <button onclick="selectCategory('Todos')" class="category-btn active bg-primary text-white px-4 py-2 rounded-full transition shadow-sm">Todos</button>
-            <button onclick="selectCategory('Precios & Cotización')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Precios & Cotización</button>
-            <button onclick="selectCategory('Guías Prácticas')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Guías Prácticas</button>
-            <button onclick="selectCategory('Materiales & Sistemas')" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Materiales & Sistemas</button>
+            <button onclick="selectCategory('Todos')" data-category="Todos" class="category-btn active bg-primary text-white px-4 py-2 rounded-full transition shadow-sm">Todos</button>
+            <button onclick="selectCategory('Recintos Deportivos')" data-category="Recintos Deportivos" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Recintos Deportivos</button>
+            <button onclick="selectCategory('Casas Nuevas')" data-category="Casas Nuevas" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Casas Nuevas</button>
+            <button onclick="selectCategory('Precios & Cotización')" data-category="Precios & Cotización" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Precios & Cotización</button>
+            <button onclick="selectCategory('Guías Prácticas')" data-category="Guías Prácticas" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Guías Prácticas</button>
+            <button onclick="selectCategory('Materiales & Sistemas')" data-category="Materiales & Sistemas" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Materiales & Sistemas</button>
+            <button onclick="selectCategory('Quinchos')" data-category="Quinchos" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Quinchos</button>
+            <button onclick="selectCategory('Segundos Pisos & Ampliaciones')" data-category="Segundos Pisos & Ampliaciones" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Segundos Pisos & Ampliaciones</button>
+            <button onclick="selectCategory('Remodelaciones')" data-category="Remodelaciones" class="category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition">Remodelaciones</button>
         </div>
     </section>
 
@@ -719,6 +724,26 @@
                     </h2>
                     <p class="text-gray-600 text-sm leading-relaxed mb-6 flex-grow">
                         Lista de comprobación con 7 puntos para revisar antes de contratar una constructora: terreno, permisos DOM y contrato.
+                    </p>
+                    <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                        <span>Equipo Técnico Cuatropuntas</span>
+                        <a href="/blog/posts/en-que-fijarse-antes-de-construir" class="font-bold text-secondary hover:underline flex items-center">
+                            Leer artículo &rarr;
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Fallback Post 3 (SSR SEO) -->
+            <article class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 flex flex-col">
+                <a href="/blog/posts/acero-galvanizado-vs-albanileria-vs-sip" class="block overflow-hidden h-52">
+                    <img src="/blog_comparativa_sistemas.jpg" alt="Acero Galvanizado vs Albañilería vs Panel SIP en Chile" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                </a>
+                <div class="p-6 flex flex-col flex-grow">
+                    <div class="flex justify-between items-center text-xs font-semibold text-secondary mb-3">
+                        <span>Materiales & Sistemas</span>
+                        <span class="text-gray-400">4 Ago 2026</span>
+                    </div>
                     <h2 class="text-xl font-bold text-gray-900 mb-3 hover:text-secondary transition leading-snug">
                         <a href="/blog/posts/acero-galvanizado-vs-albanileria-vs-sip">
                             Acero Galvanizado vs Albañilería vs Panel SIP: Comparativa técnica de costos y velocidad en Chile
@@ -823,10 +848,19 @@
             }
         }
 
+        function isSportsPostItem(p) {
+            if (!p || typeof p !== 'object') return false;
+            const v = String(p.vertical || '').toLowerCase().trim();
+            if (v === 'deportivo') return true;
+            const cat = String(p.category || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            return cat === 'recintos deportivos' || cat === 'espacios deportivos';
+        }
+
         function selectCategory(cat) {
             selectedCat = cat;
             document.querySelectorAll('.category-btn').forEach(btn => {
-                if (btn.innerText === cat) {
+                const btnCat = (btn.dataset && btn.dataset.category) ? btn.dataset.category : btn.innerText.trim();
+                if (btnCat === cat) {
                     btn.className = 'category-btn active bg-primary text-white px-4 py-2 rounded-full transition shadow-sm';
                 } else {
                     btn.className = 'category-btn bg-gray-100 text-gray-700 hover:bg-gray-200 px-4 py-2 rounded-full transition';
@@ -845,8 +879,19 @@
             const grid = document.getElementById('postsGrid');
 
             const filtered = allPosts.filter(p => {
-                const matchesCat = (selectedCat === 'Todos' || p.category === selectedCat);
-                const matchesSearch = !query || p.title.toLowerCase().includes(query) || p.excerpt.toLowerCase().includes(query) || (p.tags && p.tags.some(t => t.toLowerCase().includes(query)));
+                let matchesCat = false;
+                if (selectedCat === 'Todos') {
+                    matchesCat = true;
+                } else if (selectedCat === 'Recintos Deportivos') {
+                    matchesCat = isSportsPostItem(p);
+                } else if (selectedCat === 'Remodelaciones') {
+                    matchesCat = (p.category === 'Remodelaciones' || p.category === 'Precios & Remodelaciones');
+                } else {
+                    matchesCat = (p.category === selectedCat);
+                }
+                const title = (p.title || '').toLowerCase();
+                const excerpt = (p.excerpt || '').toLowerCase();
+                const matchesSearch = !query || title.includes(query) || excerpt.includes(query) || (p.tags && p.tags.some(t => String(t).toLowerCase().includes(query)));
                 return matchesCat && matchesSearch;
             });
 
@@ -856,7 +901,7 @@
             }
 
             grid.innerHTML = filtered.map(p => `
-                <article class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 flex flex-col">
+                <article class="post-card bg-white rounded-xl shadow-md overflow-hidden border border-gray-100 hover:shadow-xl transition duration-300 flex flex-col" data-slug="${p.slug}" data-vertical="${isSportsPostItem(p) ? 'deportivo' : 'residencial'}">
                     <a href="/blog/posts/${p.slug}" class="block overflow-hidden h-52">
                         <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500" loading="lazy">
                     </a>
@@ -869,7 +914,7 @@
                             <a href="/blog/posts/${p.slug}">${p.title}</a>
                         </h2>
                         <p class="text-gray-600 text-sm leading-relaxed mb-6 flex-grow">
-                            ${p.excerpt}
+                            ${p.excerpt || ''}
                         </p>
                         <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
                             <span>${p.author}</span>

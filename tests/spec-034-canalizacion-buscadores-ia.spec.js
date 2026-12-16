@@ -102,4 +102,40 @@ test.describe('Spec 034: Canalización de buscadores e IA hacia la web', () => {
       expect(footer, rel).toContain(EMAIL);
     }
   });
+
+  test('T034-F: /api/markdown enruta /blog y artículos deportivos a /servicios/espacios-deportivos#cotizador sin correo', () => {
+    const blogIndexMd = callMarkdown({ page: 'blog' });
+    expect(blogIndexMd).toContain('Recintos Deportivos');
+    expect(blogIndexMd).toContain('https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador');
+    expect(blogIndexMd).not.toContain(EMAIL);
+
+    const postsPath = path.join(ROOT, 'public/blog/posts.json');
+    const origPostsJson = fs.readFileSync(postsPath, 'utf8');
+    const tempSlug = 'test-markdown-deportivo-t034';
+    try {
+      const posts = JSON.parse(origPostsJson);
+      posts.unshift({
+        id: tempSlug,
+        slug: tempSlug,
+        title: 'Multicanchas en Santiago',
+        excerpt: 'Guía de obra nueva y renovación deportiva.',
+        category: 'Recintos Deportivos',
+        vertical: 'deportivo',
+        date: '2026-12-16',
+        readTime: '6 min de lectura',
+        image: '/blog/images/templates/template-recintos-deportivos.webp',
+        author: 'Equipo Técnico Cuatropuntas',
+        tags: ['Multicanchas']
+      });
+      fs.writeFileSync(postsPath, JSON.stringify(posts, null, 2), 'utf8');
+
+      const postMd = callMarkdown({ post: tempSlug });
+      expect(postMd).toContain('https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador');
+      expect(postMd).not.toContain('https://www.cuatropuntas.com/#cotizador');
+      expect(postMd).not.toContain('https://www.cuatropuntas.com/#contacto');
+      expect(postMd).not.toContain(EMAIL);
+    } finally {
+      fs.writeFileSync(postsPath, origPostsJson, 'utf8');
+    }
+  });
 });

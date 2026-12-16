@@ -127,6 +127,58 @@ test.describe('Spec 004: Piloto Automático de Blog (Cron GitHub Actions)', () =
         // 4. Git commit y push con skip ci
         expect(content).toContain('[skip ci]');
         expect(content).toContain('git push');
+
+        // 5. Spec 004: input vertical seguro en cron y combinable con force_topic
+        expect(content).toMatch(/inputs:\s*[\s\S]*vertical:/);
+        expect(content).toContain('--vertical=');
+        expect(content).toContain('!= "auto"');
+    });
+
+    test('T01.6 (Spec 004): Prompt dual deportivo inyecta tarifas DEC-01 desde SPORTS_CATALOG, exclusiones y #cotizador sin fugas', async () => {
+        const autoCurator = require(scriptPath);
+        const prompt = autoCurator.buildGeminiPrompt({
+            title: 'Obra civil para gimnasios y multicanchas en Santiago',
+            category: 'Recintos Deportivos',
+            vertical: 'deportivo'
+        });
+
+        expect(prompt).toContain('1.2–2.2');
+        expect(prompt).toContain('2.8–4.5');
+        expect(prompt).toContain('15–24');
+        expect(prompt).toContain('22–35');
+        expect(prompt).toContain('8–15');
+        expect(prompt).toContain('16–26');
+        expect(prompt).toContain('Acero Galvanizado');
+        expect(prompt).toContain('no incluye máquinas de musculación');
+        expect(prompt).toContain('losas fracturadas');
+        expect(prompt).toContain('https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador');
+        expect(prompt).toContain('+56 9 2738 4075');
+        expect(prompt.toLowerCase()).toContain('prohibido');
+        expect(prompt).not.toMatch(/Anillo\s*[1-5]|5\s*[Aa]nillos|Base\s*Anillo|Cord[oó]n\s*Lejano|\+22%|\+18%/i);
+    });
+
+    test('T01.7 (Spec 004): Borrador --dry-run deportivo pasa validateBlogGuardrails sin escribir disco ni contener modelos heredados', async () => {
+        const autoCurator = require(scriptPath);
+        const { validateBlogGuardrails } = require(path.join(rootDir, 'scripts', 'publish-blog.js'));
+
+        const res = await autoCurator.autoCurateAndPublish({
+            dryRun: true,
+            mockAi: true,
+            vertical: 'deportivo',
+            forceTopic: 'Construcción de camarines con baños para clubes en RM'
+        });
+
+        expect(res.success).toBe(true);
+        expect(res.dryRun).toBe(true);
+        expect(res.vertical).toBe('deportivo');
+        expect(res.category).toBe('Recintos Deportivos');
+        expect(res.postData.category).toBe('Recintos Deportivos');
+        expect(res.html).toContain('/servicios/espacios-deportivos#cotizador');
+        expect(() => validateBlogGuardrails(res.postData)).not.toThrow();
+        expect(fs.existsSync(res.draftPath)).toBe(false);
+
+        const curateSrc = fs.readFileSync(scriptPath, 'utf8');
+        expect(curateSrc).not.toMatch(/gemini-(1\.5|2\.0|2\.5)/i);
     });
 
 });
