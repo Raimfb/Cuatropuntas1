@@ -1,8 +1,8 @@
 # Plan Técnico: Spec 042 — Recintos Deportivos y Captación de Leads
 
-- **Estado:** `APPROVED` (Auditoría EGM Goldfish `T042-01.1` y cierre `T042-01.2` el `2026-12-15` con hallazgos `C1–C8`, `M1–M5`, `N1–N4` incorporados; apunta a [`spec.md`](./spec.md) sin duplicar requisitos)
+- **Estado:** `IMPLEMENTED` (Desplegada y verificada en producción el `2026-12-16` con guardián SEO/GEO live e IndexNow activos)
 - **Feature ID:** `042_recintos_deportivos_y_captacion`
-- **Última actualización:** `2026-12-15`
+- **Última actualización:** `2026-12-16`
 
 ---
 

@@ -1,6 +1,6 @@
 # Tasks: Spec 042 — Recintos Deportivos y Captación de Leads
 
-- **Estado:** `APPROVED` (Fases 0 y 1 completadas el 2026-12-15; hallazgos EGM Goldfish `C1–C8`, `M1–M5`, `N1–N4` incorporados; lista para iniciar Fase 2)
+- **Estado:** `IMPLEMENTED` (Fases 1–6 completadas y verificadas en producción el `2026-12-16`; Fase 7 corresponde a operación continua de tráfico/contenido)
 - **Spec:** [`spec.md`](./spec.md) · **Plan:** [`plan.md`](./plan.md)
 
 ---
@@ -37,8 +37,8 @@
 ## Fase 6: Verificación Real y Despliegue
 - [x] **T042-06.1** Crear `tests/spec-042-recintos-deportivos.spec.js` (fórmula/sub-tramos, `HTTP 400`, persistencia previa a SMTP/PDF, `pdfPageCount === 1`, fidelidad 1:1 sin texto residencial cruzado, validación local de `validatePageSchemas` sobre `public/servicios/espacios-deportivos.html`, `llms.txt`, UTMs y cuota `11/12`).
 - [x] **T042-06.2** Ejecutar `npx playwright test` (suite completa en verde pre-deploy, sin deadlock en `T030.1`).
-- [ ] **T042-06.3** Desplegar a producción en Vercel (`11/12` funciones).
-- [ ] **T042-06.4** Activar `/servicios/espacios-deportivos` en `SSOT_SCHEMA_PRICE_RULES` y `GEO_BUYER_QUERIES` de `scripts/seo-geo-guardian.js`, verificar `node scripts/seo-geo-guardian.js --dry-run` (`0` críticos) + `npx playwright test tests/spec-030-guardian-seo-geo.spec.js`, y notificar con `node scripts/indexnow-notify.js --url=https://www.cuatropuntas.com/servicios/espacios-deportivos`.
+- [x] **T042-06.3** Desplegar a producción en Vercel (`11/12` funciones).
+- [x] **T042-06.4** Activar `/servicios/espacios-deportivos` en `SSOT_SCHEMA_PRICE_RULES` y `GEO_BUYER_QUERIES` de `scripts/seo-geo-guardian.js`, verificar `node scripts/seo-geo-guardian.js --dry-run` (`0` críticos) + `npx playwright test tests/spec-030-guardian-seo-geo.spec.js`, y notificar con `node scripts/indexnow-notify.js --url=https://www.cuatropuntas.com/servicios/espacios-deportivos`.
 
 ## Fase 7: Activación de Tráfico (Ads + LinkedIn Directo + Clúster Blog SEO/GEO)
 - [ ] **T042-07.1** Configurar campañas de Google Ads + Meta Ads según [`ads-and-leadgen-playbook.md`](./ads-and-leadgen-playbook.md) con conversiones verificadas (prerequisito `DEC-04` antes de pauta deportiva de obra nueva: aliado Arquitecto/SEC + tarifas m² acordadas con subcontratistas de carpetas acrílicas/pasto sintético e iluminación LED).

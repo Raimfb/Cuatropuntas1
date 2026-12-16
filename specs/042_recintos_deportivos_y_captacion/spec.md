@@ -1,9 +1,9 @@
 # Spec 042: Vertical de Recintos Deportivos, Cotizador Deportivo y Plan Integral de Captación de Leads (SEO + GEO + Pauta)
 
 - **Feature ID:** `042_recintos_deportivos_y_captacion`
-- **Estado:** `APPROVED` (Auditoría EGM Goldfish `T042-01.1` y cierre `T042-01.2` completados el `2026-12-15`; lista para Fase 2)
+- **Estado:** `IMPLEMENTED` (Despliegue en producción, monitoreo SEO/GEO live, IndexNow y 265+10 pruebas Playwright verificados el `2026-12-16`)
 - **Fecha:** `2026-12-14`
-- **Última consolidación:** `2026-12-15`
+- **Última consolidación:** `2026-12-16`
 - **Metodología:** Spec-Driven Development (SDD) / EARS
 - **Specs absorbidas:** Ninguna (spec nueva independiente; siguiente correlativo libre tras `041`)
 - **Specs relacionadas:** `001` (motor cotizador), `002` (wizard modular), `006` (agent readiness), `007` (jerarquía comercial), `020` (PDF/correos), `026` (SEO/GEO/IndexNow), `030` (guardián SEO/GEO), `031` (coherencia precios y reserva territorial), `034` (canalización IA sin correo en máquina), `035` (DOM), `037` (agentes SDR)

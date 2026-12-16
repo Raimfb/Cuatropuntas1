@@ -100,7 +100,8 @@ const SSOT_SCHEMA_PRICE_RULES = {
         lowPrice: '12',
         highPrice: '15',
         priceCurrency: 'CLF'
-    }
+    },
+    '/servicios/espacios-deportivos': SPORTS_LOCAL_SCHEMA_RULE
 };
 
 // Consultas de comprador real en la RM para Probing AEO/GEO (Capa 3)
@@ -112,6 +113,10 @@ const GEO_BUYER_QUERIES = [
     {
         id: 'quincho_llave_en_mano',
         query: '¿Cuál es el precio por m² para construir un quincho o terraza en Santiago con Constructora Cuatropuntas, qué incluye la tarifa base y qué partidas se evalúan en visita técnica?'
+    },
+    {
+        id: 'recintos_deportivos_rm',
+        query: '¿Cuánto cuesta construir o renovar una multicancha, cancha de fútbol 7 o recinto de gimnasio (solo obra civil) en Santiago con Constructora Cuatropuntas?'
     }
 ];
 
