@@ -64,7 +64,13 @@ async function main() {
 
     const server = http.createServer(async (req, res) => {
         try {
-            const urlObj = new URL(req.url, `http://127.0.0.1:${server.address().port}`);
+            const addr = server.address();
+            if (!addr) {
+                res.writeHead(204);
+                res.end();
+                return;
+            }
+            const urlObj = new URL(req.url, `http://127.0.0.1:${addr.port}`);
             if (urlObj.pathname !== '/oauth2callback') {
                 res.writeHead(404);
                 res.end('Not found');

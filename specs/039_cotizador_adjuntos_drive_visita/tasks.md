@@ -1,6 +1,6 @@
 # Tasks 039 (v2): Google Drive API v3, Resumable Uploads y Cero Pérdida Silenciosa
 
-**Estado:** IN_PROGRESS (v2)  
+**Estado:** COMPLETED (v2)  
 **Referencia:** [`spec.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Proyectos%20Vyxa%20Core/Cuatropuntas-Secure/specs/039_cotizador_adjuntos_drive_visita/spec.md) · [`plan.md`](file:///c:/Users/raimu/Documents/vyxa%20core/Proyectos%20Vyxa%20Core/Cuatropuntas-Secure/specs/039_cotizador_adjuntos_drive_visita/plan.md)
 
 ## v1 (Histórico completado 2026-12-04)
@@ -15,4 +15,4 @@
 - [x] Crear `scripts/setup-drive-oauth.js` y documentar variables en `.env.example`
 - [x] Ampliar `tests/spec-039-cotizador-drive-visita.spec.js` (Drive API v3 mock, CORS `Origin`, idempotencia `quoteId`, `AbortError` sin duplicado, confirmación HMAC + verificación de archivos, UI resumable + `driveUpload.enabled: false` sin pérdida silenciosa)
 - [x] Verificar sintaxis (`node -c`), correr suite Playwright (`spec-039`, `quote-wizard`, `polymorphic-wizard`, `full-funnel`, `coherencia-total-1a1`, `spec-042` — 38/38 OK) y validar estado de despliegue
-- [ ] Activar credenciales OAuth2 (`DRIVE_OAUTH_CLIENT_ID`, `DRIVE_OAUTH_CLIENT_SECRET`, `DRIVE_OAUTH_REFRESH_TOKEN`) en Vercel Production + `.env.local`, prueba E2E real sobre Drive y cerrar `spec.md` a `IMPLEMENTED`
+- [x] Activar credenciales OAuth2 (`DRIVE_OAUTH_CLIENT_ID`, `DRIVE_OAUTH_CLIENT_SECRET`, `DRIVE_OAUTH_REFRESH_TOKEN`) en Vercel Production + `.env.local`, prueba E2E real sobre Drive y cerrar `spec.md` a `IMPLEMENTED`
