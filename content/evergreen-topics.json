@@ -481,8 +481,8 @@
       "obra civil"
     ],
     "intent": "comercial_precios",
-    "used": false,
-    "lastUsedDate": null
+    "used": true,
+    "lastUsedDate": "2026-12-18"
   },
   {
     "id": "eg-dep-02",
