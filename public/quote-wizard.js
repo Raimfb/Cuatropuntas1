@@ -531,10 +531,13 @@
                         </button>
                     </div>
                     <p id="quoteStatus" class="hidden text-sm text-center font-bold mt-4"></p>
-                    <div id="quoteUploadRetryBox" class="hidden mt-3 flex flex-col sm:flex-row gap-2 justify-center" style="display: none;">
+                    <div id="quoteUploadRetryBox" class="hidden mt-3 flex flex-col sm:flex-row flex-wrap gap-2 justify-center" style="display: none;">
                         <button type="button" id="retryUploadsBtn" class="px-4 py-2 bg-secondary text-brand-black text-xs font-bold rounded hover:bg-secondary/85 transition">
                             Reintentar adjuntos pendientes
                         </button>
+                        <a id="mailtoPendingUploadsLink" href="mailto:contacto@cuatropuntas.com" class="hidden px-4 py-2 bg-primary text-white text-xs font-bold rounded hover:bg-brand-black transition text-center" style="display: none;">
+                            Enviar archivos por correo
+                        </a>
                         <button type="button" id="continueWithoutUploadsBtn" class="px-4 py-2 border border-gray-300 text-gray-700 text-xs font-bold rounded hover:bg-gray-100 transition">
                             Continuar sin adjuntos pendientes
                         </button>
@@ -1127,9 +1130,25 @@
         if (noRadio) noRadio.checked = true;
         if (siRadio) siRadio.checked = false;
         const retryBox = document.getElementById('quoteUploadRetryBox');
+        const retryBtn = document.getElementById('retryUploadsBtn');
+        const mailtoLink = document.getElementById('mailtoPendingUploadsLink');
+        const contBtn = document.getElementById('continueWithoutUploadsBtn');
         if (retryBox) {
             retryBox.classList.add('hidden');
             retryBox.style.display = 'none';
+        }
+        if (retryBtn) {
+            retryBtn.classList.remove('hidden');
+            retryBtn.style.display = '';
+            retryBtn.disabled = false;
+        }
+        if (mailtoLink) {
+            mailtoLink.classList.add('hidden');
+            mailtoLink.style.display = 'none';
+        }
+        if (contBtn) {
+            contBtn.innerText = 'Continuar sin adjuntos pendientes';
+            contBtn.disabled = false;
         }
         renderSelectedAttachments();
         syncVisitToggleVisibility();
@@ -1186,6 +1205,201 @@
         resetVisitAttachmentState(form);
     }
 
+    const RESUMABLE_CHUNK_BYTES = 16 * 262144; // 4 MB (múltiplo exacto de 256 KiB exigido por Drive API v3)
+
+    function buildPendingFilesMailto(nombre, pendingList) {
+        const names = (pendingList || [])
+            .map(entry => (entry && entry.file ? entry.file.name : (entry && entry.name ? entry.name : '')))
+            .filter(Boolean);
+        const subject = `Adjuntos de cotización — ${(nombre || 'Cliente').trim()}`;
+        const bodyLines = [
+            'Hola equipo Cuatropuntas,',
+            '',
+            'Les adjunto los archivos de mi solicitud de cotización:',
+            ...(names.length > 0 ? names.map(n => `- ${n}`) : ['- (adjuntar archivos aquí)']),
+            '',
+            'Saludos.'
+        ];
+        return `mailto:contacto@cuatropuntas.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    }
+
+    function parseRangeEnd(rangeHeader) {
+        if (!rangeHeader) return -1;
+        const m = String(rangeHeader).match(/bytes\s*=\s*\d+-(\d+)/i);
+        return m ? parseInt(m[1], 10) : -1;
+    }
+
+    async function probeResumableOffset(sessionUri, totalSize) {
+        try {
+            const probeResp = await fetch(sessionUri, {
+                method: 'PUT',
+                headers: {
+                    'Content-Range': `bytes */${totalSize}`
+                },
+                credentials: 'omit'
+            });
+            if (probeResp.status === 200 || probeResp.status === 201) {
+                const doneJson = await probeResp.json().catch(() => ({}));
+                return { completed: true, data: doneJson };
+            }
+            if (probeResp.status === 308) {
+                const end = parseRangeEnd(probeResp.headers.get('range'));
+                return { completed: false, offset: end >= 0 ? end + 1 : 0 };
+            }
+        } catch (_) {}
+        return { completed: false, offset: 0 };
+    }
+
+    async function uploadSingleFileResumable(entry) {
+        const { file, uploadSpec } = entry;
+        const sessionUri = uploadSpec && uploadSpec.sessionUri;
+        const mimeType = (uploadSpec && uploadSpec.mimeType) || file.type || 'application/octet-stream';
+        if (!sessionUri) {
+            throw new Error('No se recibió una ruta válida para cargar el archivo.');
+        }
+
+        const totalSize = file.size;
+        let offset = Number.isFinite(entry.offset) && entry.offset > 0 ? entry.offset : 0;
+
+        // Archivo <= 4 MB: un solo PUT binario puro (con 1 reintento/sonda 308 si falla red o 5xx).
+        if (totalSize <= RESUMABLE_CHUNK_BYTES && offset === 0) {
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const resp = await fetch(sessionUri, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': mimeType },
+                        credentials: 'omit',
+                        body: file
+                    });
+                    if (resp.status === 200 || resp.status === 201) {
+                        return await resp.json().catch(() => ({ id: '', name: file.name, size: totalSize }));
+                    }
+                    if (resp.status >= 500 && attempt === 0) {
+                        const probe = await probeResumableOffset(sessionUri, totalSize);
+                        if (probe.completed) return probe.data;
+                        continue;
+                    }
+                    throw new Error(`Error al cargar "${file.name}" (HTTP ${resp.status}).`);
+                } catch (err) {
+                    if (attempt === 0) {
+                        const probe = await probeResumableOffset(sessionUri, totalSize);
+                        if (probe.completed) return probe.data;
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        // Archivo > 4 MB (o reanudación): chunks binarios múltiplos exactos de 256 KiB.
+        while (offset < totalSize) {
+            const end = Math.min(offset + RESUMABLE_CHUNK_BYTES, totalSize);
+            const chunk = file.slice(offset, end);
+            const rangeHeader = `bytes ${offset}-${end - 1}/${totalSize}`;
+
+            let resp = null;
+            try {
+                resp = await fetch(sessionUri, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': mimeType,
+                        'Content-Range': rangeHeader
+                    },
+                    credentials: 'omit',
+                    body: chunk
+                });
+            } catch (netErr) {
+                const probe = await probeResumableOffset(sessionUri, totalSize);
+                if (probe.completed) return probe.data;
+                if (probe.offset > offset) {
+                    offset = probe.offset;
+                    entry.offset = offset;
+                    continue;
+                }
+                throw netErr;
+            }
+
+            if (resp.status === 200 || resp.status === 201) {
+                entry.offset = totalSize;
+                return await resp.json().catch(() => ({ id: '', name: file.name, size: totalSize }));
+            }
+            if (resp.status === 308) {
+                const rangeEnd = parseRangeEnd(resp.headers.get('range'));
+                offset = rangeEnd >= 0 ? rangeEnd + 1 : end;
+                entry.offset = offset;
+                continue;
+            }
+            if (resp.status >= 500) {
+                const probe = await probeResumableOffset(sessionUri, totalSize);
+                if (probe.completed) return probe.data;
+                if (probe.offset > offset) {
+                    offset = probe.offset;
+                    entry.offset = offset;
+                    continue;
+                }
+            }
+            throw new Error(`Error al cargar "${file.name}" (HTTP ${resp.status}).`);
+        }
+
+        return { id: '', name: file.name, size: totalSize };
+    }
+
+    async function confirmDriveUploadsBestEffort(confirmToken, uploadedFiles) {
+        if (!confirmToken) return;
+        try {
+            await fetch('/api/quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'confirm_drive_uploads',
+                    confirmToken,
+                    uploadedFiles
+                })
+            });
+        } catch (_) {}
+    }
+
+    function showAttachmentsUnavailableFallback(form, status, btn, session) {
+        const retryBox = document.getElementById('quoteUploadRetryBox');
+        const retryBtn = document.getElementById('retryUploadsBtn');
+        const mailtoLink = document.getElementById('mailtoPendingUploadsLink');
+        const contBtn = document.getElementById('continueWithoutUploadsBtn');
+
+        _pendingDriveSession = {
+            mode: 'unavailable',
+            pendingFiles: session.files.map(file => ({ file, uploadSpec: null })),
+            uploadedFiles: [],
+            calendarUrl: session.calendarUrl,
+            solicitaVisita: session.solicitaVisita,
+            nombre: session.nombre,
+            email: session.email
+        };
+
+        if (status) {
+            status.innerText = 'Tu cotización ya fue enviada, pero en este momento no pudimos recibir tus archivos adjuntos desde el formulario. Puedes enviarlos directamente a contacto@cuatropuntas.com y continuar para agendar tu visita.';
+            status.classList.remove('hidden', 'text-gray-700', 'text-green-600');
+            status.classList.add('text-red-600');
+        }
+        if (btn) btn.classList.add('hidden');
+        if (retryBtn) {
+            retryBtn.classList.add('hidden');
+            retryBtn.style.display = 'none';
+        }
+        if (mailtoLink) {
+            mailtoLink.href = buildPendingFilesMailto(session.nombre, _pendingDriveSession.pendingFiles);
+            mailtoLink.classList.remove('hidden');
+            mailtoLink.style.display = '';
+        }
+        if (contBtn) {
+            contBtn.innerText = 'Continuar y agendar visita';
+            contBtn.disabled = false;
+        }
+        if (retryBox) {
+            retryBox.classList.remove('hidden');
+            retryBox.style.display = '';
+        }
+    }
+
     async function uploadSingleFileDirect(driveUpload, file) {
         const base64Data = await fileToBase64(file);
         const resp = await fetch(driveUpload.scriptUrl, {
@@ -1216,10 +1430,11 @@
     }
 
     async function runPendingUploads(form, status, btn) {
-        if (!_pendingDriveSession) return true;
-        const { driveUpload, pendingFiles, calendarUrl, solicitaVisita, nombre, email } = _pendingDriveSession;
+        if (!_pendingDriveSession || _pendingDriveSession.mode === 'unavailable') return true;
+        const { driveUpload, mode, pendingFiles, calendarUrl, solicitaVisita, nombre, email } = _pendingDriveSession;
         const retryBox = document.getElementById('quoteUploadRetryBox');
         const retryBtn = document.getElementById('retryUploadsBtn');
+        const mailtoLink = document.getElementById('mailtoPendingUploadsLink');
         const contBtn = document.getElementById('continueWithoutUploadsBtn');
 
         if (retryBox) {
@@ -1230,33 +1445,62 @@
         if (contBtn) contBtn.disabled = true;
 
         const remaining = [...pendingFiles];
+        const uploadedFiles = Array.isArray(_pendingDriveSession.uploadedFiles)
+            ? _pendingDriveSession.uploadedFiles
+            : [];
         let uploadedCount = 0;
         const total = remaining.length;
 
         while (remaining.length > 0) {
-            const currentFile = remaining[0];
+            const currentEntry = remaining[0];
+            const currentFile = currentEntry.file || currentEntry;
             uploadedCount += 1;
             status.innerText = `Enviando adjunto ${uploadedCount} de ${total}: ${currentFile.name}...`;
             status.classList.remove('hidden', 'text-red-600');
             status.classList.add('text-gray-700');
 
             try {
-                await uploadSingleFileDirect(driveUpload, currentFile);
+                const res = mode === 'drive_resumable'
+                    ? await uploadSingleFileResumable(currentEntry)
+                    : await uploadSingleFileDirect(driveUpload, currentFile);
+                uploadedFiles.push({
+                    fileId: res && (res.id || res.fileId) ? String(res.id || res.fileId) : '',
+                    name: currentFile.name,
+                    size: currentFile.size
+                });
                 remaining.shift();
             } catch (uploadErr) {
                 _pendingDriveSession.pendingFiles = remaining;
-                status.innerText = 'Tu cotización ya fue enviada, pero algunos adjuntos no pudieron cargarse. Puedes reintentar o continuar.';
+                _pendingDriveSession.uploadedFiles = uploadedFiles;
+                status.innerText = 'Tu cotización ya fue enviada, pero algunos adjuntos no pudieron cargarse. Puedes reintentar o enviarlos por correo a contacto@cuatropuntas.com.';
                 status.classList.remove('hidden', 'text-gray-700', 'text-green-600');
                 status.classList.add('text-red-600');
                 if (btn) btn.classList.add('hidden');
+                if (retryBtn) {
+                    retryBtn.classList.remove('hidden');
+                    retryBtn.style.display = '';
+                    retryBtn.disabled = false;
+                }
+                if (mailtoLink) {
+                    mailtoLink.href = buildPendingFilesMailto(nombre, remaining);
+                    mailtoLink.classList.remove('hidden');
+                    mailtoLink.style.display = '';
+                }
+                if (contBtn) {
+                    contBtn.innerText = 'Continuar sin adjuntos pendientes';
+                    contBtn.disabled = false;
+                }
                 if (retryBox) {
                     retryBox.classList.remove('hidden');
                     retryBox.style.display = '';
                 }
-                if (retryBtn) retryBtn.disabled = false;
-                if (contBtn) contBtn.disabled = false;
                 return false;
             }
+        }
+
+        if (mode === 'drive_resumable' && driveUpload.confirmToken) {
+            status.innerText = 'Confirmando recepción de adjuntos...';
+            await confirmDriveUploadsBestEffort(driveUpload.confirmToken, uploadedFiles);
         }
 
         _pendingDriveSession = null;
@@ -1501,16 +1745,48 @@
                         uf_max: data && data.ufMax ? data.ufMax : 0
                     });
 
-                    if (solicitaVisita && _selectedFiles.length > 0 && data && data.driveUpload && data.driveUpload.enabled && data.driveUpload.scriptUrl) {
-                        _pendingDriveSession = {
-                            driveUpload: data.driveUpload,
-                            pendingFiles: [..._selectedFiles],
-                            calendarUrl: data.calendarUrl,
-                            solicitaVisita,
-                            nombre: payload.nombre,
-                            email: payload.email
-                        };
-                        await runPendingUploads(form, status, btn);
+                    const driveUpload = data && data.driveUpload;
+                    const hasResumable = Boolean(
+                        driveUpload &&
+                        driveUpload.enabled &&
+                        driveUpload.mode === 'drive_resumable' &&
+                        Array.isArray(driveUpload.uploads) &&
+                        driveUpload.uploads.length === _selectedFiles.length
+                    );
+                    const hasLegacyAppsScript = Boolean(
+                        driveUpload &&
+                        driveUpload.enabled &&
+                        driveUpload.scriptUrl &&
+                        driveUpload.uploadTicket
+                    );
+
+                    if (solicitaVisita && _selectedFiles.length > 0) {
+                        if (hasResumable || hasLegacyAppsScript) {
+                            _pendingDriveSession = {
+                                driveUpload,
+                                mode: hasResumable ? 'drive_resumable' : 'apps_script',
+                                pendingFiles: _selectedFiles.map((file, idx) => ({
+                                    file,
+                                    uploadSpec: hasResumable ? driveUpload.uploads[idx] : null,
+                                    offset: 0
+                                })),
+                                uploadedFiles: [],
+                                calendarUrl: data.calendarUrl,
+                                solicitaVisita,
+                                nombre: payload.nombre,
+                                email: payload.email
+                            };
+                            await runPendingUploads(form, status, btn);
+                        } else {
+                            // Spec 039 v2: cero pérdida silenciosa cuando driveUpload no está disponible
+                            showAttachmentsUnavailableFallback(form, status, btn, {
+                                files: [..._selectedFiles],
+                                calendarUrl: data ? data.calendarUrl : null,
+                                solicitaVisita,
+                                nombre: payload.nombre,
+                                email: payload.email
+                            });
+                        }
                     } else {
                         finishQuoteSuccess(form, data ? data.calendarUrl : null, solicitaVisita, payload.nombre, payload.email);
                     }

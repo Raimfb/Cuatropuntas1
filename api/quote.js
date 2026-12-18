@@ -22,6 +22,8 @@ const {
     buildSportsAdminWhatsAppMessage
 } = require('../lib/sports-quote-engine');
 const {
+    DRIVE_TIMEOUT_MS,
+    DRIVE_BUDGET_MS,
     escapeHtml,
     buildQuoteFolderName,
     buildQuotePdfFileName,
@@ -31,6 +33,9 @@ const {
     neutralizeWhatsAppText,
     formatReadableSize,
     isSafeDriveUrl,
+    getDriveEngineMode,
+    verifyDriveConfirmToken,
+    listDriveFolderFiles,
     initDriveFolderAndPdf
 } = require('../lib/drive-storage');
 
@@ -962,7 +967,7 @@ function generateAdminEmailData(data = {}) {
     if (solicitaVisita) {
         const hasValidFolder = driveResult && driveResult.enabled && isSafeDriveUrl(driveResult.folderUrl);
         const filesListHtml = attachments.length > 0
-            ? `<ul style="margin: 8px 0 0 18px; padding: 0; font-size: 12.5px; color: #0E1A24;">${attachments.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
+            ? `${hasValidFolder ? '<p style="margin: 8px 0 0 0; font-size: 12px; color: #0E1A24;"><strong>Archivos declarados</strong> (pendientes de confirmación tras la carga desde el navegador):</p>' : ''}<ul style="margin: 6px 0 0 18px; padding: 0; font-size: 12.5px; color: #0E1A24;">${attachments.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
             : `<p style="margin: 6px 0 0 0; font-size: 12.5px; color: rgba(14,26,36,0.72);">El prospecto solicitó visita técnica sin adjuntar archivos adicionales (carpeta creada con copia de la cotización PDF).</p>`;
 
         const driveActionHtml = hasValidFolder
@@ -971,7 +976,7 @@ function generateAdminEmailData(data = {}) {
                         Abrir Carpeta en Google Drive (${escapeHtml(driveResult.folderName || buildQuoteFolderName(nombre, cleanComunaShort))})
                     </a>
                </div>`
-            : `<p style="margin: 10px 0 0 0; font-size: 12px; color: #0E1A24;"><strong>Aviso Drive interno:</strong> ${driveResult && driveResult.status === 'disabled' ? 'Integración Google Drive Apps Script aún no configurada en variables de entorno.' : `No se pudo crear automáticamente la carpeta en Drive (${escapeHtml((driveResult && (driveResult.detail || driveResult.status)) || 'sin detalle')}).`}</p>`;
+            : `<p style="margin: 10px 0 0 0; font-size: 12px; color: #0E1A24;"><strong>Aviso Drive interno:</strong> ${driveResult && driveResult.status === 'disabled' ? 'Integración Google Drive aún no configurada en variables de entorno.' : `No se pudo crear automáticamente la carpeta en Drive (${escapeHtml((driveResult && (driveResult.detail || driveResult.status)) || 'sin detalle')}).`}</p>`;
 
         driveSectionHtml = `
         <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-left: 4px solid #00B4F0; border-radius: 8px; padding: 14px 16px; margin: 16px 0;">
@@ -1013,6 +1018,133 @@ function generateAdminEmailData(data = {}) {
     `;
 
     return { subject, html };
+}
+
+function buildClientDriveUploadPayload({ solicitaVisita, declaredAttachments, driveResult, uploadTicket }) {
+    if (!solicitaVisita || !Array.isArray(declaredAttachments) || declaredAttachments.length === 0 || !driveResult || !driveResult.enabled) {
+        return { enabled: false };
+    }
+    if (driveResult.mode === 'drive_resumable' && Array.isArray(driveResult.uploads) && driveResult.uploads.length > 0 && driveResult.confirmToken) {
+        return {
+            enabled: true,
+            mode: 'drive_resumable',
+            uploads: driveResult.uploads,
+            confirmToken: driveResult.confirmToken
+        };
+    }
+    if (driveResult.folderId && driveResult.scriptUrl && uploadTicket) {
+        return {
+            enabled: true,
+            mode: 'apps_script',
+            scriptUrl: driveResult.scriptUrl,
+            folderId: driveResult.folderId,
+            uploadTicket
+        };
+    }
+    return { enabled: false };
+}
+
+/**
+ * Confirmación verificada post-subida directa a Google Drive API v3 (Spec 039 v2).
+ * Se ejecuta dentro de api/quote.js para conservar 11/12 Serverless Functions.
+ */
+async function handleConfirmDriveUploads(req, res, { rawIp }) {
+    const ipRate = await checkAndIncrementRateLimit(`rl:drive_confirm:ip:${rawIp}`, 30, 900);
+    if (!ipRate.allowed) {
+        return res.status(429).json({ error: 'Demasiadas solicitudes de verificación. Intenta más tarde.' });
+    }
+
+    const token = req.body && typeof req.body.confirmToken === 'string' ? req.body.confirmToken.trim() : '';
+    const check = verifyDriveConfirmToken(token);
+    if (!check.valid) {
+        return res.status(401).json({ error: 'Token de confirmación inválido o expirado.' });
+    }
+
+    const { folderId, phone, nombre, expectedFiles = [] } = check.payload;
+    let folderFiles = [];
+    try {
+        folderFiles = await listDriveFolderFiles(folderId, DRIVE_TIMEOUT_MS);
+    } catch (err) {
+        console.warn('⚠️ [DRIVE CONFIRM] No se pudo listar carpeta en Drive:', err.message);
+        return res.status(502).json({ error: 'No se pudo verificar los archivos en este momento.' });
+    }
+
+    const uploaded = folderFiles.filter(f => f.role !== 'quote_pdf');
+    const uploadedLower = new Set(uploaded.map(f => f.name.toLowerCase()));
+    const missing = expectedFiles.filter(exp => !uploadedLower.has(String(exp.name || '').toLowerCase()));
+    const status = uploaded.length === 0
+        ? 'empty'
+        : (missing.length === 0 ? 'completed' : 'partial');
+    const confirmedAt = Date.now();
+    const folderUrl = `https://drive.google.com/drive/folders/${encodeURIComponent(folderId)}`;
+
+    try {
+        if (phone) {
+            await hydrateLeadState(phone, { bypassCache: true });
+            setLeadState(phone, {
+                driveFolderId: folderId,
+                driveFolderUrl: folderUrl,
+                uploadedAttachments: uploaded.slice(0, 10).map(f => ({ id: f.id, name: f.name, size: f.size })),
+                driveUploadStatus: status,
+                driveUploadConfirmedAt: confirmedAt
+            });
+            await flushLeadState(phone);
+        }
+    } catch (stateErr) {
+        console.warn('⚠️ [DRIVE CONFIRM] No se pudo actualizar leads-state:', stateErr.message);
+    }
+
+    const user = process.env.ZOHO_USER || 'contacto@cuatropuntas.com';
+    const pass = process.env.ZOHO_PASS;
+    if (pass) {
+        try {
+            const transporter = nodemailer.createTransport({
+                host: 'smtp.zoho.com',
+                port: 465,
+                secure: true,
+                connectionTimeout: 4000,
+                greetingTimeout: 4000,
+                socketTimeout: 6000,
+                auth: { user, pass }
+            });
+            const safeNombre = escapeHtml(nombre || 'Lead');
+            const badge = status === 'completed'
+                ? 'ARCHIVOS CONFIRMADOS EN DRIVE'
+                : (status === 'partial' ? 'CARGA PARCIAL DE ARCHIVOS EN DRIVE' : 'SIN ADJUNTOS EN DRIVE');
+            const uploadedHtml = uploaded.length > 0
+                ? `<ul style="margin:6px 0 12px 18px;padding:0;font-size:13px;color:#0E1A24;">${uploaded.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
+                : '<p style="font-size:13px;color:#0E1A24;">No se detectaron archivos adjuntos subidos en la carpeta.</p>';
+            const missingHtml = missing.length > 0
+                ? `<p style="margin:10px 0 4px 0;font-size:12.5px;color:#05080B;"><strong>Archivos declarados faltantes:</strong></p><ul style="margin:4px 0 12px 18px;padding:0;font-size:12.5px;color:#0E1A24;">${missing.map(f => `<li>${escapeHtml(f.name)} (${escapeHtml(formatReadableSize(f.size))})</li>`).join('')}</ul>`
+                : '';
+
+            await transporter.sendMail({
+                from: `"Sitio Web Cuatropuntas" <${user}>`,
+                to: process.env.ADMIN_EMAIL || 'contacto@cuatropuntas.com',
+                subject: sanitizeHeaderValue(`[ADJUNTOS ${status.toUpperCase()}] ${nombre || 'Lead'} (${uploaded.length}/${expectedFiles.length} en Drive)`, 180),
+                html: `
+                <div style="font-family: Arial, sans-serif; padding: 18px; background-color: #FFFFFF; border: 2px solid #00B4F0; border-radius: 8px; max-width: 560px;">
+                    <h3 style="color: #0E1A24; margin: 0 0 10px 0;">${badge}</h3>
+                    <p style="font-size: 13.5px; color: #0E1A24; margin: 0 0 10px 0;">Lead: <strong>${safeNombre}</strong> · Verificados en carpeta: <strong>${uploaded.length} de ${expectedFiles.length}</strong></p>
+                    ${uploadedHtml}
+                    ${missingHtml}
+                    <div style="margin-top: 12px;">
+                        <a href="${escapeHtml(folderUrl)}" target="_blank" rel="noopener noreferrer" style="background-color: #0E1A24; color: #FFFFFF; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; display: inline-block;">Abrir Carpeta en Google Drive</a>
+                    </div>
+                </div>`
+            });
+        } catch (mailErr) {
+            console.warn('⚠️ [DRIVE CONFIRM] No se pudo enviar correo de confirmación interna:', mailErr.message);
+        }
+    }
+
+    return res.status(200).json({
+        ok: true,
+        status,
+        verifiedCount: uploaded.length,
+        expectedCount: expectedFiles.length,
+        missingCount: missing.length
+    });
 }
 
 /**
@@ -1072,6 +1204,8 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
 
     let driveRateLimited = false;
     let uploadTicket = '';
+    const quoteId = `q_${crypto.randomBytes(12).toString('hex')}`;
+    const driveEngineMode = getDriveEngineMode();
     if (solicitaVisita) {
         const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
         const leadKey = formattedClientPhone || normalizedEmail || 'anon';
@@ -1079,7 +1213,7 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
         if (!ipRate.allowed || !leadRate.allowed) {
             driveRateLimited = true;
             console.warn(`⚠️ [DRIVE RATE LIMIT] Límite alcanzado para IP=${rawIp} lead=${leadKey}`);
-        } else if (declaredAttachments.length > 0) {
+        } else if (declaredAttachments.length > 0 && driveEngineMode === 'apps_script') {
             uploadTicket = crypto.randomBytes(16).toString('hex');
         }
     }
@@ -1234,12 +1368,16 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
                 : initDriveFolderAndPdf({
                     nombre,
                     comuna,
+                    phone: formattedClientPhone,
                     pdfBuffer,
                     pdfFileName: buildQuotePdfFileName(nombre, comuna),
+                    attachmentsMeta: declaredAttachments,
+                    origin: req.headers?.origin || '',
+                    quoteId,
                     uploadTicket,
                     expectsUploads: declaredAttachments.length > 0,
-                    timeoutMs: 4000,
-                    budgetDeadlineMs: startTimeMs + 5500
+                    timeoutMs: DRIVE_TIMEOUT_MS,
+                    budgetDeadlineMs: startTimeMs + DRIVE_BUDGET_MS
                 }))
             : Promise.resolve({ enabled: false, status: 'not_requested', folderId: null, folderUrl: null, scriptUrl: null }),
         transporter.sendMail(mailToClient)
@@ -1292,7 +1430,12 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
                 setLeadState(formattedClientPhone, {
                     initialEmailSent: true,
                     driveFolderId: driveResult && driveResult.enabled ? driveResult.folderId : undefined,
-                    driveFolderUrl: safeDriveUrlForWa || undefined
+                    driveFolderUrl: safeDriveUrlForWa || undefined,
+                    driveUploadStatus: solicitaVisita
+                        ? (driveResult && driveResult.enabled
+                            ? (declaredAttachments.length > 0 ? 'pending' : 'not_needed')
+                            : 'failed')
+                        : undefined
                 });
                 await flushLeadState(formattedClientPhone);
             } catch (stateErr) {
@@ -1346,15 +1489,12 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
         throw stage2Results[0].reason;
     }
 
-    const canClientUpload = Boolean(
-        solicitaVisita &&
-        declaredAttachments.length > 0 &&
-        driveResult &&
-        driveResult.enabled &&
-        driveResult.folderId &&
-        driveResult.scriptUrl &&
+    const sportsDriveUpload = buildClientDriveUploadPayload({
+        solicitaVisita,
+        declaredAttachments,
+        driveResult,
         uploadTicket
-    );
+    });
 
     return res.status(200).json({
         success: true,
@@ -1374,14 +1514,7 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
         exclusiones: sportsQuote.exclusiones,
         notaPermisos: sportsQuote.notaPermisos,
         solicitaVisita,
-        driveUpload: canClientUpload
-            ? {
-                enabled: true,
-                scriptUrl: driveResult.scriptUrl,
-                folderId: driveResult.folderId,
-                uploadTicket
-            }
-            : { enabled: false }
+        driveUpload: sportsDriveUpload
     });
 }
 
@@ -1407,6 +1540,13 @@ const quoteHandler = async (req, res) => {
     }
 
     try {
+        const rawIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+
+        // Confirmación verificada post-subida directa a Drive API v3 (autenticada por HMAC, sin BotGuard)
+        if (req.body && req.body.action === 'confirm_drive_uploads') {
+            return await handleConfirmDriveUploads(req, res, { rawIp });
+        }
+
         const botCheck = isBotSubmission(req.body);
 
         if (botCheck.isBot) {
@@ -1415,7 +1555,6 @@ const quoteHandler = async (req, res) => {
             return res.status(200).json({ success: true, message: 'Cotización generada y enviada correctamente' });
         }
 
-        const rawIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
         const generalIpRate = await checkAndIncrementRateLimit(`rl:quote:ip:${rawIp}`, 20, 900);
         if (!generalIpRate.allowed) {
             return res.status(429).json({ error: 'Has enviado demasiadas solicitudes en pocos minutos. Intenta nuevamente más tarde.' });
@@ -1620,6 +1759,8 @@ const quoteHandler = async (req, res) => {
         const normalizedEmail = normalizeEmail(email);
         let driveRateLimited = false;
         let uploadTicket = '';
+        const quoteId = `q_${crypto.randomBytes(12).toString('hex')}`;
+        const driveEngineMode = getDriveEngineMode();
         if (solicitaVisita) {
             const leadKey = formattedClientPhone || normalizedEmail || 'anon';
             const ipRate = await checkAndIncrementRateLimit(`rl:drive:ip:${rawIp}`, 4, 900);
@@ -1627,12 +1768,12 @@ const quoteHandler = async (req, res) => {
             if (!ipRate.allowed || !leadRate.allowed) {
                 driveRateLimited = true;
                 console.warn(`⚠️ [DRIVE RATE LIMIT] Límite alcanzado para IP=${rawIp} lead=${leadKey}`);
-            } else if (declaredAttachments.length > 0) {
+            } else if (declaredAttachments.length > 0 && driveEngineMode === 'apps_script') {
                 uploadTicket = crypto.randomBytes(16).toString('hex');
             }
         }
 
-        // --- ETAPA 1 CONCURRENTE (Sheets + Drive Init/PDF + SMTP Cliente) bajo presupuesto Vercel < 10s ---
+        // --- ETAPA 1 CONCURRENTE (Sheets + Drive Init/PDF + SMTP Cliente) bajo presupuesto Fluid Compute ---
         const stage1Results = await Promise.allSettled([
             persistLeadToGoogleSheets({
                 nombre,
@@ -1657,12 +1798,16 @@ const quoteHandler = async (req, res) => {
                     : initDriveFolderAndPdf({
                         nombre,
                         comuna,
+                        phone: formattedClientPhone,
                         pdfBuffer,
                         pdfFileName: buildQuotePdfFileName(nombre, comuna),
+                        attachmentsMeta: declaredAttachments,
+                        origin: req.headers?.origin || '',
+                        quoteId,
                         uploadTicket,
                         expectsUploads: declaredAttachments.length > 0,
-                        timeoutMs: 4000,
-                        budgetDeadlineMs: startTimeMs + 5500
+                        timeoutMs: DRIVE_TIMEOUT_MS,
+                        budgetDeadlineMs: startTimeMs + DRIVE_BUDGET_MS
                     }))
                 : Promise.resolve({ enabled: false, status: 'not_requested', folderId: null, folderUrl: null, scriptUrl: null }),
             transporter.sendMail(mailToClient)
@@ -1744,6 +1889,11 @@ const quoteHandler = async (req, res) => {
                         driveFolderId: driveResult && driveResult.enabled ? driveResult.folderId : undefined,
                         driveFolderUrl: safeDriveUrlForWa || undefined,
                         declaredAttachments: solicitaVisita ? declaredAttachments : undefined,
+                        driveUploadStatus: solicitaVisita
+                            ? (driveResult && driveResult.enabled
+                                ? (declaredAttachments.length > 0 ? 'pending' : 'not_needed')
+                                : 'failed')
+                            : undefined,
                         ...presentAttribution
                     });
                     await flushLeadState(formattedClientPhone);
@@ -1805,15 +1955,12 @@ const quoteHandler = async (req, res) => {
             throw stage2Results[0].reason;
         }
 
-        const canClientUpload = Boolean(
-            solicitaVisita &&
-            declaredAttachments.length > 0 &&
-            driveResult &&
-            driveResult.enabled &&
-            driveResult.folderId &&
-            driveResult.scriptUrl &&
+        const clientDriveUpload = buildClientDriveUploadPayload({
+            solicitaVisita,
+            declaredAttachments,
+            driveResult,
             uploadTicket
-        );
+        });
 
         res.status(200).json({ 
             success: true, 
@@ -1826,14 +1973,7 @@ const quoteHandler = async (req, res) => {
             tipoHumedo: tipoHumedo || null,
             notasAlcance: notasAlcance || [],
             solicitaVisita,
-            driveUpload: canClientUpload
-                ? {
-                    enabled: true,
-                    scriptUrl: driveResult.scriptUrl,
-                    folderId: driveResult.folderId,
-                    uploadTicket
-                }
-                : { enabled: false }
+            driveUpload: clientDriveUpload
         });
 
     } catch (error) {
