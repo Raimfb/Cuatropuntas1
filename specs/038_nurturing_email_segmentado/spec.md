@@ -50,13 +50,18 @@
 
 ### 2.2. Cadencia Temporal, Idempotencia y Reglas de Parada
 
-- **EARS-038-06 (Cadencia Día 0 / Día 3 / Día 7, Timestamps e Idempotencia):**  
-  `THE` secuencia constará de 3 correos totales:
+- **EARS-038-06 (Doble Carril por Intención, Cadencia e Idempotencia):**  
+  `THE` secuencia constará de 3 correos totales segmentados en dos carriles según intención real del lead:
   - **Día 0:** Ya enviado de forma transaccional al cotizar (`api/quote.js`) o descargar guía (`api/_leadMagnet.js`). El cron jamás reenvía Día 0.
   - **Origen Temporal (`originTs`):** Para perfiles cotizados se usará `quotedAt || createdAt || updatedAt`; para `PERFIL_GUIA_DOM` se usará `createdAt || Date.parse(timestamp) || updatedAt`.
-  - **Día 3 (`elapsedMs >= 72h && elapsedMs < 168h`):** Elegible si el estado `nurturing:<email>` del perfil vigente tiene `lastSentDay < 3`.
-  - **Día 7 (`elapsedMs >= 168h && elapsedMs < 336h`):** Elegible si el estado `nurturing:<email>` del perfil vigente tiene `lastSentDay < 7`. Si por indisponibilidad previa no se envió Día 3 antes de cumplirse `168h`, se enviará únicamente el correo de **Día 7** fijando `lastSentDay = 7` (evitando envíos múltiples en un mismo día).
-  - Tras cada envío SMTP exitoso, el sistema `SHALL` persistir de inmediato `nurturing:<email>` (`{ profile, lastSentDay, lastSentAt, originTs, failures: 0 }`) antes de procesar el siguiente lead.
+  - **Carril `EXPLORATORIO` (`solicitaVisita !== true` o `PERFIL_GUIA_DOM`):**
+    - **Día 5 (`elapsedMs >= 120h && elapsedMs < 360h`):** Correo educativo cercano con gancho *"Hace unos días vimos que pediste un presupuesto en nuestra página... ¿Sabías que...?"*, 1–2 lecturas reales del blog (`public/blog/posts.json`) afines a su cotización y CTA único hacia `/#cotizador` (sin botón Cal.com). Tras enviar Día 5 con éxito, el sistema `SHALL` ejecutar `refreshLeadTtl(storageKey)` para renovar el TTL de 14 días del registro en Redis y cubrir el envío de Día 15.
+    - **Día 15 (`elapsedMs >= 360h && elapsedMs < 504h`, 10 días después):** Seguimiento suave con lectura complementaria, CTA principal a actualizar presupuesto en `/#cotizador` y mención discreta a la primera visita exploratoria (sin presión).
+  - **Carril `VISITA_PENDIENTE` (`solicitaVisita === true` sin reserva en Cal.com):**
+    - **Día 3 (`elapsedMs >= 72h && elapsedMs < 168h`):** Retoma la solicitud de visita detallando el alcance realista de la primera visita exploratoria + 1 lectura breve del blog.
+    - **Día 7 (`elapsedMs >= 168h && elapsedMs < 336h`):** Segundo recordatorio liviano para coordinar la primera visita exploratoria en terreno.
+  - Si por indisponibilidad previa no se envió el primer correo antes de cumplirse la ventana del segundo, se enviará únicamente el segundo correo fijando `lastSentDay`.
+  - Tras cada envío SMTP exitoso, el sistema `SHALL` persistir de inmediato `nurturing:<email>` (`{ profile, track, lastSentDay, lastSentAt, originTs, failures: 0 }`, `EX = 30 días`) antes de procesar el siguiente lead. Si un registro legacy no posee `track` y tiene `lastSentDay >= 7`, el carril `EXPLORATORIO` lo considera completado (`ALREADY_SENT_FOR_WINDOW`).
 
 - **EARS-038-07 (Reglas de Parada, Transición de Perfil y Baja Segura):**  
   `THE` sistema `SHALL` detener o suprimir envíos en cualquiera de los siguientes escenarios:
@@ -73,8 +78,8 @@
 - **EARS-038-09 (Autenticación Fail-Closed, Kill-Switch y Cuota de Funciones):**  
   `THE` endpoint `api/contact.js` `SHALL` enrutar `/api/nurturing-cron` (`?action=nurturing-cron`) y `/api/unsubscribe` (`?action=unsubscribe`) hacia `api/_emailNurturing.js` **antes** del bloqueo de método `POST`, manteniendo `<= 12` Serverless Functions en `api/`. El cron exigirá `Authorization: Bearer <CRON_SECRET>` validado con digest SHA-256 + `crypto.timingSafeEqual` (HTTP `401` si falta secreto o no coincide) y respetará `NURTURING_ENABLED === 'false'` como kill-switch inmediato.
 
-- **EARS-038-10 (Cumplimiento Comercial, Escaping HTML y SSOT):**  
-  Todos los correos de Día 3 y Día 7 `SHALL` escapar HTML en datos dinámicos del lead (`nombre`, `comunaHuman`, `espacios_remodelar`, `proyectoResumen`, `email`), cumplir con tarifas netas `+IVA`, prohibición total de mencionar anillos logísticos o porcentajes territoriales (`Spec 031 (incl. ex-036)`), prohibición de sobrepromesas de habitabilidad o aprobaciones garantizadas (Spec 011 / Spec 035), uso exclusivo del WhatsApp `+56 9 2738 4075` (cero `63482439`, y sin exponer `79092027` antes de agendar en Cal.com) y enlaces canónicos (`https://www.cuatropuntas.com/#cotizador`, `https://cal.com/cuatropuntas.com/visita-tecnica`).
+- **EARS-038-10 (Cumplimiento Comercial, Escaping HTML, Primera Visita Realista y SSOT):**  
+  Todos los correos de nurturing (Día 3/7 y Día 5/15) `SHALL` escapar HTML en datos dinámicos del lead (`nombre`, `comunaHuman`, `espacios_remodelar`, `proyectoResumen`, `email`), cumplir con tarifas netas `+IVA`, prohibición total de mencionar anillos logísticos o porcentajes territoriales (`Spec 031 (incl. ex-036)`), prohibición de sobrepromesas de habitabilidad o aprobaciones garantizadas (Spec 011 / Spec 035), **prohibición de prometer especialistas o estudios invasivos en la primera visita** (sin `capacidad de carga`, `deslindes y pendientes`, `levantar cotas`, `Carta Gantt`, `tablero eléctrico`, `muros portantes`, `verificar descargas` ni `audita`), uso exclusivo del WhatsApp `+56 9 2738 4075` (cero `63482439`, y sin exponer `79092027` antes de agendar en Cal.com) y enlaces canónicos (`https://www.cuatropuntas.com/#cotizador`, `https://cal.com/cuatropuntas.com/visita-tecnica` y slugs verificados de `public/blog/posts.json`).
 
 - **EARS-038-11 (Bloqueo de Dominios Reservados / de Prueba en Producción):**  
   `WHEN` el cron (`handleCronRequest`) o un despacho SMTP real (`!dryRun && !transportFactory`) evalúe candidatos en `api/_emailNurturing.js`, `THE` sistema `SHALL` omitir cualquier correo perteneciente a dominios reservados o de prueba (`ejemplo.cl`, `ejemplo.com`, `example.com`, `example.org`, `example.net`, `test.cl`, `test.com`, `localhost`, `invalid`, o TLDs `.example`, `.test`, `.invalid`, `.localhost`) registrando `reason: 'TEST_DOMAIN_BLOCKED'`.

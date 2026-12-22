@@ -2,7 +2,7 @@
 
 - **Feature ID:** `020_high_ticket_quote_email_optimization`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-03`
+- **Última consolidación:** `2026-12-21`
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `022_anti_loop_funnel_and_pdf_typography_fix`, y requisitos de salida en PDF / `mailToClient` / `mailToAdmin` / alerta WhatsApp admin de `013`, `014`, `029` (incl. `029.1`), `035`, `031 (ex-036)` y `039`
 - **Specs relacionadas (referencia cruzada):** `Spec 001` (motor matemático y orquestación), `Spec 002` (frontend wizard), `Spec 031 (incl. ex-036)` (ocultamiento público de anillos RM), `Spec 035` (alcance DOM y exclusiones), `Spec 037` (agente WhatsApp que reconoce `hasQuoted === true`), `Spec 038` (nurturing Día 3 y Día 7), `Spec 039` (visita técnica, Drive y sanitización de notas/adjuntos)
@@ -65,7 +65,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
   - Bajo `"3. Garantía y Seguridad Contractual (Art. 18 LGUC)"`, renderizar 3 viñetas sintetizadas (Contrato a Suma Alzada, Garantía Legal Art. 18 LGUC 10/5/3 años y Protocolo ante Preexistencias diferenciado para Remodelación vs. obra nueva/exterior).
   - El cursor vertical **DEBE** avanzar dinámicamente mediante `curY += doc.heightOfString(bullet, { width: 522, lineGap: 1.5 }) + 3`, previniendo cualquier solapamiento tipográfico en visores PDF.
 - **[EARS-020-06] Metodología en 4 Pasos y Notas de Alcance Condicionales (`ex-Spec 013 / 014 / 035`):**
-  - Renderizar el bloque titulado `"Metodología de Ejecución en 4 Pasos"` (sin prefijo numérico) con 4 tarjetas horizontales (`1. Diagnóstico`, `2. Presupuesto`, `3. Contrato`, `4. Recepción` usando `permisosData.step4Pdf`).
+  - Renderizar el bloque titulado `"Metodología de Ejecución en 4 Pasos"` (sin prefijo numérico) con 4 tarjetas horizontales (`1. Visita Inicial`, `2. Alcance y Presupuesto`, `3. Contrato`, `4. Recepción` usando `permisosData.step4Pdf`). La primera visita es estrictamente exploratoria (conocer el espacio, medidas generales, ideas y dudas; estudios de especialidad solo en etapas posteriores si decide avanzar).
   - **CUANDO** `notasAlcance.length > 0`, renderizar `"Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):"` avanzando cada viñeta con `doc.heightOfString(..., { width: 505, lineGap: 1 }) + 2`.
 - **[EARS-020-07] Sección 4 — CTA Interactivo Cal.com y Código QR Vectorial (`api/_qrMatrix.js`):**
   - Renderizar `"4. Siguiente Paso — Visita Técnica en Terreno"` con botón cian `#00B4F0` y texto `#05080B` (`AGENDAR VISITA TÉCNICA A TERRENO`) y anotación nativa `doc.link(45, ctaY, 325, 32, calendarUrl)`, texto `"Consultas y coordinación directa a contacto@cuatropuntas.com"` y un **Código QR Vectorial** (`58 × 58 pt`, `#0E1A24`) trazado con rectángulos exactos desde `generateQrMatrix(calendarUrl)` en `api/_qrMatrix.js` (implementación pura JS sin dependencias externas, corrección de errores nivel `M`).
@@ -88,7 +88,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
     1. Validación inicial declarando ejecución **100% *in situ***.
     2. Bloque `Compromiso Cero Sobrecostos y Garantía Legal Art. 18 LGUC` (Contrato a Suma Alzada, 10 años estructura / 5 años instalaciones / 3 años terminaciones, Protocolo Transparente ante Imprevistos diferenciado).
     3. Cláusula honesta de capacidad operativa (`máximo de 3 a 4 faenas por mes`).
-    4. Explicación del `Diagnóstico Técnico de Factibilidad en Terreno`.
+    4. Explicación realista de la **primera visita exploratoria en terreno** (conocer el espacio, revisar ideas o referentes, tomar medidas generales aproximadas y responder dudas iniciales; los estudios de especialidad e itemizado detallado se desarrollan posteriormente solo si decide avanzar). Si `solicitaVisita === false`, el tono abre relajado invitando a guardar la ficha o recalcular antes de agendar.
     5. **Único CTA comercial:** botón `Agendar Visita Técnica a Terreno` hacia `https://cal.com/cuatropuntas.com/visita-tecnica` con horario `Lunes a Viernes de 09:00 a 18:30 hrs`. Prohibido incluir `wa.me`, `"WhatsApp"` o teléfonos móviles.
     6. Bloque `Preguntas Frecuentes de Nuestros Clientes` (diagnóstico *in situ* sin prefabricados modulares, imprevistos, plazos orientativos diferenciados y subsidio MINVU DS1/DS49).
 
@@ -111,7 +111,7 @@ Esta especificación gobierna los cuatro entregables transaccionales generados p
 1. **Sintaxis Limpia:** `node -c api/quote.js && node -c api/_qrMatrix.js` finalizan con código `0`.
 2. **Presentación High-Ticket y Anti-Loop Día 0 (`tests/quote-high-ticket-presentation.spec.js`):**
    - `mailToClient.subject` cumple el patrón `📐 Diagnóstico y Presupuesto Preliminar: {tipo} en {comuna} — Cuatropuntas`.
-   - `mailToClient.html` contiene Suma Alzada, Art. 18 LGUC (10/5/3 años), cupos de 3 a 4 faenas/mes, Diagnóstico en Terreno, CTA único a `https://cal.com/cuatropuntas.com/visita-tecnica` y **cero** menciones a `wa.me`, `whatsapp` o teléfonos móviles `+56 9...`.
+   - `mailToClient.html` contiene Suma Alzada, Art. 18 LGUC (10/5/3 años), cupos de 3 a 4 faenas/mes, primera visita exploratoria en terreno (sin sobreprometer especialistas ni estudios invasivos), CTA único a `https://cal.com/cuatropuntas.com/visita-tecnica` y **cero** menciones a `wa.me`, `whatsapp` o teléfonos móviles `+56 9...`.
    - El PDF generado tiene estrictamente **`pageCount === 1`** en las 4 tipologías, contiene `"Metodología de Ejecución en 4 Pasos"`, `"4. Siguiente Paso — Visita Técnica en Terreno"`, QR vectorial y **cero** teléfonos móviles o menciones a WhatsApp.
    - Las viñetas de la Sección 3 del PDF avanzan con espaciado dinámico (`heightOfString + 3`) sin solapamientos.
 3. **Coherencia Comercial (`tests/spec-029-traduccion-humana-coherencia-comercial.spec.js`):** PDF, `mailToClient`, `mailToAdmin` y `adminReplyWaUrl` muestran `sistemaComercial`, suprimen `"1 piso"` en Quincho/Remodelación y despliegan `"Ubicación: 2º Piso (Sobreelevación)"` / `"1º Piso (Extensión)"` en Ampliación.

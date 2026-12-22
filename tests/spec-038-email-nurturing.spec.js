@@ -66,39 +66,40 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
     });
 
     test('T038.1: Clasificación exclusiva en los 4 perfiles (incluyendo adminBadge heredado, hasQuoted undefined y tie-breaker)', () => {
-        const { PROFILES, DAY3_MIN_MS, consolidateAndClassifyLeads } = require('../api/_emailNurturing');
+        const { PROFILES, DAY3_MIN_MS, DAY5_MIN_MS, consolidateAndClassifyLeads } = require('../api/_emailNurturing');
         const now = Date.now();
         const age80h = now - (DAY3_MIN_MS + 8 * 3600 * 1000);
+        const age130h = now - (DAY5_MIN_MS + 10 * 3600 * 1000);
 
         const records = [
-            // Perfil 1A: Guía permiso (hasQuoted undefined heredado)
-            { key: 'lead:email:guia1@ejemplo.cl', data: { email: 'guia1@ejemplo.cl', estado: 'LEAD_GUIA_DOM', guia: 'permiso-edificacion', createdAt: age80h, updatedAt: age80h } },
-            // Perfil 1B: Guía recepción final
-            { key: 'lead:email:guia2@ejemplo.cl', data: { email: 'guia2@ejemplo.cl', estado: 'LEAD_GUIA_DOM', guia: 'recepcion-final', createdAt: age80h, updatedAt: age80h } },
-            // Perfil 2: Obra Mayor Integral vía adminBadge heredado de api/quote.js
-            { key: 'lead:56911111111', data: { email: 'integral@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Casa Nueva', permisos: 'PROYECTO COMPLETO (Diseño + DOM + Construcción)', createdAt: age80h, updatedAt: age80h } },
-            // Perfil 3: Obra Mayor Solo Ejecución vía adminBadge y vía permisosKey
-            { key: 'lead:56922222222', data: { email: 'ejecucion1@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Ampliacion', permisos: 'PERMISO DOM APROBADO (Listo para inicio inmediato)', createdAt: age80h, updatedAt: age80h } },
-            { key: 'lead:56933333333', data: { email: 'ejecucion2@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'segundo_piso', permisosKey: 'ArquitectoPropio', createdAt: age80h, updatedAt: age80h } },
-            // Perfil 4: Quincho y Remodelación
-            { key: 'lead:56944444444', data: { email: 'quincho@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Quincho', createdAt: age80h, updatedAt: age80h } },
-            { key: 'lead:56955555555', data: { email: 'remodela@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Remodelacion', createdAt: age80h, updatedAt: age80h } },
+            // Perfil 1A: Guía permiso (carril EXPLORATORIO -> Día 5 a las 120h)
+            { key: 'lead:email:guia1@ejemplo.cl', data: { email: 'guia1@ejemplo.cl', estado: 'LEAD_GUIA_DOM', guia: 'permiso-edificacion', createdAt: age130h, updatedAt: age130h } },
+            // Perfil 1B: Guía recepción final (carril EXPLORATORIO -> Día 5 a las 120h)
+            { key: 'lead:email:guia2@ejemplo.cl', data: { email: 'guia2@ejemplo.cl', estado: 'LEAD_GUIA_DOM', guia: 'recepcion-final', createdAt: age130h, updatedAt: age130h } },
+            // Perfil 2: Obra Mayor Integral vía adminBadge heredado (solicitaVisita: true -> Día 3 a las 72h)
+            { key: 'lead:56911111111', data: { email: 'integral@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Casa Nueva', permisos: 'PROYECTO COMPLETO (Diseño + DOM + Construcción)', createdAt: age80h, updatedAt: age80h } },
+            // Perfil 3: Obra Mayor Solo Ejecución vía adminBadge y vía permisosKey (solicitaVisita: true -> Día 3)
+            { key: 'lead:56922222222', data: { email: 'ejecucion1@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Ampliacion', permisos: 'PERMISO DOM APROBADO (Listo para inicio inmediato)', createdAt: age80h, updatedAt: age80h } },
+            { key: 'lead:56933333333', data: { email: 'ejecucion2@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'segundo_piso', permisosKey: 'ArquitectoPropio', createdAt: age80h, updatedAt: age80h } },
+            // Perfil 4: Quincho y Remodelación (solicitaVisita: true -> Día 3)
+            { key: 'lead:56944444444', data: { email: 'quincho@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Quincho', createdAt: age80h, updatedAt: age80h } },
+            { key: 'lead:56955555555', data: { email: 'remodela@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Remodelacion', createdAt: age80h, updatedAt: age80h } },
             // Multi-cotización mismo email: gana la más reciente (Quincho sobre Casa Nueva)
-            { key: 'lead:56966666661', data: { email: 'multi@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Casa Nueva', permisosKey: 'Idea', quotedAt: now - 110 * 3600 * 1000, updatedAt: now - 110 * 3600 * 1000 } },
-            { key: 'lead:56966666662', data: { email: 'multi@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Quincho', quotedAt: age80h, updatedAt: age80h } }
+            { key: 'lead:56966666661', data: { email: 'multi@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Casa Nueva', permisosKey: 'Idea', quotedAt: now - 110 * 3600 * 1000, updatedAt: now - 110 * 3600 * 1000 } },
+            { key: 'lead:56966666662', data: { email: 'multi@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Quincho', quotedAt: age80h, updatedAt: age80h } }
         ];
 
         const { candidates } = consolidateAndClassifyLeads(records, new Map(), new Map(), now);
         const byEmail = new Map(candidates.map(c => [c.email, c]));
 
-        expect(byEmail.get('guia1@ejemplo.cl')).toMatchObject({ profile: PROFILES.GUIA_DOM, variant: 'permiso-edificacion', day: 3 });
-        expect(byEmail.get('guia2@ejemplo.cl')).toMatchObject({ profile: PROFILES.GUIA_DOM, variant: 'recepcion-final', day: 3 });
-        expect(byEmail.get('integral@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_INTEGRAL, day: 3 });
-        expect(byEmail.get('ejecucion1@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_EJECUCION, day: 3 });
-        expect(byEmail.get('ejecucion2@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_EJECUCION, day: 3 });
-        expect(byEmail.get('quincho@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', day: 3 });
-        expect(byEmail.get('remodela@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'remodelacion', day: 3 });
-        expect(byEmail.get('multi@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', day: 3 });
+        expect(byEmail.get('guia1@ejemplo.cl')).toMatchObject({ profile: PROFILES.GUIA_DOM, variant: 'permiso-edificacion', track: 'EXPLORATORIO', day: 5 });
+        expect(byEmail.get('guia2@ejemplo.cl')).toMatchObject({ profile: PROFILES.GUIA_DOM, variant: 'recepcion-final', track: 'EXPLORATORIO', day: 5 });
+        expect(byEmail.get('integral@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_INTEGRAL, track: 'VISITA_PENDIENTE', day: 3 });
+        expect(byEmail.get('ejecucion1@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_EJECUCION, track: 'VISITA_PENDIENTE', day: 3 });
+        expect(byEmail.get('ejecucion2@ejemplo.cl')).toMatchObject({ profile: PROFILES.OBRA_MAYOR_EJECUCION, track: 'VISITA_PENDIENTE', day: 3 });
+        expect(byEmail.get('quincho@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', track: 'VISITA_PENDIENTE', day: 3 });
+        expect(byEmail.get('remodela@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'remodelacion', track: 'VISITA_PENDIENTE', day: 3 });
+        expect(byEmail.get('multi@ejemplo.cl')).toMatchObject({ profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', track: 'VISITA_PENDIENTE', day: 3 });
     });
 
     test('T038.2: Cadencia temporal exacta (72h Día 3, 168h Día 7, catch-up sin duplicar, 336h expiración)', async () => {
@@ -107,12 +108,13 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         const h = 3600 * 1000;
         const baseTs = Date.now() - (2 * 24 * h); // Dentro del TTL real de 14 días
 
-        // Lead A: en 71h (aún no elegible), luego 73h (Día 3), luego 170h (Día 7)
+        // Lead A: solicitaVisita=true (carril VISITA_PENDIENTE -> 71h no, 73h Día 3, 170h Día 7)
         leadsState.setLeadState('56910000001', {
             name: 'Camila Díaz',
             email: 'camila@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Casa Nueva',
             permisosKey: 'Idea',
             quotedAt: baseTs,
@@ -120,12 +122,13 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             updatedAt: Date.now()
         });
 
-        // Lead B: en 73h (Día 3) y 170h (Día 7)
+        // Lead B: solicitaVisita=true (73h Día 3 y 170h Día 7)
         leadsState.setLeadState('56910000002', {
             name: 'Pedro Lagos',
             email: 'pedro@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: baseTs,
             createdAt: baseTs,
@@ -157,6 +160,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'ignacio@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Remodelacion',
             quotedAt: baseTs,
             createdAt: baseTs,
@@ -230,7 +234,8 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     permisos: 'Idea',
                     nombre: 'Andrea Molina',
                     email: 'Transicion@Ejemplo.CL',
-                    telefono: '+56 9 7777 1111'
+                    telefono: '+56 9 7777 1111',
+                    solicitaVisita: true
                 }
             };
             const res = createMockRes();
@@ -300,12 +305,13 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         expect(calRes.statusCode).toBe(200);
         expect(leadsState.findLeadByPhoneOrEmail('soloemail@ejemplo.cl').estado).toBe('VISITA_AGENDADA');
 
-        // 2. Lead activo para probar Unsubscribe seguro en 2 pasos
+        // 2. Lead activo para probar Unsubscribe seguro en 2 pasos (carril VISITA_PENDIENTE a 80h)
         leadsState.setLeadState('56988881111', {
             name: 'Elena Ríos',
             email: 'elena@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -423,6 +429,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'bounce@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -433,6 +440,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'valid@ejemplo.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -469,9 +477,9 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         expect(calls).toBe(prevCalls);
 
         // 4b. Circuit breaker 421 y maxBatch cap + lock distribuido
-        leadsState.setLeadState('56993333333', { name: 'L1', email: 'l1@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
-        leadsState.setLeadState('56994444444', { name: 'L2', email: 'l2@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
-        leadsState.setLeadState('56994444445', { name: 'L3', email: 'l3@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
+        leadsState.setLeadState('56993333333', { name: 'L1', email: 'l1@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
+        leadsState.setLeadState('56994444444', { name: 'L2', email: 'l2@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
+        leadsState.setLeadState('56994444445', { name: 'L3', email: 'l3@ejemplo.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: true, tipo: 'Quincho', quotedAt: age80h, createdAt: age80h, updatedAt: age80h });
 
         const rBatch = await runNurturingDispatch({
             maxBatch: 1,
@@ -504,6 +512,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             name: 'KV Test',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Casa Nueva',
             permisosKey: 'Planos',
             comunaHuman: 'Ñuñoa',
@@ -561,36 +570,40 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
     });
 
     test('T038.6: Auditoría SSOT en plantillas y preservación estricta de <= 12 Serverless Functions en api/', () => {
-        const { PROFILES, renderNurturingEmail } = require('../api/_emailNurturing');
+        const { PROFILES, TRACKS, renderNurturingEmail } = require('../api/_emailNurturing');
 
         const cases = [
-            { profile: PROFILES.GUIA_DOM, variant: 'permiso-edificacion', lead: { name: 'Ana', email: 'a@b.cl' } },
-            { profile: PROFILES.GUIA_DOM, variant: 'recepcion-final', lead: { name: 'Ana', email: 'a@b.cl' } },
-            { profile: PROFILES.OBRA_MAYOR_INTEGRAL, variant: 'integral', lead: { name: 'Carlos', email: 'c@d.cl', tipo: 'Casa Nueva', comunaHuman: 'Las Condes', minUF: 2400, maxUF: 2620 } },
-            { profile: PROFILES.OBRA_MAYOR_EJECUCION, variant: 'ejecucion', lead: { name: 'Luis', email: 'l@m.cl', tipo: 'Casa Nueva', comunaHuman: 'La Reina', minUF: 2100, maxUF: 2300 } },
-            { profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', lead: { name: 'Sofía', email: 's@t.cl', tipo: 'Quincho', comunaHuman: 'Providencia', minUF: 380, maxUF: 420 } },
-            { profile: PROFILES.QUINCHO_REMODELACION, variant: 'remodelacion', lead: { name: 'Paula', email: 'p@q.cl', tipo: 'Remodelacion', comunaHuman: 'Ñuñoa', minUF: 550, maxUF: 610 } }
+            { profile: PROFILES.GUIA_DOM, variant: 'permiso-edificacion', lead: { name: 'Ana', email: 'a@b.cl' }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }] },
+            { profile: PROFILES.GUIA_DOM, variant: 'recepcion-final', lead: { name: 'Ana', email: 'a@b.cl' }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }] },
+            { profile: PROFILES.OBRA_MAYOR_INTEGRAL, variant: 'integral', lead: { name: 'Carlos', email: 'c@d.cl', tipo: 'Casa Nueva', comunaHuman: 'Las Condes', minUF: 2400, maxUF: 2620 }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }, { track: TRACKS.VISITA_PENDIENTE, days: [3, 7] }] },
+            { profile: PROFILES.OBRA_MAYOR_EJECUCION, variant: 'ejecucion', lead: { name: 'Luis', email: 'l@m.cl', tipo: 'Casa Nueva', comunaHuman: 'La Reina', minUF: 2100, maxUF: 2300 }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }, { track: TRACKS.VISITA_PENDIENTE, days: [3, 7] }] },
+            { profile: PROFILES.QUINCHO_REMODELACION, variant: 'quincho', lead: { name: 'Sofía', email: 's@t.cl', tipo: 'Quincho', comunaHuman: 'Providencia', minUF: 380, maxUF: 420 }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }, { track: TRACKS.VISITA_PENDIENTE, days: [3, 7] }] },
+            { profile: PROFILES.QUINCHO_REMODELACION, variant: 'remodelacion', lead: { name: 'Paula', email: 'p@q.cl', tipo: 'Remodelacion', comunaHuman: 'Ñuñoa', minUF: 550, maxUF: 610 }, tracks: [{ track: TRACKS.EXPLORATORIO, days: [5, 15] }, { track: TRACKS.VISITA_PENDIENTE, days: [3, 7] }] }
         ];
 
         const FORBIDDEN = /Anillo\s*[1-5]|5\s*[Aa]nillos|Cord[oó]n\s*Lejano|\+22%|\+18%|aprobaci[oó]n\s+garantizada|sin\s+interrumpir\s+la\s+habitabilidad|6348\s?2439|7909\s?2027/i;
+        const FORBIDDEN_OVERPROMISE = /capacidad\s+de\s+carga|deslindes\s+y\s+pendientes|levantar\s+cotas|Carta\s+Gantt|tablero\s+el[eé]ctrico|muros\s+portantes\s+o\s+cotas|verificar\s+descargas|equipo\s+de\s+ingenier[ií]a\s+y\s+arquitectura\s+audita/i;
 
         for (const c of cases) {
-            for (const day of [3, 7]) {
-                const mail = renderNurturingEmail({ ...c, day });
-                const combined = `${mail.subject}\n${mail.html}\n${mail.text}`;
-                expect(combined, `Fuga SSOT en ${c.profile}/${c.variant} Día ${day}`).not.toMatch(FORBIDDEN);
-                expect(combined).toContain('+56 9 2738 4075');
-                expect(combined).toContain('/api/unsubscribe');
+            for (const t of c.tracks) {
+                for (const day of t.days) {
+                    const mail = renderNurturingEmail({ profile: c.profile, variant: c.variant, lead: c.lead, track: t.track, day });
+                    const combined = `${mail.subject}\n${mail.html}\n${mail.text}`;
+                    expect(combined, `Fuga SSOT en ${c.profile}/${c.variant} ${t.track} Día ${day}`).not.toMatch(FORBIDDEN);
+                    expect(combined, `Sobrepromesa de 1ª visita en ${c.profile}/${c.variant} ${t.track} Día ${day}`).not.toMatch(FORBIDDEN_OVERPROMISE);
+                    expect(combined).toContain('+56 9 2738 4075');
+                    expect(combined).toContain('/api/unsubscribe');
+                }
             }
         }
 
         // Validaciones específicas Spec 035 en perfiles de Obra Mayor
-        const integralDay3 = renderNurturingEmail({ ...cases[2], day: 3 });
+        const integralDay3 = renderNurturingEmail({ ...cases[2], track: TRACKS.VISITA_PENDIENTE, day: 3 });
         expect(integralDay3.html).toContain('Certificado de Recepción Final Definitiva');
         expect(integralDay3.html).toContain('obras anexas no contratadas');
         expect(integralDay3.html).toContain('preexistentes sin regularizar');
 
-        const ejecucionDay3 = renderNurturingEmail({ ...cases[3], day: 3 });
+        const ejecucionDay3 = renderNurturingEmail({ ...cases[3], track: TRACKS.VISITA_PENDIENTE, day: 3 });
         expect(ejecucionDay3.html).toContain('Libro de Obras');
         expect(ejecucionDay3.html).toContain('TE1');
         expect(ejecucionDay3.html).toContain('TC6');
@@ -640,6 +653,8 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         const now = Date.now();
         const age80h = now - (DAY3_MIN_MS + 8 * 3600 * 1000);
 
+        const age130h = now - (5 * 24 * 3600 * 1000 + 10 * 3600 * 1000);
+
         const records = [
             ...blockedEmails.map((em, idx) => ({
                 key: `lead:5697000000${idx}`,
@@ -648,6 +663,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     email: em,
                     estado: 'COTIZADO',
                     hasQuoted: true,
+                    solicitaVisita: true,
                     tipo: 'Casa Nueva',
                     permisosKey: 'Idea',
                     quotedAt: age80h,
@@ -662,11 +678,12 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     email: validEmail,
                     estado: 'COTIZADO',
                     hasQuoted: true,
+                    solicitaVisita: false,
                     tipo: 'Casa Nueva',
                     permisosKey: 'Idea',
-                    quotedAt: age80h,
-                    createdAt: age80h,
-                    updatedAt: age80h
+                    quotedAt: age130h,
+                    createdAt: age130h,
+                    updatedAt: age130h
                 }
             }
         ];
@@ -686,6 +703,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                 email: em,
                 estado: 'COTIZADO',
                 hasQuoted: true,
+                solicitaVisita: true,
                 tipo: 'Casa Nueva',
                 permisosKey: 'Idea',
                 quotedAt: age80h,
@@ -698,11 +716,12 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: validEmail,
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: false,
             tipo: 'Casa Nueva',
             permisosKey: 'Idea',
-            quotedAt: age80h,
-            createdAt: age80h,
-            updatedAt: age80h
+            quotedAt: age130h,
+            createdAt: age130h,
+            updatedAt: age130h
         });
 
         const cronRes = createMockRes();
@@ -850,6 +869,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     email: 'booking-activo@cliente.cl',
                     estado: 'COTIZADO',
                     hasQuoted: true,
+                    solicitaVisita: true,
                     tipo: 'Casa Nueva',
                     permisosKey: 'Idea',
                     bookingId: 'bk_live',
@@ -868,6 +888,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     phone: '56912345678',
                     estado: 'COTIZADO',
                     hasQuoted: true,
+                    solicitaVisita: true,
                     tipo: 'Quincho',
                     quotedAt: age80h,
                     createdAt: age80h,
@@ -895,6 +916,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     bookingId: 'bk_cancelled_old',
                     bookingStatus: 'cancelled',
                     hasQuoted: true,
+                    solicitaVisita: true,
                     tipo: 'Quincho',
                     quotedAt: age80h,
                     createdAt: age80h,
@@ -908,6 +930,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
                     email: 'anulada@cliente.cl',
                     estado: 'COTIZADO',
                     hasQuoted: true,
+                    solicitaVisita: true,
                     tipo: 'Quincho',
                     quotedAt: age80h,
                     createdAt: age80h,
@@ -930,6 +953,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'cal-email@cliente.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -940,6 +964,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'cal-phone@cliente.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -950,6 +975,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
             email: 'cal-cancelled@cliente.cl',
             estado: 'COTIZADO',
             hasQuoted: true,
+            solicitaVisita: true,
             tipo: 'Quincho',
             quotedAt: age80h,
             createdAt: age80h,
@@ -1006,5 +1032,137 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         } finally {
             global.fetch = origFetch;
         }
+    });
+
+    test('T038.10: Carril EXPLORATORIO (Día 5 / Día 15), catálogo real del blog, refreshLeadTtl y cero sobrepromesas en Día 0/deportivo', async () => {
+        const leadsState = require('../lib/leads-state');
+        const quoteMod = require('../api/quote');
+        const sportsEngine = require('../lib/sports-quote-engine');
+        const {
+            TRACKS,
+            BLOG_POSTS,
+            runNurturingDispatch,
+            consolidateAndClassifyLeads
+        } = require('../api/_emailNurturing');
+
+        // 1. Verificar que todos los slugs de BLOG_POSTS existen realmente en public/blog/posts.json
+        const postsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'blog', 'posts.json'), 'utf8'));
+        const validSlugs = new Set(postsJson.map(p => p.slug));
+        for (const [key, entry] of Object.entries(BLOG_POSTS)) {
+            const slug = entry.url.split('/blog/posts/')[1];
+            expect(validSlugs.has(slug), `Slug inexistente en posts.json para BLOG_POSTS.${key}: ${slug}`).toBe(true);
+        }
+
+        // 2. Simulación completa carril EXPLORATORIO (solicitaVisita: false)
+        const h = 3600 * 1000;
+        const baseTs = Date.now() - (2 * 24 * h);
+        const origUpdatedAt = baseTs;
+        leadsState.setLeadState('56960000001', {
+            name: 'Daniela Paz',
+            email: 'daniela@cliente.cl',
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            solicitaVisita: false,
+            tipo: 'Casa Nueva',
+            sistemaComercial: 'Panel SIP Termoacústico',
+            areaNum: 100,
+            comunaHuman: 'La Reina, RM',
+            permisosKey: 'Idea',
+            minUF: '2.100',
+            maxUF: '2.300',
+            quotedAt: baseTs,
+            createdAt: baseTs,
+            updatedAt: origUpdatedAt
+        });
+
+        const sentMails = [];
+        const mockTransportFactory = () => ({
+            sendMail: async (mail) => { sentMails.push(mail); return { messageId: 'ok' }; },
+            close: () => {}
+        });
+
+        // A las 73h: NO debe disparar (carril EXPLORATORIO espera hasta 120h = Día 5)
+        const r73 = await runNurturingDispatch({ nowTs: baseTs + 73 * h, transportFactory: mockTransportFactory });
+        expect(r73.sent).toBe(0);
+
+        // A las 121h (Día 5): envía educativo con "¿sabías que", link al blog, botón /#cotizador y SIN Cal.com
+        const r121 = await runNurturingDispatch({ nowTs: baseTs + 121 * h, transportFactory: mockTransportFactory });
+        expect(r121.sent).toBe(1);
+        expect(r121.sentItems[0]).toMatchObject({ track: TRACKS.EXPLORATORIO, day: 5 });
+        const day5Mail = sentMails[0];
+        expect(day5Mail.html.toLowerCase()).toContain('¿sabías que');
+        expect(day5Mail.html).toContain('/blog/posts/');
+        expect(day5Mail.html).toContain('https://www.cuatropuntas.com/#cotizador');
+        expect(day5Mail.html).not.toContain('cal.com/cuatropuntas.com/visita-tecnica');
+        // TTL renovado tras Día 5 (updatedAt > origUpdatedAt)
+        expect(leadsState.getLeadState('56960000001').updatedAt).toBeGreaterThan(origUpdatedAt);
+
+        // A las 240h (Día 10): 0 envíos
+        const r240 = await runNurturingDispatch({ nowTs: baseTs + 240 * h, transportFactory: mockTransportFactory });
+        expect(r240.sent).toBe(0);
+
+        // A las 361h (Día 15, +10 días tras Día 5): envía segundo correo con CTA /#cotizador y primera visita exploratoria suave
+        const r361 = await runNurturingDispatch({ nowTs: baseTs + 361 * h, transportFactory: mockTransportFactory });
+        expect(r361.sent).toBe(1);
+        expect(r361.sentItems[0]).toMatchObject({ track: TRACKS.EXPLORATORIO, day: 15 });
+        const day15Mail = sentMails[1];
+        expect(day15Mail.html).toContain('https://www.cuatropuntas.com/#cotizador');
+        expect(day15Mail.html.toLowerCase()).toContain('primera visita exploratoria en terreno');
+
+        // >504h (21 días): expirado EXPIRED_21D
+        const expiredRes = consolidateAndClassifyLeads(
+            [{ key: 'lead:56960000009', data: { email: 'exp21@cliente.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: false, tipo: 'Quincho', quotedAt: baseTs, createdAt: baseTs, updatedAt: Date.now() } }],
+            new Map(),
+            new Map(),
+            baseTs + 505 * h
+        );
+        expect(expiredRes.candidates.length).toBe(0);
+        expect(expiredRes.skipped[0]?.reason).toBe('EXPIRED_21D');
+
+        // 3. Guardrail legacy: lead sin `track` con lastSentDay: 7 NO recibe Día 15
+        const legacyRes = consolidateAndClassifyLeads(
+            [{ key: 'lead:56960000010', data: { email: 'legacy@cliente.cl', estado: 'COTIZADO', hasQuoted: true, solicitaVisita: false, tipo: 'Quincho', quotedAt: baseTs, createdAt: baseTs, updatedAt: Date.now() } }],
+            new Map(),
+            new Map([['legacy@cliente.cl', { profile: 'PERFIL_QUINCHO_REMODELACION', lastSentDay: 7, originTs: baseTs }]]),
+            baseTs + 365 * h
+        );
+        expect(legacyRes.candidates.length).toBe(0);
+        expect(legacyRes.skipped[0]?.reason).toBe('ALREADY_SENT_FOR_WINDOW');
+
+        // 4. Guardrail anti-sobrepromesa en Día 0 residencial (solicitaVisita false y true) y deportivo
+        const FORBIDDEN_OVERPROMISE = /capacidad\s+de\s+carga|deslindes\s+y\s+pendientes|levantar\s+cotas|Carta\s+Gantt|tablero\s+el[eé]ctrico|muros\s+portantes\s+o\s+cotas|verificar\s+descargas|equipo\s+de\s+ingenier[ií]a\s+y\s+arquitectura\s+audita/i;
+        for (const solicitaVisita of [false, true]) {
+            const d0 = quoteMod.generateEmailData({
+                nombre: 'Prueba Día 0',
+                email: 'd0@cliente.cl',
+                telefono: '56912345678',
+                tipo: 'Casa Nueva',
+                sistema: 'SIP',
+                area: 90,
+                pisos: 1,
+                terminaciones: 'Estandar',
+                comuna: 'Ñuñoa',
+                permisos: 'Idea',
+                solicitaVisita
+            });
+            expect(d0.html.toLowerCase()).toContain('primera visita exploratoria en terreno');
+            expect(d0.html).not.toMatch(FORBIDDEN_OVERPROMISE);
+        }
+
+        const sportD0 = sportsEngine.buildSportsEmailData({
+            vertical: 'deportivo',
+            tipoDeportivo: 'Multicancha',
+            alcanceObra: 'RenovacionExistente',
+            estandarDeportivo: 'Hormigon_Acrilico',
+            mandante: 'Club_Inversionista',
+            area: 600,
+            comuna: 'Maipú',
+            nombre: 'Club Prueba',
+            email: 'club@cliente.cl',
+            telefono: '56912345678',
+            permisos: 'Idea'
+        });
+        expect(sportD0.html.toLowerCase()).toContain('primera visita exploratoria en terreno');
+        expect(sportD0.html).not.toMatch(FORBIDDEN_OVERPROMISE);
     });
 });

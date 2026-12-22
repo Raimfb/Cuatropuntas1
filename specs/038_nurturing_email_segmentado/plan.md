@@ -61,3 +61,11 @@
 1. **`lib/leads-state.js`:** Fuente única de verdad `ACTIVE_VISIT_STATES`, `isActiveVisitState(estado)` y `hasActiveVisitRecord(lead)` (cubre `VISITA_AGENDADA`, `VISITA_CONFIRMADA` y `bookingId`/`visitConfirmedAt` no cancelados; excluye `VISITA_ANULADA` y `cancelled`/`rejected`).
 2. **`api/_emailNurturing.js`:** 3 capas de parada antes de despachar SMTP: (a) `hasActiveVisitRecord` por email, (b) cruce `VISITA_POR_TELEFONO` entre registros con distinto email, y (c) verificación en vivo *fail-open* contra Cal.com API v2 (`fetchActiveCalcomBookings`, sin leer `hosts`).
 3. **Consistencia transversal:** `lib/visit-flow.js` sincroniza `lead:email:<email>` al confirmar visita; `api/quote.js` preserva cualquier estado activo (`VISITA_AGENDADA`/`VISITA_CONFIRMADA`); `api/webhooks/calcom.js` sincroniza cancelaciones y resuelve `attendeePhoneNumber` con `resolveFieldValue`; `lib/agent-consultor.js` y `lib/intent-router.js` habilitan teléfono del director en ambos estados activos; `scripts/import-historical-leads.js` salta registros con `hasActiveVisitRecord`.
+
+---
+
+## 4. Reencuadre Primera Visita Exploratoria y Doble Carril Educativo (2026-12-21)
+
+1. **`lib/leads-state.js`:** Mantiene intacto `TTL_14_DAYS_MS`, agrega `TTL_NURTURING_30_DAYS_SEC` para `nurturing:<email>` y exporta `refreshLeadTtl(storageKey)` para renovar vida del lead tras envío Día 5 sin tocar `quotedAt` ni `createdAt`.
+2. **`api/_emailNurturing.js`:** Enruta `EXPLORATORIO` (Día 5 / Día 15, ventana 21d, blog verificado + gancho `"¿Sabías que...?"` + CTA `/#cotizador`) y `VISITA_PENDIENTE` (Día 3 / Día 7, ventana 14d, primera visita exploratoria realista). `CALCOM_LOOKBACK_MS` ampliado a 25 días.
+3. **`api/quote.js`, `lib/sports-quote-engine.js`, `lib/agent-consultor.js`:** Eliminan sobrepromesas de especialistas/estudios invasivos en la primera visita y reflejan el alcance exploratorio real.

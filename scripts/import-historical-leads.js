@@ -19,6 +19,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_INPUT_FILE = path.join(__dirname, 'historical-leads.json');
 const HOUR_MS = 3600 * 1000;
 const DIA3_MANANA_OFFSET_MS = 73 * HOUR_MS;
+const DIA5_MANANA_OFFSET_MS = 121 * HOUR_MS;
 const MIN_COTIZADO_UF = 15;
 const MIN_AREA_M2 = 3;
 const MAX_AREA_M2 = 5000;
@@ -361,15 +362,18 @@ function parseAreaValue(rawVal) {
     return NaN;
 }
 
-function computeOriginTimestamp(modoInicio, nowTs = Date.now()) {
+function computeOriginTimestamp(modoInicio, nowTs = Date.now(), isExploratory = true) {
     const mode = String(modoInicio || '').trim().toLowerCase();
     if (mode === 'hoy') {
         return { mode: 'hoy', originTs: nowTs };
     }
-    if (mode === 'dia3_manana') {
-        return { mode: 'dia3_manana', originTs: nowTs - DIA3_MANANA_OFFSET_MS };
+    if (mode === 'dia5_manana') {
+        return { mode: 'dia5_manana', originTs: nowTs - DIA5_MANANA_OFFSET_MS };
     }
-    return { error: `modoInicio inválido ("${modoInicio}"); usar 'hoy' o 'dia3_manana'.` };
+    if (mode === 'dia3_manana') {
+        return { mode: 'dia3_manana', originTs: nowTs - (isExploratory ? DIA5_MANANA_OFFSET_MS : DIA3_MANANA_OFFSET_MS) };
+    }
+    return { error: `modoInicio inválido ("${modoInicio}"); usar 'hoy', 'dia3_manana' o 'dia5_manana'.` };
 }
 
 /**
@@ -399,7 +403,8 @@ function normalizeAndBuildLead(rawRecord, index, nowTs = Date.now()) {
         return { error: `Fila ${index + 1} (${email}): origen inválido ("${rawRecord.origen || ''}"); usar 'COTIZADO' o 'LEAD_GUIA_DOM'.` };
     }
 
-    const timing = computeOriginTimestamp(rawRecord.modoInicio, nowTs);
+    const isExploratory = origen === 'LEAD_GUIA_DOM' || !(rawRecord.solicitaVisita === true || rawRecord.solicitaVisita === 'true');
+    const timing = computeOriginTimestamp(rawRecord.modoInicio, nowTs, isExploratory);
     if (timing.error) {
         return { error: `Fila ${index + 1} (${email}): ${timing.error}` };
     }
@@ -598,7 +603,7 @@ function deduplicateBatch(validLeads = []) {
  * Determina el perfil exacto Spec 038 usando el motor oficial `consolidateAndClassifyLeads`.
  */
 function previewSpec038Classification(item) {
-    const simulatedNow = item.originTs + DIA3_MANANA_OFFSET_MS;
+    const simulatedNow = item.originTs + DIA5_MANANA_OFFSET_MS;
     const { candidates } = consolidateAndClassifyLeads(
         [{ key: item.redisKey, data: item.payload }],
         new Map(),

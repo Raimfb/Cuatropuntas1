@@ -17,13 +17,71 @@ const PROFILES = {
     QUINCHO_REMODELACION: 'PERFIL_QUINCHO_REMODELACION'
 };
 
+const TRACKS = Object.freeze({
+    EXPLORATORIO: 'EXPLORATORIO',
+    VISITA_PENDIENTE: 'VISITA_PENDIENTE'
+});
+
 const HOUR_MS = 3600 * 1000;
 const DAY3_MIN_MS = 72 * HOUR_MS;
+const DAY5_MIN_MS = 120 * HOUR_MS;
 const DAY7_MIN_MS = 168 * HOUR_MS;
+const DAY15_MIN_MS = 360 * HOUR_MS;
 const MAX_AGE_MS = 336 * HOUR_MS;
+const MAX_AGE_EXPLORATORY_MS = 504 * HOUR_MS;
+const CALCOM_LOOKBACK_MS = 25 * 24 * HOUR_MS;
 const DEFAULT_MAX_BATCH = 12;
 const DEFAULT_TIME_BUDGET_MS = 6000;
 const MAX_PERMANENT_FAILURES = 2;
+
+const BLOG_POSTS = Object.freeze({
+    comparativaSistemas: {
+        title: 'Acero Galvanizado vs Albañilería vs Panel SIP: Comparativa de costos y velocidad',
+        url: 'https://www.cuatropuntas.com/blog/posts/acero-galvanizado-vs-albanileria-vs-sip'
+    },
+    aceroGalvanizado: {
+        title: 'Vale la pena construir con Acero Galvanizado en Santiago',
+        url: 'https://www.cuatropuntas.com/blog/posts/vale-la-pena-construir-con-acero-galvanizado'
+    },
+    antesConstruir: {
+        title: '¿En qué debes fijarte antes de construir o ampliar tu casa en Santiago?',
+        url: 'https://www.cuatropuntas.com/blog/posts/en-que-fijarse-antes-de-construir'
+    },
+    sumaAlzada: {
+        title: 'Contrato de construcción a suma alzada: Cómo evitar cobros sorpresa',
+        url: 'https://www.cuatropuntas.com/blog/posts/contrato-construccion-suma-alzada-proteger-patrimonio'
+    },
+    partidas: {
+        title: '¿Qué son las Partidas de Construcción y por qué definen un presupuesto real?',
+        url: 'https://www.cuatropuntas.com/blog/posts/que-son-las-partidas-de-construccion-y-por-que-son-importantes'
+    },
+    ampliacionEtapas: {
+        title: 'Ampliación por etapas y faena limpia: Protocolos para cuidar la rutina del hogar',
+        url: 'https://www.cuatropuntas.com/blog/posts/ampliacion-por-etapas-faena-limpia-rutina-hogar'
+    },
+    regularizarDom: {
+        title: 'Regularizar ampliaciones ante la DOM: Impacto en tasación bancaria y venta',
+        url: 'https://www.cuatropuntas.com/blog/posts/regularizar-ampliaciones-dom-tasacion-bancaria-venta'
+    },
+    permisosDom: {
+        title: 'Permisos de edificación DOM en Santiago: Guía práctica',
+        url: 'https://www.cuatropuntas.com/blog/posts/permisos-edificacion-dom-santiago-guia'
+    },
+    banoCocinaM2: {
+        title: '¿Por qué remodelar un baño o cocina no se cobra por metro cuadrado?',
+        url: 'https://www.cuatropuntas.com/blog/posts/por-que-remodelar-bano-cocina-no-se-cobra-por-metro-cuadrado'
+    },
+    cocinaCanerias: {
+        title: 'Remodelación de cocinas: La trampa de cambiar muebles sin renovar cañerías y electricidad',
+        url: 'https://www.cuatropuntas.com/blog/posts/remodelacion-de-cocinas-trampa-cambiar-muebles-renovar-canerias-gas-electricidad'
+    },
+    aislacionOguc: {
+        title: 'Nueva Reglamentación Térmica OGUC en Santiago: Niveles de confort y precios',
+        url: 'https://www.cuatropuntas.com/blog/posts/normativa-aislacion-termica-oguc-santiago-precios'
+    }
+});
+
+const EXPLORATORY_VISIT_DESC = 'primera visita exploratoria en terreno para conocer el espacio, revisar tus ideas o referentes (fotos o bosquejos), tomar medidas generales aproximadas y responder tus dudas iniciales sobre alcances y etapas. Los estudios de especialidad (suelo, cálculo, topografía o instalaciones) y el itemizado detallado se desarrollan posteriormente solo si decides avanzar.';
 
 const RESERVED_TEST_DOMAINS = new Set([
     'ejemplo.cl',
@@ -230,7 +288,7 @@ async function fetchActiveCalcomBookings({ nowTs = Date.now(), timeoutMs = 2000,
     }
 
     const apiVersion = String(process.env.CALCOM_BOOKINGS_API_VERSION || '2026-05-01').trim();
-    const afterStart = new Date(nowTs - MAX_AGE_MS).toISOString();
+    const afterStart = new Date(nowTs - CALCOM_LOOKBACK_MS).toISOString();
     let cursor = null;
 
     try {
@@ -275,16 +333,18 @@ async function fetchActiveCalcomBookings({ nowTs = Date.now(), timeoutMs = 2000,
 
 /**
  * Consolida registros `lead:*` por email normalizado, aplica reglas de parada
- * y determina perfil exclusivo + correo pendiente (Día 3 o Día 7).
+ * y determina perfil exclusivo + carril (EXPLORATORIO o VISITA_PENDIENTE) + día pendiente.
  */
 function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturingMap = new Map(), nowTs = Date.now(), options = {}) {
     const grouped = new Map();
+    const recordKeyMap = new WeakMap();
     const phonesByEmail = new Map();
     const visitPhones = new Set();
 
     for (const entry of records) {
         const data = entry && entry.data ? entry.data : entry;
         if (!data || typeof data !== 'object') continue;
+        const rawKey = entry && typeof entry.key === 'string' ? entry.key.replace(/^lead:/, '') : '';
         const phone = extractNormalizedPhoneFromEntry(entry, data);
         if (phone && leadsState.hasActiveVisitRecord(data)) {
             visitPhones.add(phone);
@@ -292,6 +352,7 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
         const email = leadsState.normalizeEmail(data.email);
         if (!email || !email.includes('@')) continue;
 
+        recordKeyMap.set(data, rawKey || phone || `email:${email}`);
         if (!grouped.has(email)) grouped.set(email, []);
         grouped.get(email).push(data);
         if (phone) {
@@ -376,13 +437,24 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
             continue;
         }
 
+        const track = (classification.profile !== PROFILES.GUIA_DOM && Boolean(selectedLead && selectedLead.solicitaVisita === true))
+            ? TRACKS.VISITA_PENDIENTE
+            : TRACKS.EXPLORATORIO;
+        const isExploratory = track === TRACKS.EXPLORATORIO;
+        const firstDay = isExploratory ? 5 : 3;
+        const secondDay = isExploratory ? 15 : 7;
+        const firstMinMs = isExploratory ? DAY5_MIN_MS : DAY3_MIN_MS;
+        const secondMinMs = isExploratory ? DAY15_MIN_MS : DAY7_MIN_MS;
+        const maxAgeMs = isExploratory ? MAX_AGE_EXPLORATORY_MS : MAX_AGE_MS;
+        const expiredReason = isExploratory ? 'EXPIRED_21D' : 'EXPIRED_14D';
+
         const elapsedMs = nowTs - originTs;
-        if (elapsedMs < DAY3_MIN_MS) {
-            skipped.push({ email, profile: classification.profile, reason: 'TOO_EARLY' });
+        if (elapsedMs < firstMinMs) {
+            skipped.push({ email, profile: classification.profile, track, reason: 'TOO_EARLY' });
             continue;
         }
-        if (elapsedMs >= MAX_AGE_MS) {
-            skipped.push({ email, profile: classification.profile, reason: 'EXPIRED_14D' });
+        if (elapsedMs >= maxAgeMs) {
+            skipped.push({ email, profile: classification.profile, track, reason: expiredReason });
             continue;
         }
 
@@ -390,33 +462,42 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
         const sameSequence = Boolean(
             nurtState &&
             nurtState.profile === classification.profile &&
+            (!nurtState.track || nurtState.track === track) &&
             (!nurtState.originTs || Math.abs(Number(nurtState.originTs) - originTs) < 60000)
         );
 
         if (sameSequence && Number(nurtState.failures || 0) >= MAX_PERMANENT_FAILURES) {
-            skipped.push({ email, profile: classification.profile, reason: 'PERMANENT_BOUNCE_QUARANTINE' });
+            skipped.push({ email, profile: classification.profile, track, reason: 'PERMANENT_BOUNCE_QUARANTINE' });
+            continue;
+        }
+
+        // Protección legacy: leads antiguos sin `track` que ya recibieron Día 7 no deben recibir Día 15.
+        if (sameSequence && isExploratory && !nurtState.track && Number(nurtState.lastSentDay || 0) >= 7) {
+            skipped.push({ email, profile: classification.profile, track, reason: 'ALREADY_SENT_FOR_WINDOW' });
             continue;
         }
 
         const lastSentDay = sameSequence ? Number(nurtState.lastSentDay || 0) : 0;
         let targetDay = null;
 
-        if (elapsedMs >= DAY7_MIN_MS) {
-            if (lastSentDay < 7) targetDay = 7;
-        } else if (elapsedMs >= DAY3_MIN_MS) {
-            if (lastSentDay < 3) targetDay = 3;
+        if (elapsedMs >= secondMinMs) {
+            if (lastSentDay < secondDay) targetDay = secondDay;
+        } else if (elapsedMs >= firstMinMs) {
+            if (lastSentDay < firstDay) targetDay = firstDay;
         }
 
         if (!targetDay) {
-            skipped.push({ email, profile: classification.profile, reason: 'ALREADY_SENT_FOR_WINDOW' });
+            skipped.push({ email, profile: classification.profile, track, reason: 'ALREADY_SENT_FOR_WINDOW' });
             continue;
         }
 
         candidates.push({
             email,
+            storageKey: recordKeyMap.get(selectedLead) || '',
             phones: [...emailPhones],
             profile: classification.profile,
             variant: classification.variant,
+            track,
             day: targetDay,
             originTs,
             elapsedHours: Math.floor(elapsedMs / HOUR_MS),
@@ -446,10 +527,34 @@ function wrapEmailLayout({ title, innerHtml, unsubUrl }) {
     </div>`;
 }
 
+function renderBlogLinksHtml(posts = []) {
+    if (!posts.length) return '';
+    return `
+        <div style="background-color:rgba(0,180,240,0.08);border:1px solid rgba(0,180,240,0.35);border-left:4px solid #00B4F0;padding:16px;margin:18px 0;border-radius:4px;">
+            <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Lectura recomendada para tu proyecto:</p>
+            <ul style="margin:0;padding-left:18px;font-size:14px;color:#0E1A24;line-height:1.55;">
+                ${posts.map(p => `<li style="margin-bottom:6px;"><a href="${escapeHtml(p.url)}" style="color:#0E1A24;font-weight:bold;text-decoration:underline;">${escapeHtml(p.title)}</a></li>`).join('')}
+            </ul>
+        </div>`;
+}
+
+function renderBlogLinksText(posts = []) {
+    if (!posts.length) return '';
+    return `\nLectura recomendada:\n${posts.map(p => `- ${p.title}: ${p.url}`).join('\n')}\n`;
+}
+
+function renderSoftVisitNoteHtml() {
+    return `<p style="font-size:13px;line-height:1.55;color:rgba(14,26,36,0.72);background:rgba(14,26,36,0.04);padding:12px 14px;border-radius:6px;border:1px solid rgba(14,26,36,0.14);margin-top:20px;"><strong>¿Y si más adelante quieres conversar tu idea en terreno?</strong> Sin compromiso, podemos coordinar una ${escapeHtml(EXPLORATORY_VISIT_DESC)} <a href="${CAL_URL}" style="color:#0E1A24;font-weight:bold;text-decoration:underline;">Ver disponibilidad cuando quieras</a>.</p>`;
+}
+
+function renderSoftVisitNoteText() {
+    return `\nSi más adelante quieres conversar tu idea en terreno, sin compromiso podemos coordinar una ${EXPLORATORY_VISIT_DESC} Disponibilidad cuando quieras: ${CAL_URL}\n`;
+}
+
 /**
- * Renderiza Asunto, HTML y Texto Plano según Perfil, Variante y Día (3 o 7).
+ * Renderiza Asunto, HTML y Texto Plano según Perfil, Variante, Carril y Día (3/7 o 5/15).
  */
-function renderNurturingEmail({ profile, variant, day, lead = {}, unsubUrl = '' }) {
+function renderNurturingEmail({ profile, variant, day, track, lead = {}, unsubUrl = '' }) {
     const rawName = String(lead.name || lead.nombre || '').trim();
     const rawFirst = rawName ? rawName.split(/\s+/)[0] : 'Estimado(a)';
     const firstNameHtml = escapeHtml(rawFirst);
@@ -460,12 +565,15 @@ function renderNurturingEmail({ profile, variant, day, lead = {}, unsubUrl = '' 
     const comunaTxt = rawComuna;
 
     const rawTipoComercial = String(lead.tipo || 'Proyecto Habitacional').trim();
-    const tipoTxt = normalizeAscii(rawTipoComercial).includes('amplia') || normalizeAscii(rawTipoComercial).includes('segundo')
+    const tipoNorm = normalizeAscii(rawTipoComercial);
+    const isAmpliacionTipo = tipoNorm.includes('amplia') || tipoNorm.includes('segundo');
+    const tipoTxt = isAmpliacionTipo
         ? 'Ampliación'
-        : (normalizeAscii(rawTipoComercial).includes('quincho')
+        : (tipoNorm.includes('quincho')
             ? 'Quincho'
-            : (normalizeAscii(rawTipoComercial).includes('remodela') ? 'Remodelación' : 'Casa Nueva'));
+            : (tipoNorm.includes('remodela') ? 'Remodelación' : 'Casa Nueva'));
 
+    const sistemaNorm = normalizeAscii(lead.sistemaComercial || lead.sistema || '');
     const rawResumen = String(lead.proyectoResumen || `${tipoTxt}${lead.areaNum ? ` (${lead.areaNum} m²)` : ''}`).trim();
     const resumenHtml = escapeHtml(rawResumen);
     const resumenTxt = rawResumen;
@@ -475,224 +583,358 @@ function renderNurturingEmail({ profile, variant, day, lead = {}, unsubUrl = '' 
     const rangoTxt = rawRango;
 
     const unsubLink = unsubUrl || buildUnsubscribeUrl(lead.email || '');
+    const effectiveTrack = track || (
+        (day === 5 || day === 15 || profile === PROFILES.GUIA_DOM)
+            ? TRACKS.EXPLORATORIO
+            : (day === 3 || day === 7 ? TRACKS.VISITA_PENDIENTE : (lead && lead.solicitaVisita === true ? TRACKS.VISITA_PENDIENTE : TRACKS.EXPLORATORIO))
+    );
 
-    // --- PERFIL 1: GUÍA DOM ---
-    if (profile === PROFILES.GUIA_DOM) {
-        if (variant === 'recepcion-final') {
-            if (day === 3) {
-                const subject = `${firstNameTxt}, lo que revisa la DOM (y el banco) en tu Recepción Final`;
+    // =========================================================================
+    // CARRIL A: EXPLORATORIO (Día 5 y Día 15 — educativo + blog + /#cotizador)
+    // =========================================================================
+    if (effectiveTrack === TRACKS.EXPLORATORIO) {
+        const isFirstTouch = day === 5 || day === 3;
+
+        // --- GUÍA DOM ---
+        if (profile === PROFILES.GUIA_DOM) {
+            if (variant === 'recepcion-final') {
+                if (isFirstTouch) {
+                    const posts = [BLOG_POSTS.regularizarDom, BLOG_POSTS.antesConstruir];
+                    const subject = `${firstNameTxt}, ¿sabías que una obra terminada igual puede trabarse en la tasación?`;
+                    const innerHtml = `
+                        <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                        <p>Hace unos días vimos que descargaste nuestro <em>Checklist de Recepción Final Municipal (DOM)</em>. <strong>¿Sabías que</strong> muchas propiedades se ven listas por fuera, pero se frenan al vender o pedir crédito hipotecario si faltan certificados SEC (TE1/TC6), Libro de Obras o concordancia con el plano aprobado?</p>
+                        <p>Además, si en el predio existen obras anexas no contratadas o construcciones preexistentes sin regularizar, la DOM suele objetar la recepción del conjunto.</p>
+                        ${renderBlogLinksHtml(posts)}
+                        <p>Si quieres probar escenarios y estimar un rango preliminar neto (+IVA) según metros cuadrados y materialidad, puedes hacerlo con calma en nuestro cotizador:</p>
+                        <p style="text-align:center;margin:24px 0;">
+                            <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Simular o Actualizar Mi Cotización</a>
+                        </p>
+                        <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Dudas generales? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+                    const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que descargaste nuestro Checklist de Recepción Final Municipal (DOM). ¿Sabías que una propiedad terminada igual puede frenar una tasación bancaria o venta si faltan certificados SEC (TE1/TC6), Libro de Obras o concordancia con planos aprobados, o si existen preexistencias sin regularizar?\n${renderBlogLinksText(posts)}\nSi quieres simular escenarios netos (+IVA) con calma:\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                    return { subject, html: wrapEmailLayout({ title: 'Lo que Revisan la DOM y el Banco', innerHtml, unsubUrl: unsubLink }), text };
+                }
+
+                const posts = [BLOG_POSTS.sumaAlzada];
+                const subject = `${firstNameTxt}, una lectura breve para planificar sin apuro`;
                 const innerHtml = `
                     <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                    <p>Vimos que descargaste nuestro <em>Checklist Oficial de Recepción Final Municipal (DOM)</em>. Un proyecto puede quedar terminado físicamente y aun así trabarse al momento de vender, hipotecar o pedir tasación bancaria si falta un certificado reglamentario.</p>
-                    <div style="background-color:rgba(0,180,240,0.08);border:1px solid rgba(0,180,240,0.35);border-left:4px solid #00B4F0;padding:16px;margin:18px 0;border-radius:4px;">
-                        <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Puntos que más bloquean una Recepción Final:</p>
-                        <ul style="margin:0;padding-left:18px;font-size:14px;color:#0E1A24;">
-                            <li><strong>Certificaciones de redes y Libro de Obras:</strong> Declaraciones SEC TE1 (electricidad) y TC6 (gas), empalmes definitivos y Libro de Obras completo y firmado.</li>
-                            <li><strong>Concordancia con planos aprobados:</strong> Cualquier cambio en terreno respecto del permiso aprobado exige tramitar Modificación de Proyecto.</li>
-                            <li><strong>Obras anexas o preexistencias sin regularizar:</strong> Si en el mismo predio existen ampliaciones previas irregulares, quinchos, piscinas u obras ejecutadas por terceros fuera del permiso, la DOM suele objetar la recepción del conjunto.</li>
-                        </ul>
-                    </div>
-                    <p>Si estás planificando construir o ampliar y quieres dimensionar tu proyecto desde el inicio con carpeta técnica ordenada, calcula tu estimación preliminar neto (+IVA) en nuestro cotizador:</p>
+                    <p>Hace un tiempo vimos que revisaste nuestro <em>Checklist de Recepción Final DOM</em>. Sabemos que este tipo de decisiones se evalúan con tiempo, así que te dejamos una lectura corta sobre cómo ordenar un proyecto desde el día 1 con contrato a suma alzada.</p>
+                    ${renderBlogLinksHtml(posts)}
                     <p style="text-align:center;margin:24px 0;">
-                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Cotizar Mi Proyecto</a>
+                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar o Simular Mi Proyecto</a>
                     </p>
-                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Tienes dudas sobre tu propiedad? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-                const text = `Hola ${firstNameTxt},\n\nRevisaste nuestro Checklist Oficial de Recepción Final Municipal (DOM). Un proyecto terminado en obra puede frenar una tasación bancaria o venta futura si falta respaldo documental:\n1. Certificados SEC TE1/TC6, empalmes definitivos y Libro de Obras al día.\n2. Concordancia exacta con los planos aprobados (o Modificación de Proyecto si hubo cambios).\n3. Sin obras anexas fuera de permiso ni construcciones preexistentes sin regularizar en el predio.\n\nSi estás evaluando construir o ampliar en la RM, estima valores netos (+IVA) y alcance DOM en nuestro cotizador:\n${COTIZADOR_URL}\n\nWhatsApp directo: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-                return { subject, html: wrapEmailLayout({ title: 'Checklist Recepción Final DOM', innerHtml, unsubUrl: unsubLink }), text };
+                    ${renderSoftVisitNoteHtml()}
+                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp directo: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+                const text = `Hola ${firstNameTxt},\n\nHace un tiempo vimos que revisaste nuestro Checklist de Recepción Final DOM. Te dejamos una lectura breve sobre cómo planificar con contrato a suma alzada:\n${renderBlogLinksText(posts)}\nActualizar o simular mi proyecto:\n${COTIZADOR_URL}\n${renderSoftVisitNoteText()}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                return { subject, html: wrapEmailLayout({ title: 'Planificar sin Apuro ni Sorpresas', innerHtml, unsubUrl: unsubLink }), text };
             }
 
-            const subject = 'Cómo evitar trabas municipales y asegurar tu carpeta técnica desde el día 1';
+            // Guía permiso-edificacion
+            if (isFirstTouch) {
+                const posts = [BLOG_POSTS.permisosDom, BLOG_POSTS.aislacionOguc];
+                const subject = `${firstNameTxt}, ¿sabías que un error previo al Permiso de Edificación puede frenar todo?`;
+                const innerHtml = `
+                    <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                    <p>Hace unos días vimos que descargaste nuestra <em>Guía del Permiso de Edificación en la RM</em>. <strong>¿Sabías que</strong> muchos proyectos pagan planos dos veces por no revisar antes las condiciones del predio (CIP), factibilidad sanitaria o preexistencias sin regularizar?</p>
+                    <p>Informarse primero ahorra meses y evita reajustes innecesarios antes de diseñar o cotizar en serio.</p>
+                    ${renderBlogLinksHtml(posts)}
+                    <p>Cuando quieras probar metros cuadrados o comparar materialidades (Acero Galvanizado desde 19 UF/m², Panel SIP desde 21 UF/m² o Albañilería desde 25 UF/m² +IVA), usa nuestro cotizador online:</p>
+                    <p style="text-align:center;margin:24px 0;">
+                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Simular Mi Proyecto en Línea</a>
+                    </p>
+                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">Consultas generales por WhatsApp: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+                const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que descargaste nuestra Guía del Permiso de Edificación en la RM. ¿Sabías que muchos proyectos pagan planos dos veces por no revisar antes CIP, factibilidad sanitaria o preexistencias?\n${renderBlogLinksText(posts)}\nPrueba m² y materialidades (Acero Galvanizado desde 19 UF/m², Panel SIP desde 21 UF/m², Albañilería desde 25 UF/m² +IVA):\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                return { subject, html: wrapEmailLayout({ title: 'Antes de Ingresar un Permiso DOM', innerHtml, unsubUrl: unsubLink }), text };
+            }
+
+            const posts = [BLOG_POSTS.antesConstruir];
+            const subject = `${firstNameTxt}, 7 puntos clave para cuando decidas dar el primer paso`;
             const innerHtml = `
                 <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                <p>La diferencia entre una obra que obtiene su <strong>Certificado de Recepción Final Definitiva</strong> sin tropiezos y una que queda estancada por años está en la coordinación entre arquitectura, cálculo, ejecución y Libro de Obras desde el primer día.</p>
-                <p>En <strong>Constructora Cuatropuntas</strong> ejecutamos proyectos llave en mano bajo contrato a suma alzada. Cuando contratamos diseño/cálculo y obra en la RM, gestionamos el ciclo completo sobre lo construido por nuestro equipo hasta la Recepción Final (sujeto a que no existan obras anexas de terceros ni preexistencias irregulares en el predio).</p>
+                <p>Hace un tiempo vimos que descargaste nuestra <em>Guía del Permiso de Edificación</em>. Como sabemos que construir es un proceso que se madura con calma, te compartimos esta lista práctica para tener a mano cuando quieras comparar alternativas.</p>
+                ${renderBlogLinksHtml(posts)}
                 <p style="text-align:center;margin:24px 0;">
-                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;margin:4px;">Calcular Cotización Preliminar</a>
-                    <a href="${CAL_URL}" style="display:inline-block;background:#0E1A24;color:#FFFFFF;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;margin:4px;">Agendar Visita Técnica a Terreno</a>
+                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar o Simular Presupuesto</a>
                 </p>
-                <p style="font-size:13px;color:rgba(14,26,36,0.72);">Atención técnica en Región Metropolitana: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">WhatsApp +56 9 2738 4075</a>.</p>`;
-            const text = `Hola ${firstNameTxt},\n\nLa obtención del Certificado de Recepción Final Definitiva depende de coordinar desde el día 1 planos aprobados, Libro de Obras, certificados SEC y cumplimiento térmico OGUC.\n\nEn Constructora Cuatropuntas trabajamos bajo contrato a suma alzada en toda la Región Metropolitana. Cuando llevas diseño/cálculo y obra con nosotros, gestionamos el expediente completo sobre lo ejecutado por nuestro equipo hasta la Recepción Final (siempre que no existan obras anexas no contratadas ni preexistencias sin regularizar).\n\n- Cotizador web: ${COTIZADOR_URL}\n- Agendar Visita Técnica a Terreno: ${CAL_URL}\n- WhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-            return { subject, html: wrapEmailLayout({ title: 'Carpeta Técnica y Recepción Final DOM', innerHtml, unsubUrl: unsubLink }), text };
+                ${renderSoftVisitNoteHtml()}
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp directo: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+            const text = `Hola ${firstNameTxt},\n\nHace un tiempo vimos que descargaste nuestra Guía del Permiso de Edificación. Te dejamos 7 puntos clave para cuando decidas avanzar:\n${renderBlogLinksText(posts)}\nSimular presupuesto preliminar:\n${COTIZADOR_URL}\n${renderSoftVisitNoteText()}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Lista Práctica Antes de Construir', innerHtml, unsubUrl: unsubLink }), text };
         }
 
-        // Variante permiso-edificacion
-        if (day === 3) {
-            const subject = `${firstNameTxt}, 3 errores previos al Permiso de Edificación que encarecen la obra en la RM`;
+        // --- OBRA MAYOR INTEGRAL ---
+        if (profile === PROFILES.OBRA_MAYOR_INTEGRAL) {
+            if (isFirstTouch) {
+                const posts = isAmpliacionTipo
+                    ? [BLOG_POSTS.ampliacionEtapas, BLOG_POSTS.regularizarDom]
+                    : (sistemaNorm.includes('acero') || sistemaNorm.includes('galvanizado')
+                        ? [BLOG_POSTS.comparativaSistemas, BLOG_POSTS.aceroGalvanizado]
+                        : [BLOG_POSTS.comparativaSistemas, BLOG_POSTS.antesConstruir]);
+                const hook = isAmpliacionTipo
+                    ? 'en una ampliación o segundo piso, la clave para no transformar tu casa en un caos es planificar por etapas con protocolos de faena limpia —y regularizar ante la DOM para no castigar el valor de tasación al vender?'
+                    : 'el sistema constructivo que elijas (Acero Galvanizado, Panel SIP o Albañilería) no solo cambia el valor por m², sino también los plazos, el confort térmico en verano/invierno y el desempeño sísmico?';
+                const subject = isAmpliacionTipo
+                    ? `${firstNameTxt}, ¿sabías cómo se planifica una ampliación para cuidar la rutina del hogar?`
+                    : `${firstNameTxt}, ¿sabías cuánto cambia tu casa según el sistema constructivo?`;
+                const innerHtml = `
+                    <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                    <p>Hace unos días vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
+                    <p><strong>¿Sabías que</strong> ${hook}</p>
+                    <p>Cuando nos toca llevar el ciclo integral (diseño/cálculo y obra), gestionamos el expediente hasta el <strong>Certificado de Recepción Final Definitiva</strong> exclusivamente sobre lo ejecutado por Cuatropuntas (siempre que no existan obras anexas no contratadas ni construcciones preexistentes sin regularizar en el predio).</p>
+                    ${renderBlogLinksHtml(posts)}
+                    <p>Si estás evaluando ideas a tu ritmo, puedes volver al cotizador para probar otros metros cuadrados, materialidad o etapa de planos y actualizar tu referencia:</p>
+                    <p style="text-align:center;margin:24px 0;">
+                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar o Simular Otra Cotización</a>
+                    </p>
+                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">Si te surge una duda rápida mientras miras opciones, escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+                const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\n¿Sabías que ${hook}\n\nEn modalidad integral gestionamos desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre lo ejecutado por Cuatropuntas (excluyendo obras anexas no contratadas o preexistencias sin regularizar).\n${renderBlogLinksText(posts)}\nPrueba otros m² o materialidades y actualiza tu cotización aquí:\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                return { subject, html: wrapEmailLayout({ title: isAmpliacionTipo ? 'Ideas Clave para tu Ampliación' : 'Elegir Bien Antes de Construir', innerHtml, unsubUrl: unsubLink }), text };
+            }
+
+            const posts = [BLOG_POSTS.sumaAlzada, BLOG_POSTS.aislacionOguc];
+            const subject = `${firstNameTxt}, ¿cambió tu idea desde que cotizaste tu ${tipoTxt}?`;
             const innerHtml = `
                 <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                <p>Hace unos días descargaste nuestra <em>Guía Práctica del Permiso de Edificación en la RM</em>. En nuestras evaluaciones en terreno vemos un patrón frecuente: muchas familias contratan planos sin validar antes dos filtros clave del terreno, lo que termina en observaciones municipales o reajustes de presupuesto.</p>
-                <div style="background-color:rgba(14,26,36,0.04);border-left:4px solid #00B4F0;padding:16px;margin:18px 0;border-radius:4px;">
-                    <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Antes de ingresar un expediente a la DOM, revisa esto:</p>
-                    <ul style="margin:0;padding-left:18px;font-size:14px;color:#0E1A24;">
-                        <li><strong>CIP y normativa del predio:</strong> Coeficiente de constructibilidad, rasantes, antejardín y afectaciones a utilidad pública.</li>
-                        <li><strong>Factibilidad técnica y sanitaria:</strong> Empalmes vigentes o solución particular SEREMI de Salud en sectores rurales o de parcela (Art. 55 LGUC cuando corresponda).</li>
-                        <li><strong>Preexistencias sin regularizar:</strong> Si existen construcciones previas no regularizadas en el sitio, pueden frenar la tramitación hasta resolver su situación.</li>
-                    </ul>
-                </div>
-                <p>Si ya tienes los metros cuadrados aproximados y la comuna en la Región Metropolitana, puedes estimar hoy un rango preliminar neto (+IVA) según materialidad (Acero Galvanizado desde 19 UF/m², Panel SIP desde 21 UF/m² o Albañilería desde 25 UF/m²) y etapa de planos/DOM:</p>
+                <p>Hace un tiempo vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA). Sabemos que un proyecto se madura con calma y muchas veces cambian las medidas, la distribución o los plazos.</p>
+                <p><strong>¿Sabías que</strong> antes de comparar dos presupuestos distintos conviene revisar que ambos estén bajo <strong>contrato a suma alzada</strong> y con el mismo estándar de aislación térmica para la RM? Así evitas comparar peras con manzanas.</p>
+                ${renderBlogLinksHtml(posts)}
                 <p style="text-align:center;margin:24px 0;">
-                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Calcular Presupuesto Preliminar</a>
+                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar Mi Presupuesto Preliminar</a>
                 </p>
-                <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres comentarnos brevemente tu caso? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-            const text = `Hola ${firstNameTxt},\n\nHace unos días descargaste nuestra Guía Práctica del Permiso de Edificación en la RM. Antes de contratar planos o ingresar un expediente a la DOM, conviene validar tres puntos críticos en el terreno:\n1. Certificado de Informaciones Previas (CIP): constructibilidad, rasantes, antejardín y afectaciones.\n2. Factibilidad sanitaria y de servicios: empalmes o aprobación SEREMI de Salud en parcelas (y Art. 55 LGUC si aplica).\n3. Preexistencias en el predio: construcciones previas sin regularizar pueden detener la tramitación.\n\nSi ya tienes superficie estimada y comuna en la Región Metropolitana, calcula tu rango preliminar neto (+IVA) (Acero Galvanizado desde 19 UF/m², SIP desde 21 UF/m², Albañilería desde 25 UF/m²) en nuestro cotizador oficial:\n${COTIZADOR_URL}\n\nConsultas directas por WhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile · www.cuatropuntas.com\nSi no deseas recibir más correos de seguimiento: ${unsubLink}`;
-            return { subject, html: wrapEmailLayout({ title: 'Permiso de Edificación DOM en la RM', innerHtml, unsubUrl: unsubLink }), text };
+                ${renderSoftVisitNoteHtml()}
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp directo: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+            const text = `Hola ${firstNameTxt},\n\nHace un tiempo vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA). Sabemos que las ideas y medidas cambian con el tiempo.\n\n¿Sabías que comparar dos presupuestos solo tiene sentido si ambos son a suma alzada y cumplen el mismo nivel térmico?\n${renderBlogLinksText(posts)}\nActualiza tu presupuesto preliminar en línea:\n${COTIZADOR_URL}\n${renderSoftVisitNoteText()}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Actualiza tu Idea Cuando Quieras', innerHtml, unsubUrl: unsubLink }), text };
         }
 
-        const subject = 'De la guía PDF a un presupuesto real por m² y factibilidad en terreno';
+        // --- OBRA MAYOR SOLO EJECUCIÓN ---
+        if (profile === PROFILES.OBRA_MAYOR_EJECUCION) {
+            if (isFirstTouch) {
+                const posts = [BLOG_POSTS.partidas, BLOG_POSTS.sumaAlzada];
+                const subject = `${firstNameTxt}, ¿sabías qué revisar en un presupuesto sobre planos antes de construir?`;
+                const innerHtml = `
+                    <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                    <p>Hace unos días vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA), en modalidad de <strong>solo ejecución material de obra (-6%)</strong>.</p>
+                    <p><strong>¿Sabías que</strong> cuando ya tienes planos o arquitecto propio, la diferencia entre una obra ordenada y una con sobrecostos suele estar en qué tan claras vienen las partidas y el respaldo documental (<strong>Libro de Obras</strong> y certificados SEC <strong>TE1</strong> / <strong>TC6</strong>)?</p>
+                    ${renderBlogLinksHtml(posts)}
+                    <p>Si ajustas superficies o especificaciones con tu arquitecto, puedes actualizar tu referencia preliminar en cualquier momento:</p>
+                    <p style="text-align:center;margin:24px 0;">
+                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar o Simular Otra Cotización</a>
+                    </p>
+                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Tienes dudas puntuales? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> o a <a href="mailto:contacto@cuatropuntas.com" style="color:#0E1A24;font-weight:bold;">contacto@cuatropuntas.com</a>.</p>`;
+                const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA), modalidad solo ejecución material de obra (-6%).\n\n¿Sabías que con planos o arquitecto propio la clave está en partidas claras, Libro de Obras al día y certificados SEC TE1/TC6?\n${renderBlogLinksText(posts)}\nActualiza tu estimación cuando cambien los planos:\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL}) · contacto@cuatropuntas.com\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                return { subject, html: wrapEmailLayout({ title: 'Comparar Presupuestos Sobre Planos', innerHtml, unsubUrl: unsubLink }), text };
+            }
+
+            const posts = [BLOG_POSTS.antesConstruir];
+            const subject = `${firstNameTxt}, ¿avanzó tu proyecto sobre planos en ${comunaTxt}?`;
+            const innerHtml = `
+                <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                <p>Hace un tiempo vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> (${rangoHtml} UF netas, sin IVA). Sabemos que entre revisiones de arquitectura y presupuesto los plazos se mueven.</p>
+                <p>Te dejamos esta lectura práctica sobre los 7 puntos clave que conviene tener listos antes de contratar la ejecución (incluyendo <strong>Libro de Obras</strong> y certificados SEC <strong>TE1</strong> / <strong>TC6</strong> para tu modalidad de <strong>solo ejecución material de obra</strong>).</p>
+                ${renderBlogLinksHtml(posts)}
+                <p style="text-align:center;margin:24px 0;">
+                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar Mi Presupuesto Preliminar</a>
+                </p>
+                ${renderSoftVisitNoteHtml()}
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> · contacto@cuatropuntas.com</p>`;
+            const text = `Hola ${firstNameTxt},\n\nHace un tiempo vimos que pediste un presupuesto en nuestra página para ${resumenTxt} (${rangoTxt} UF netas, sin IVA).\n\nTe dejamos esta lectura sobre 7 puntos clave antes de contratar la ejecución material de obra (Libro de Obras y certificados SEC TE1/TC6):\n${renderBlogLinksText(posts)}\nActualizar presupuesto preliminar:\n${COTIZADOR_URL}\n${renderSoftVisitNoteText()}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Guía Rápida Antes de Ejecutar', innerHtml, unsubUrl: unsubLink }), text };
+        }
+
+        // --- QUINCHO / REMODELACIÓN ---
+        if (isFirstTouch) {
+            if (variant === 'quincho') {
+                const posts = [BLOG_POSTS.partidas, BLOG_POSTS.sumaAlzada];
+                const subject = `${firstNameTxt}, ¿sabías qué es lo que realmente hace variar el precio de un quincho?`;
+                const innerHtml = `
+                    <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                    <p>Hace unos días vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
+                    <p><strong>¿Sabías que</strong> dos quinchos del mismo tamaño pueden costar muy distinto según lo que incluyen? Nuestra referencia base (desde 12 UF/m² en Madera o Acero Galvanizado, o 15 UF/m² en Albañilería +IVA) contempla techumbre, radier afinado, parrilla en obra con ladrillo refractario y manivela frontal, campana con tiraje y mesón básico. Apartes como agua/desagües, electricidad, muebles cerrados o cubiertas de piedra cambian bastante el total.</p>
+                    ${renderBlogLinksHtml(posts)}
+                    <p>Si estás comparando medidas o materialidades, ajusta tu estimación cuando quieras:</p>
+                    <p style="text-align:center;margin:24px 0;">
+                        <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Ajustar Medidas o Materialidad</a>
+                    </p>
+                    <p style="font-size:13px;color:rgba(14,26,36,0.72);">Consultas rápidas por WhatsApp: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+                const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\n¿Sabías que dos quinchos del mismo tamaño varían mucho según partidas adicionales? La base (12 UF/m² Madera o Acero Galvanizado; 15 UF/m² Albañilería +IVA) incluye techumbre, radier, parrilla refractaria con manivela, campana y mesón básico.\n${renderBlogLinksText(posts)}\nAjusta medidas o materialidad aquí:\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+                return { subject, html: wrapEmailLayout({ title: 'Qué Define el Costo de un Quincho', innerHtml, unsubUrl: unsubLink }), text };
+            }
+
+            const posts = [BLOG_POSTS.banoCocinaM2, BLOG_POSTS.cocinaCanerias];
+            const subject = `${firstNameTxt}, ¿sabías por qué remodelar baños o cocinas no funciona por m²?`;
+            const innerHtml = `
+                <p>Hola <strong>${firstNameHtml}</strong>,</p>
+                <p>Hace unos días vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
+                <p><strong>¿Sabías que</strong> el error más caro al remodelar es cambiar solo terminaciones o muebles sin revisar la antigüedad de las cañerías y la red eléctrica? Por eso los baños (65–95 UF +IVA) y cocinas (90–160 UF +IVA) se evalúan por densidad de instalaciones y no por m² lineal.</p>
+                ${renderBlogLinksHtml(posts)}
+                <p>Si estás afinando qué espacios intervenir, puedes simular otro alcance en línea:</p>
+                <p style="text-align:center;margin:24px 0;">
+                    <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Simular Otro Alcance en Línea</a>
+                </p>
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp directo: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+            const text = `Hola ${firstNameTxt},\n\nHace unos días vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\n¿Sabías que el error más caro al remodelar es cambiar muebles o revestimientos sin considerar el estado de cañerías y electricidad? Por eso baños (65–95 UF +IVA) y cocinas (90–160 UF +IVA) se valorizan por densidad de instalaciones.\n${renderBlogLinksText(posts)}\nSimula otro alcance aquí:\n${COTIZADOR_URL}\n\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Lo Que No Se Ve en una Remodelación', innerHtml, unsubUrl: unsubLink }), text };
+        }
+
+        const posts = variant === 'quincho' ? [BLOG_POSTS.sumaAlzada] : [BLOG_POSTS.partidas];
+        const subject = `${firstNameTxt}, ¿cambió tu idea para tu ${tipoTxt} en ${comunaTxt}?`;
         const innerHtml = `
             <p>Hola <strong>${firstNameHtml}</strong>,</p>
-            <p>Cerramos este ciclo de orientación técnica con una idea práctica: una guía resuelve el marco general, pero el costo real y los plazos de un proyecto dependen siempre del tipo de obra, las condiciones de suelo, el emplazamiento en la Región Metropolitana y el estado de tus planos.</p>
-            <p>En <strong>Constructora Cuatropuntas</strong> trabajamos con <strong>contrato a suma alzada e itemizado detallado</strong>: una vez que evaluamos tu propiedad en terreno, definimos el alcance completo —desde diseño, cálculo estructural y gestión DOM hasta el Certificado de Recepción Final Definitiva sobre lo ejecutado por nuestra constructora— con respaldo legal conforme al Art. 18 de la LGUC.</p>
+            <p>Hace un tiempo vimos que pediste un presupuesto en nuestra página para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA). Sabemos que estas mejoras del hogar suelen planificarse con calma.</p>
+            <p>Te compartimos una lectura breve que te servirá cuando quieras retomar y comparar propuestas en igualdad de condiciones.</p>
+            ${renderBlogLinksHtml(posts)}
             <p style="text-align:center;margin:24px 0;">
-                <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;margin:4px;">Ir al Cotizador Online</a>
-                <a href="${CAL_URL}" style="display:inline-block;background:#0E1A24;color:#FFFFFF;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;margin:4px;">Agendar Visita Técnica a Terreno</a>
+                <a href="${COTIZADOR_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:13px 24px;border-radius:6px;font-weight:bold;">Actualizar Mi Estimación</a>
             </p>
-            <p style="font-size:13px;color:rgba(14,26,36,0.72);">Si aún estás evaluando opciones sin fecha definida, puedes retomar cuando quieras en <a href="${COTIZADOR_URL}" style="color:#0E1A24;font-weight:bold;">www.cuatropuntas.com/#cotizador</a> o por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-        const text = `Hola ${firstNameTxt},\n\nCerramos este seguimiento técnico recordando un punto práctico: una guía ordena el proceso, pero el presupuesto real depende del tipo de obra, condiciones del terreno, emplazamiento en la Región Metropolitana y etapa de planos.\n\nEn Constructora Cuatropuntas trabajamos con contrato a suma alzada e itemizado detallado y garantías legales Art. 18 LGUC, abarcando desde diseño y cálculo hasta la gestión DOM hacia el Certificado de Recepción Final Definitiva sobre las obras que ejecutamos.\n\n- Cotizador preliminar en línea: ${COTIZADOR_URL}\n- Agendar Visita Técnica a Terreno: ${CAL_URL}\n- WhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-        return { subject, html: wrapEmailLayout({ title: 'De la Guía Técnica a tu Presupuesto Real', innerHtml, unsubUrl: unsubLink }), text };
+            ${renderSoftVisitNoteHtml()}
+            <p style="font-size:13px;color:rgba(14,26,36,0.72);">WhatsApp directo: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+        const text = `Hola ${firstNameTxt},\n\nHace un tiempo vimos que pediste un presupuesto en nuestra página para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n${renderBlogLinksText(posts)}\nActualiza tu estimación cuando quieras:\n${COTIZADOR_URL}\n${renderSoftVisitNoteText()}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+        return { subject, html: wrapEmailLayout({ title: 'Retoma Tu Idea Cuando Quieras', innerHtml, unsubUrl: unsubLink }), text };
     }
 
-    // --- PERFIL 2: OBRA MAYOR INTEGRAL (Idea / Planos) ---
+    // =========================================================================
+    // CARRIL B: VISITA_PENDIENTE (Día 3 y Día 7 — primera visita exploratoria realista)
+    // =========================================================================
     if (profile === PROFILES.OBRA_MAYOR_INTEGRAL) {
         if (day === 3) {
-            const subject = `${firstNameTxt}, cómo cerramos el presupuesto a Suma Alzada de tu ${tipoTxt} en ${comunaTxt}`;
+            const posts = [isAmpliacionTipo ? BLOG_POSTS.ampliacionEtapas : BLOG_POSTS.sumaAlzada];
+            const subject = `${firstNameTxt}, cómo organizamos la primera visita exploratoria para tu ${tipoTxt} en ${comunaTxt}`;
             const innerHtml = `
                 <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                <p>Hace unos días generaste una estimación preliminar para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
-                <p>Sabemos que la mayor preocupación al iniciar una obra habitacional es que el presupuesto cambie a mitad de camino o que el trámite municipal quede inconcluso. Por eso nuestro proceso se sostiene en dos pilares contractuales:</p>
+                <p>Hace unos días cotizaste <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>) y nos indicaste interés en coordinar una visita.</p>
+                <p>Para que sepas exactamente qué esperar (sin complicaciones ni compromisos), te contamos cómo funciona nuestra <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
                 <div style="background-color:rgba(14,26,36,0.04);border-left:4px solid #0E1A24;padding:16px;margin:18px 0;border-radius:4px;">
                     <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">1. Contrato a Suma Alzada y Garantías Art. 18 LGUC</p>
-                    <p style="margin:0 0 10px 0;font-size:14px;color:#0E1A24;">Tras el levantamiento en terreno entregamos un itemizado cerrado sobre todas las partidas acordadas: sin cobros sorpresa durante la faena y con respaldo legal de 10 años en estructura, 5 años en instalaciones y 3 años en terminaciones.</p>
+                    <p style="margin:0 0 10px 0;font-size:14px;color:#0E1A24;">Si avanzas tras la visita y los estudios correspondientes, trabajamos con itemizado cerrado sobre las partidas acordadas y respaldo legal de 10 años en estructura, 5 años en instalaciones y 3 años en terminaciones.</p>
                     <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">2. Gestión DOM hasta Recepción Final Definitiva</p>
-                    <p style="margin:0;font-size:14px;color:#0E1A24;">En tu modalidad integral (diseño/cálculo y gestión municipal), cubrimos el ciclo completo desde el expediente de Permiso de Edificación hasta la obtención del <strong>Certificado de Recepción Final Definitiva</strong> exclusivamente sobre las obras ejecutadas por Cuatropuntas según planos aprobados (derechos municipales 1,5% tabla MINVU y empalmes definitivos se pagan aparte al costo real).</p>
+                    <p style="margin:0;font-size:14px;color:#0E1A24;">En modalidad integral cubrimos el ciclo completo desde el Permiso de Edificación hasta el <strong>Certificado de Recepción Final Definitiva</strong> exclusivamente sobre las obras ejecutadas por Cuatropuntas según planos aprobados (derechos municipales 1,5% tabla MINVU y empalmes aparte al costo real).</p>
                 </div>
                 <p style="font-size:13px;color:rgba(14,26,36,0.72);background:rgba(14,26,36,0.04);padding:12px;border-radius:4px;border:1px solid rgba(14,26,36,0.14);"><strong>Nota de transparencia técnica:</strong> Si en el predio se ejecutan obras anexas no contratadas por el mandante o terceros (quinchos, piscinas, ampliaciones adicionales o paisajismo/obras exteriores) o existen construcciones preexistentes sin regularizar, Cuatropuntas no tramitará la Recepción Final.</p>
-                <p>El siguiente paso para pasar del rango estimado a tu propuesta cerrada es revisar deslindes, suelo, cotas y preexistencias directamente en tu propiedad:</p>
+                ${renderBlogLinksHtml(posts)}
                 <p style="text-align:center;margin:24px 0;">
-                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
                 </p>
                 <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Quieres resolver una duda antes de agendar? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-            const text = `Hola ${firstNameTxt},\n\nHace unos días estimaste tu proyecto ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\nPara darte certeza financiera y normativa antes de partir, trabajamos bajo dos pilares:\n1. Contrato a Suma Alzada e itemizado cerrado: presupuesto inalterable sobre las partidas acordadas y garantía legal Art. 18 LGUC (10 años estructura, 5 instalaciones, 3 terminaciones).\n2. Gestión DOM hasta Recepción Final Definitiva: en modalidad integral cubrimos desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre lo ejecutado por Cuatropuntas según planos aprobados (derechos municipales 1,5% MINVU y empalmes aparte al costo real).\n\nNota de transparencia: si el mandante o terceros ejecutan obras anexas no contratadas (quinchos, piscinas, ampliaciones adicionales o paisajismo/exteriores) o existen construcciones preexistentes sin regularizar en el predio, Cuatropuntas no tramitará la Recepción Final.\n\nPara levantar suelo, cotas y preexistencias y emitir tu presupuesto formal cerrado:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-            return { subject, html: wrapEmailLayout({ title: 'Suma Alzada y Gestión DOM Integral', innerHtml, unsubUrl: unsubLink }), text };
+            const text = `Hola ${firstNameTxt},\n\nHace unos días cotizaste ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA) y nos indicaste interés en coordinar una visita.\n\nEsta consiste en una ${EXPLORATORY_VISIT_DESC}\n\nSi decides avanzar, trabajamos bajo contrato a Suma Alzada (garantía Art. 18 LGUC: 10/5/3 años) y en modalidad integral gestionamos desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre lo ejecutado por Cuatropuntas (excluyendo obras anexas no contratadas o preexistencias sin regularizar).\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Tu Primera Visita Exploratoria', innerHtml, unsubUrl: unsubLink }), text };
         }
 
-        const subject = `${firstNameTxt}, cupos de inspección en terreno para tu proyecto en ${comunaTxt}`;
+        const posts = [BLOG_POSTS.antesConstruir];
+        const subject = `${firstNameTxt}, ¿coordinamos la primera visita exploratoria en ${comunaTxt}?`;
         const innerHtml = `
             <p>Hola <strong>${firstNameHtml}</strong>,</p>
-            <p>Queremos hacer un breve seguimiento respecto a tu cotización preliminar para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA).</p>
-            <p>Para mantener la supervisión directa de nuestros directores de obra y protocolos de faena limpia (especialmente clave si se trata de ampliaciones o segundos pisos planificados por etapas para minimizar impacto en tu rutina diaria), limitamos el inicio simultáneo a un máximo de <strong>3 a 4 faenas por mes</strong>.</p>
-            <p>En la visita técnica en terreno auditamos cuatro aspectos concretos para entregarte tu presupuesto formal a suma alzada:</p>
-            <ul style="font-size:14px;color:#0E1A24;line-height:1.6;">
-                <li>Capacidad de carga de suelo o estructura existente, deslindes y pendientes.</li>
-                <li>Factibilidad de empalmes sanitarios/eléctricos y preexistencias frente a la DOM.</li>
-                <li>Definición exacta de especificaciones técnicas y terminaciones (niveles Base, Confort DVH o Premium).</li>
-                <li>Carta Gantt realista y ruta crítica desde permiso municipal hasta Recepción Final Definitiva.</li>
-            </ul>
+            <p>Queremos hacer un breve seguimiento respecto a tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA).</p>
+            <p>Si aún quieres que pasemos a conocer tu proyecto, recuerda que se trata de una <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
+            <p>Solo necesitas tener a mano tus ideas, dudas o alguna foto de referencia si quieres mostrarla; para resguardar la supervisión directa en obra limitamos nuestro inicio a <strong>3 a 4 faenas simultáneas por mes</strong>.</p>
+            ${renderBlogLinksHtml(posts)}
             <p style="text-align:center;margin:24px 0;">
-                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
             </p>
-            <p style="font-size:13px;color:rgba(14,26,36,0.72);">Si tu proyecto está previsto para más adelante o quieres ajustar m²/materialidad, cuéntanos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> o genera una nueva simulación en <a href="${COTIZADOR_URL}" style="color:#0E1A24;font-weight:bold;">www.cuatropuntas.com/#cotizador</a>.</p>`;
-        const text = `Hola ${firstNameTxt},\n\nHacemos un breve seguimiento sobre tu estimación para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nPara resguardar supervisión directa y faena limpia (especialmente en obras o ampliaciones planificadas por etapas para minimizar impacto en tu rutina), iniciamos un máximo de 3 a 4 faenas por mes.\n\nEn la Visita Técnica en Terreno revisamos suelo o estructura existente, empalmes y preexistencias DOM, nivel de terminaciones y carta Gantt realista hasta Recepción Final Definitiva, entregándote luego tu presupuesto formal a Suma Alzada.\n\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-        return { subject, html: wrapEmailLayout({ title: 'Evaluación Técnica en Terreno', innerHtml, unsubUrl: unsubLink }), text };
+            <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres dejarlo para más adelante o simular otra medida? <a href="${COTIZADOR_URL}" style="color:#0E1A24;font-weight:bold;">Actualiza tu cotización aquí</a> o escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+        const text = `Hola ${firstNameTxt},\n\nSeguimiento breve respecto a tu solicitud para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nRecuerda que es una ${EXPLORATORY_VISIT_DESC}\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nActualizar cotización: ${COTIZADOR_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+        return { subject, html: wrapEmailLayout({ title: 'Coordinar Primera Visita Exploratoria', innerHtml, unsubUrl: unsubLink }), text };
     }
 
-    // --- PERFIL 3: OBRA MAYOR SOLO EJECUCIÓN (PermisoAprobado / ArquitectoPropio) ---
     if (profile === PROFILES.OBRA_MAYOR_EJECUCION) {
         if (day === 3) {
-            const subject = `${firstNameTxt}, cómo ejecutamos fielmente los planos de tu arquitecto (Libro de Obras + SEC)`;
+            const posts = [BLOG_POSTS.partidas];
+            const subject = `${firstNameTxt}, primera visita exploratoria para revisar tus planos (Libro de Obras + SEC)`;
             const innerHtml = `
                 <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                <p>Vimos en tu cotización para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA) que ya cuentas con <strong>permiso DOM aprobado o arquitecto propio</strong>, por lo que aplicó automáticamente nuestra modalidad de <strong>solo ejecución material de obra (-6%)</strong>.</p>
-                <p>Sabemos lo que exige un arquitecto patrocinante y un mandante en obra cuando el expediente ya está encaminado: cero improvisaciones en terreno y respaldo técnico impecable para que la Recepción Final avance sin reparos.</p>
+                <p>Vimos en tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA) que cuentas con <strong>permiso DOM aprobado o arquitecto propio</strong> (modalidad de <strong>solo ejecución material de obra (-6%)</strong>) y te gustaría coordinar una visita.</p>
+                <p>Nuestra <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
                 <div style="background-color:rgba(14,26,36,0.04);border-left:4px solid #0E1A24;padding:16px;margin:18px 0;border-radius:4px;">
-                    <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Qué incluye nuestra Carpeta Técnica del Constructor:</p>
+                    <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Qué incluye nuestra Carpeta Técnica del Constructor al ejecutar:</p>
                     <ul style="margin:0;padding-left:18px;font-size:14px;color:#0E1A24;">
-                        <li><strong>Ejecución fiel a EETT y planos aprobados:</strong> Cubicaciones y contrato a Suma Alzada sin partidas ocultas, bajo dirección coordinada con tu arquitecto.</li>
-                        <li><strong>Libro de Obras reglamentario al día (Art. 1.2.9 OGUC):</strong> Registro continuo de hitos, hormigonado, recepción de enfierradura e inspecciones.</li>
-                        <li><strong>Seguridad y faena limpia (Art. 5.8.3 OGUC):</strong> Cierres provisorios, orden de faena y trazabilidad de materiales.</li>
-                        <li><strong>Certificados SEC e instalaciones listos:</strong> Entrega formal de declaraciones <strong>TE1</strong> (eléctrica) y <strong>TC6</strong> (gas), pruebas de presión sanitaria e informes de calidad para que tu arquitecto gestione la Recepción Final ante la DOM.</li>
+                        <li><strong>Ejecución fiel a EETT y planos aprobados:</strong> Contrato a Suma Alzada coordinado con tu arquitecto.</li>
+                        <li><strong>Libro de Obras reglamentario al día (Art. 1.2.9 OGUC):</strong> Registro continuo de hitos e inspecciones.</li>
+                        <li><strong>Seguridad y faena limpia (Art. 5.8.3 OGUC):</strong> Cierres provisorios y orden de faena.</li>
+                        <li><strong>Certificados SEC e instalaciones:</strong> Declaraciones <strong>TE1</strong> (electricidad) y <strong>TC6</strong> (gas) para que tu arquitecto tramite la Recepción Final.</li>
                     </ul>
                 </div>
-                <p>Si quieres que revisemos los planos y especificaciones en tu terreno para emitir un presupuesto formal a suma alzada:</p>
+                ${renderBlogLinksHtml(posts)}
                 <p style="text-align:center;margin:24px 0;">
-                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
                 </p>
-                <p style="font-size:13px;color:rgba(14,26,36,0.72);">También puedes enviarnos tus planos o dudas técnicas por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> o a <a href="mailto:contacto@cuatropuntas.com" style="color:#0E1A24;font-weight:bold;">contacto@cuatropuntas.com</a>.</p>`;
-            const text = `Hola ${firstNameTxt},\n\nEn tu cotización para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA) indicaste contar con Permiso DOM aprobado o arquitecto propio (modalidad solo ejecución de obra -6%).\n\nTrabajamos coordinados con tu arquitecto patrocinante bajo contrato a Suma Alzada, entregando al cierre la Carpeta Técnica del Constructor completa para que gestione su Recepción Final sin trabas:\n- Ejecución fiel a planos aprobados y especificaciones técnicas (EETT).\n- Libro de Obras reglamentario al día (Art. 1.2.9 OGUC) y faena ordenada (Art. 5.8.3 OGUC).\n- Certificados SEC TE1 (electricidad) y TC6 (gas), pruebas sanitarias e informes de calidad.\n\nCoordina la revisión de antecedentes y terreno para presupuesto formal cerrado:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL}) · Email: contacto@cuatropuntas.com\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-            return { subject, html: wrapEmailLayout({ title: 'Ejecución Fiel a Planos y Carpeta Técnica', innerHtml, unsubUrl: unsubLink }), text };
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">También puedes escribirnos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> o a <a href="mailto:contacto@cuatropuntas.com" style="color:#0E1A24;font-weight:bold;">contacto@cuatropuntas.com</a>.</p>`;
+            const text = `Hola ${firstNameTxt},\n\nVimos tu solicitud para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA), modalidad solo ejecución material de obra (-6%).\n\nNuestra ${EXPLORATORY_VISIT_DESC}\n\nAl ejecutar entregamos Carpeta Técnica del Constructor completa: Libro de Obras al día y certificados SEC TE1/TC6.\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL}) · contacto@cuatropuntas.com\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Primera Visita Exploratoria Sobre Planos', innerHtml, unsubUrl: unsubLink }), text };
         }
 
-        const subject = `${firstNameTxt}, presupuesto cerrado sobre planos para iniciar tu obra sin sobrecostos`;
+        const posts = [BLOG_POSTS.sumaAlzada];
+        const subject = `${firstNameTxt}, ¿revisamos tu proyecto en una primera visita exploratoria?`;
         const innerHtml = `
             <p>Hola <strong>${firstNameHtml}</strong>,</p>
-            <p>Cuando ya tienes arquitectura o permiso municipal, la clave para no desfinanciar el proyecto está en transformar los planos en un <strong>itemizado detallado a suma alzada</strong> antes de mover el primer metro cúbico de tierra.</p>
-            <p>En <strong>Constructora Cuatropuntas</strong> respaldamos nuestra ejecución con garantías legales conforme al <strong>Art. 18 de la LGUC</strong> (10 años estructura, 5 instalaciones, 3 terminaciones) y limitamos nuestra agenda a <strong>3–4 faenas simultáneas al mes</strong> para asegurar supervisión permanente en obra.</p>
-            <p>Si deseas que visitemos tu propiedad en <strong>${comunaHtml}</strong> (idealmente junto a tus planos o con tu arquitecto) para levantar cotas, accesos de faena y entregarte una propuesta constructiva cerrada:</p>
+            <p>Seguimiento breve sobre tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA).</p>
+            <p>Cuando te acomode podemos hacer una <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
+            <p>Al momento de ejecutar, respaldamos la obra con garantías legales conforme al <strong>Art. 18 de la LGUC</strong> (10/5/3 años), Libro de Obras y certificados SEC TE1/TC6.</p>
+            ${renderBlogLinksHtml(posts)}
             <p style="text-align:center;margin:24px 0;">
-                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
             </p>
-            <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres compartir primero los planos en PDF/DWG para pre-evaluación? Respóndenos a <a href="mailto:contacto@cuatropuntas.com" style="color:#0E1A24;font-weight:bold;">contacto@cuatropuntas.com</a> o escríbenos por <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">WhatsApp +56 9 2738 4075</a>.</p>`;
-        const text = `Hola ${firstNameTxt},\n\nTeniendo planos o permiso aprobado, el paso decisivo es convertir el proyecto en un itemizado detallado a Suma Alzada antes de iniciar excavaciones.\n\nEn Constructora Cuatropuntas respaldamos tu obra con garantías Art. 18 LGUC (10/5/3 años), supervisión directa (máx. 3–4 faenas por mes) y entrega de carpeta técnica completa (Libro de Obras + certificados SEC TE1/TC6).\n\nAgenda una inspección en terreno para evaluar accesos, niveles y entregarte tu presupuesto formal cerrado:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nO envíanos tus planos en PDF/DWG a contacto@cuatropuntas.com / WhatsApp +56 9 2738 4075 (${WA_URL}).\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-        return { subject, html: wrapEmailLayout({ title: 'Presupuesto Cerrado Sobre Planos', innerHtml, unsubUrl: unsubLink }), text };
+            <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres enviar primero tus planos en PDF para mirar referencias? Escríbenos a <a href="mailto:contacto@cuatropuntas.com" style="color:#0E1A24;font-weight:bold;">contacto@cuatropuntas.com</a> o WhatsApp <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+        const text = `Hola ${firstNameTxt},\n\nSeguimiento breve sobre tu solicitud para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nPodemos coordinar una ${EXPLORATORY_VISIT_DESC}\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL}) · contacto@cuatropuntas.com\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+        return { subject, html: wrapEmailLayout({ title: 'Visita Exploratoria para tus Planos', innerHtml, unsubUrl: unsubLink }), text };
     }
 
-    // --- PERFIL 4: QUINCHOS Y REMODELACIONES ---
+    // --- PERFIL 4: QUINCHOS Y REMODELACIONES (VISITA_PENDIENTE) ---
     if (day === 3) {
         if (variant === 'quincho') {
-            const subject = `${firstNameTxt}, detalle técnico y plazos reales de tu Quincho en ${comunaTxt}`;
+            const posts = [BLOG_POSTS.partidas];
+            const subject = `${firstNameTxt}, primera visita exploratoria para conversar tu Quincho en ${comunaTxt}`;
             const innerHtml = `
                 <p>Hola <strong>${firstNameHtml}</strong>,</p>
-                <p>Revisamos tu estimación preliminar para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
-                <p>Para que compares presupuestos con total transparencia antes de decidir, te detallamos qué contempla nuestra tarifa paramétrica base de quincho (desde 12 UF/m² +IVA en estructura ligera / 15 UF/m² +IVA en albañilería) y qué definimos en terreno:</p>
+                <p>Vimos tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>) y que te interesaba coordinar visita.</p>
+                <p>Para que sea súper relajado: se trata de una <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
                 <div style="background-color:rgba(0,180,240,0.08);border:1px solid rgba(0,180,240,0.35);border-left:4px solid #00B4F0;padding:16px;margin:18px 0;border-radius:4px;">
-                    <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Alcance Base Incluido (Plazo referencial: 4 a 8 semanas)</p>
-                    <p style="margin:0 0 10px 0;font-size:14px;color:#0E1A24;">Cobertizo o techumbre estructural, radier de hormigón afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con tiraje dimensionado y mesón de apoyo lateral básico.</p>
-                    <p style="margin:0 0 6px 0;font-weight:bold;color:#05080B;">Partidas a cubicar en visita técnica (según tu diseño):</p>
-                    <p style="margin:0;font-size:14px;color:#0E1A24;">Empalmes de agua potable y desagües a cámara de alcantarillado, canalización eléctrica desde tablero e iluminación decorativa, muebles cerrados bajo mesón (puertas/cajoneras), cubiertas en granito/cuarzo y accesorios como spiedo motorizado.</p>
+                    <p style="margin:0 0 8px 0;font-weight:bold;color:#05080B;">Alcance Base Referencial (Plazo típico: 4 a 8 semanas)</p>
+                    <p style="margin:0;font-size:14px;color:#0E1A24;">Cobertizo o techumbre estructural, radier afinado, parrilla tradicional en obra con ladrillos refractarios y manivela frontal, campana de hojalatería con tiraje y mesón básico. Adicionales como redes de agua/desagüe, electricidad, muebles cerrados o cubiertas de piedra se definen según tu diseño.</p>
                 </div>
-                <p>Ejecutamos bajo protocolos de <strong>faena limpia y acopio ordenado</strong>, planificando las etapas para minimizar el impacto en la rutina diaria de tu casa habitada.</p>
+                ${renderBlogLinksHtml(posts)}
                 <p style="text-align:center;margin:24px 0;">
-                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                    <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
                 </p>
-                <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Quieres afinar medidas o incorporar lavacopas/muebles? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-            const text = `Hola ${firstNameTxt},\n\nRevisamos tu estimación preliminar para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nCon total transparencia, te recordamos qué incluye la tarifa base (desde 12 UF/m² Madera o Acero Galvanizado, o 15 UF/m² Albañilería, plazo referencial 4 a 8 semanas):\n- Incluido: techumbre/cobertizo, radier afinado, parrilla tradicional en obra con ladrillos refractarios y manivela frontal elevable, campana con tiraje y mesón básico.\n- A cubicar en visita técnica: redes sanitarias (agua y desagües), canalización eléctrica desde tablero, muebles cerrados bajo mesón, cubiertas de piedra natural y spiedos motorizados.\n\nTrabajamos con protocolos de faena limpia y programación por etapas para minimizar el impacto en tu hogar habitado.\n\nAgenda la visita de cubicación en terreno para recibir tu presupuesto cerrado a Suma Alzada:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-            return { subject, html: wrapEmailLayout({ title: 'Alcance Técnico y Plazos de tu Quincho', innerHtml, unsubUrl: unsubLink }), text };
+                <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Dudas previas? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+            const text = `Hola ${firstNameTxt},\n\nVimos tu solicitud para ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\nSe trata de una ${EXPLORATORY_VISIT_DESC}\n\nAlcance base referencial (4 a 8 semanas): techumbre/cobertizo, radier afinado, parrilla refractaria con manivela frontal, campana y mesón básico. Adicionales se definen según tu diseño.\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+            return { subject, html: wrapEmailLayout({ title: 'Primera Visita Exploratoria de Quincho', innerHtml, unsubUrl: unsubLink }), text };
         }
 
-        const subject = `${firstNameTxt}, cómo planificamos tu remodelación en casa habitada sin sorpresas`;
+        const posts = [BLOG_POSTS.banoCocinaM2];
+        const subject = `${firstNameTxt}, primera visita exploratoria para conversar tu remodelación en ${comunaTxt}`;
         const innerHtml = `
             <p>Hola <strong>${firstNameHtml}</strong>,</p>
-            <p>Revisamos tu estimación para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>).</p>
-            <p>En una remodelación —especialmente cuando hay recintos húmedos como baños o cocinas o la vivienda está habitada— la tranquilidad depende de la planificación previa, no de promesas irreales:</p>
+            <p>Vimos tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (referencia <strong>${rangoHtml} UF netas, sin IVA</strong>) y que te interesaba coordinar visita.</p>
+            <p>Partimos siempre con una <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
             <div style="background-color:rgba(14,26,36,0.04);border-left:4px solid #00B4F0;padding:16px;margin:18px 0;border-radius:4px;">
                 <ul style="margin:0;padding-left:18px;font-size:14px;color:#0E1A24;line-height:1.6;">
-                    <li><strong>Faena limpia y ejecución por etapas:</strong> Sectorizamos zonas de trabajo con cierres antipolvo, protección de pisos existentes y retiro ordenado de escombros para minimizar el impacto en tu rutina diaria (plazo típico: 1 a 3 meses según alcance).</li>
-                    <li><strong>Redes e impermeabilización certificada:</strong> Baños (65–95 UF +IVA) y cocinas (90–160 UF +IVA) se presupuestan por densidad técnica de instalaciones, no por simple m² lineal.</li>
-                    <li><strong>Protocolo transparente ante vicios ocultos:</strong> Inspeccionamos cañerías, circuitos y muros antes de cerrar. Si al picar aparece una anomalía oculta preexistente, emitimos informe técnico y cotización complementaria aprobada previamente por ti.</li>
+                    <li><strong>Faena limpia y por etapas:</strong> Sectorización y protección de pisos para minimizar impacto en tu rutina diaria (plazo típico: 1 a 3 meses).</li>
+                    <li><strong>Recintos húmedos:</strong> Baños (65–95 UF +IVA) y cocinas (90–160 UF +IVA) se presupuestan por densidad de instalaciones y no por m² lineal.</li>
                 </ul>
             </div>
-            <p>Para medir en detalle los recintos, verificar descargas/electricidad y entregarte un presupuesto cerrado a <strong>Suma Alzada</strong> (con garantías Art. 18 LGUC):</p>
+            ${renderBlogLinksHtml(posts)}
             <p style="text-align:center;margin:24px 0;">
-                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+                <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
             </p>
             <p style="font-size:13px;color:rgba(14,26,36,0.72);">Consultas rápidas por WhatsApp: <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
-        const text = `Hola ${firstNameTxt},\n\nRevisamos tu estimación para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nPara remodelar con orden en casa habitada (plazo típico 1 a 3 meses), trabajamos bajo tres reglas claras:\n1. Faena limpia y ejecución por etapas: cierres antipolvo, protección de áreas y retiro controlado de escombros para minimizar el impacto en tu rutina diaria.\n2. Rigor en redes húmedas: baños (65-95 UF +IVA) y cocinas (90-160 UF +IVA) contemplan densidad técnica de instalaciones e impermeabilización, y las remodelaciones generales parten desde 11-13 UF/m² +IVA.\n3. Protocolo ante preexistencias: si al descubrir muros o losas surge un vicio oculto, emitimos informe técnico y presupuesto complementario aprobado por ti antes de ejecutar.\n\nAgenda la visita de cubicación en terreno para cerrar tu presupuesto a Suma Alzada:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-        return { subject, html: wrapEmailLayout({ title: 'Planificación de Remodelación por Etapas', innerHtml, unsubUrl: unsubLink }), text };
+        const text = `Hola ${firstNameTxt},\n\nVimos tu solicitud para ${resumenTxt} en ${comunaTxt} (referencia ${rangoTxt} UF netas, sin IVA).\n\nPartimos con una ${EXPLORATORY_VISIT_DESC}\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+        return { subject, html: wrapEmailLayout({ title: 'Primera Visita Exploratoria de Remodelación', innerHtml, unsubUrl: unsubLink }), text };
     }
 
-    // Día 7 común Quincho / Remodelación
-    const subject = `${firstNameTxt}, último paso para cubicar en terreno tu proyecto en ${comunaTxt}`;
+    const posts = variant === 'quincho' ? [BLOG_POSTS.sumaAlzada] : [BLOG_POSTS.cocinaCanerias];
+    const subject = `${firstNameTxt}, ¿coordinamos la visita exploratoria para tu ${tipoTxt} en ${comunaTxt}?`;
     const innerHtml = `
         <p>Hola <strong>${firstNameHtml}</strong>,</p>
-        <p>Queremos confirmar si sigues evaluando tu proyecto <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA) o si ya definiste fecha tentativa de inicio.</p>
-        <p>En obras en propiedades existentes (quinchos y remodelaciones), una <strong>visita técnica de cubicación de 30–40 minutos</strong> evita diferencias posteriores: revisamos puntos reales de agua, desagüe, tablero eléctrico, muros portantes o cotas de patio, y con eso emitimos un presupuesto definitivo cerrado a <strong>Suma Alzada</strong>.</p>
-        <p>Recuerda que ejecutamos un máximo de 3 a 4 proyectos simultáneos al mes para mantener supervisión directa en obra y respaldo legal Art. 18 LGUC.</p>
+        <p>Seguimiento breve sobre tu solicitud para <strong>${resumenHtml}</strong> en <strong>${comunaHtml}</strong> (${rangoHtml} UF netas, sin IVA).</p>
+        <p>Si te sirve conversar ideas y revisar el espacio con calma, recuerda que es una <strong>${escapeHtml(EXPLORATORY_VISIT_DESC)}</strong></p>
+        ${renderBlogLinksHtml(posts)}
         <p style="text-align:center;margin:24px 0;">
-            <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Visita Técnica a Terreno</a>
+            <a href="${CAL_URL}" style="display:inline-block;background:#00B4F0;color:#05080B;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:bold;">Agendar Primera Visita Exploratoria</a>
         </p>
-        <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres coordinar horario o ajustar el alcance primero? Escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a> o simula otra opción en <a href="${COTIZADOR_URL}" style="color:#0E1A24;font-weight:bold;">www.cuatropuntas.com/#cotizador</a>.</p>`;
-    const text = `Hola ${firstNameTxt},\n\nQueremos confirmar si sigues evaluando tu proyecto ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nEn quinchos y remodelaciones, una visita técnica de cubicación en terreno (30-40 min) permite verificar puntos reales de agua, alcantarillado, tablero eléctrico, niveles o muros existentes, y entregarte tu presupuesto formal cerrado a Suma Alzada con respaldo Art. 18 LGUC.\n\nAgenda tu evaluación en terreno aquí:\nAgendar Visita Técnica a Terreno: ${CAL_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
-    return { subject, html: wrapEmailLayout({ title: 'Cubicación Técnica en Terreno', innerHtml, unsubUrl: unsubLink }), text };
+        <p style="font-size:13px;color:rgba(14,26,36,0.72);">¿Prefieres ajustar la cotización primero? <a href="${COTIZADOR_URL}" style="color:#0E1A24;font-weight:bold;">Actualízala aquí</a> o escríbenos por WhatsApp al <a href="${WA_URL}" style="color:#0E1A24;font-weight:bold;">+56 9 2738 4075</a>.</p>`;
+    const text = `Hola ${firstNameTxt},\n\nSeguimiento breve sobre tu solicitud para ${resumenTxt} en ${comunaTxt} (${rangoTxt} UF netas, sin IVA).\n\nRecuerda que es una ${EXPLORATORY_VISIT_DESC}\n${renderBlogLinksText(posts)}\nAgendar Primera Visita Exploratoria: ${CAL_URL}\nActualizar cotización: ${COTIZADOR_URL}\nWhatsApp: +56 9 2738 4075 (${WA_URL})\n\n---\nConstructora Cuatropuntas SpA · Santiago de Chile\nDarse de baja: ${unsubLink}`;
+    return { subject, html: wrapEmailLayout({ title: 'Visita Exploratoria sin Compromiso', innerHtml, unsubUrl: unsubLink }), text };
 }
 
 function createPooledSmtpTransport() {
@@ -828,6 +1070,7 @@ async function runNurturingDispatch({
                 profile: item.profile,
                 variant: item.variant,
                 day: item.day,
+                track: item.track,
                 lead: item.lead,
                 unsubUrl
             });
@@ -837,6 +1080,7 @@ async function runNurturingDispatch({
                     email: item.email,
                     profile: item.profile,
                     variant: item.variant,
+                    track: item.track,
                     day: item.day,
                     subject: rendered.subject
                 });
@@ -860,6 +1104,7 @@ async function runNurturingDispatch({
                 await leadsState.saveNurturingState(item.email, {
                     profile: item.profile,
                     variant: item.variant,
+                    track: item.track,
                     lastSentDay: item.day,
                     lastSentAt: Date.now(),
                     originTs: item.originTs,
@@ -867,10 +1112,15 @@ async function runNurturingDispatch({
                     lastError: null
                 });
 
+                if (item.day === 5 && item.storageKey) {
+                    await leadsState.refreshLeadTtl(item.storageKey);
+                }
+
                 sentItems.push({
                     email: item.email,
                     profile: item.profile,
                     variant: item.variant,
+                    track: item.track,
                     day: item.day
                 });
             } catch (smtpErr) {
@@ -1021,9 +1271,16 @@ async function handleUnsubscribeRequest(req, res) {
 
 module.exports = {
     PROFILES,
+    TRACKS,
+    BLOG_POSTS,
+    EXPLORATORY_VISIT_DESC,
     DAY3_MIN_MS,
+    DAY5_MIN_MS,
     DAY7_MIN_MS,
+    DAY15_MIN_MS,
     MAX_AGE_MS,
+    MAX_AGE_EXPLORATORY_MS,
+    CALCOM_LOOKBACK_MS,
     DEFAULT_MAX_BATCH,
     DEFAULT_TIME_BUDGET_MS,
     escapeHtml,

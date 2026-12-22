@@ -35,3 +35,9 @@
   - [x] 5.3 Sincronizar y preservar `VISITA_CONFIRMADA` en `lib/visit-flow.js`, `api/quote.js`, `api/webhooks/calcom.js`, `lib/agent-consultor.js`, `lib/intent-router.js` y `scripts/import-historical-leads.js`.
   - [x] 5.4 Agregar `T038.9` en `tests/spec-038-email-nurturing.spec.js`, caso `VISITA_CONFIRMADA` en `tests/spec-038-historical-import.spec.js` y aislar `CALCOM_API_KEY` en `playwright.config.js`.
   - [x] 5.5 Ejecutar sintaxis (`node -c`), suite completa Playwright, `seo-geo-guardian.js --dry-run`, validación solo lectura contra KV/Cal.com reales, commit, push y deploy a producción.
+
+- [x] **Tarea 6: Reencuadre 1ª Visita Exploratoria y Doble Carril Educativo Día 5 / Día 15 con Blog (2026-12-21)**
+  - [x] 6.1 Agregar `TTL_NURTURING_30_DAYS_SEC` y `refreshLeadTtl` en `lib/leads-state.js` preservando `TTL_14_DAYS_MS`.
+  - [x] 6.2 Implementar carriles `EXPLORATORIO` (Día 5 / Día 15 + `BLOG_POSTS` + gancho `"¿Sabías que...?"` + CTA `/#cotizador`) y `VISITA_PENDIENTE` (Día 3 / Día 7 realista) en `api/_emailNurturing.js`.
+  - [x] 6.3 Reencuadrar la primera visita exploratoria en `api/quote.js`, `lib/sports-quote-engine.js`, `lib/agent-consultor.js` y soportar `dia5_manana` en `scripts/import-historical-leads.js`.
+  - [x] 6.4 Actualizar `tests/quote-high-ticket-presentation.spec.js`, `tests/spec-038-email-nurturing.spec.js` (incluye `T038.10`) y verificar suite completa, guardian SEO/GEO, KV real dry-run y despliegue a producción.

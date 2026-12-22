@@ -641,8 +641,8 @@ async function generatePdfBuffer(data) {
     const cardH = 46;
     const gap = 8;
     const stepsData = [
-        { title: '1. Diagnóstico', desc: 'Levantamiento en terreno: cotas, deslindes, suelo y factibilidad DOM.' },
-        { title: '2. Presupuesto', desc: 'Itemizado detallado a suma alzada con cubicaciones exactas y cerradas.' },
+        { title: '1. Visita Inicial', desc: 'Visita exploratoria: conocer el espacio, medidas generales, ideas y dudas.' },
+        { title: '2. Alcance y Presupuesto', desc: 'Estudios de especialidad si aplican y presupuesto a suma alzada.' },
         { title: '3. Contrato', desc: 'Firma con plazos garantizados y respaldo legal Art. 18 LGUC.' },
         { title: '4. Recepción', desc: permisosData.step4Pdf || 'Entrega llave en mano de carpeta municipal DOM y obra conforme.' }
     ];
@@ -674,7 +674,7 @@ async function generatePdfBuffer(data) {
     const sec5Top = curY + 4;
     doc.fontSize(10).font('Helvetica-Bold').fillColor('#05080B').text('4. Siguiente Paso — Visita Técnica en Terreno', 45, sec5Top);
     doc.save().fontSize(7.5).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24')
-       .text('Para evaluar en terreno las condiciones de tu propiedad (deslindes, cotas, suelo, preexistencias y DOM) y estructurar tu presupuesto definitivo a suma alzada, te invitamos a agendar una visita técnica:', 45, sec5Top + 12, { width: 522 })
+       .text('Para conversar tus ideas o referentes, conocer el espacio, tomar medidas generales aproximadas y resolver tus dudas iniciales (sin estudios invasivos en esta etapa), puedes agendar una primera visita exploratoria:', 45, sec5Top + 12, { width: 522 })
        .restore();
 
     const ctaY = sec5Top + 32;
@@ -800,7 +800,7 @@ function generateEmailData(data) {
     const faqEmailHtml = `
         <div style="background-color:rgba(0,180,240,0.08); border:1px solid rgba(0,180,240,0.35); border-radius:8px; padding:18px; margin:24px 0; color:#0E1A24; line-height:1.55;">
             <h3 style="margin:0 0 14px 0; color:#05080B; font-size:16px;">Preguntas Frecuentes de Nuestros Clientes</h3>
-            <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo funciona el diagnóstico técnico en terreno?</strong><br>Construimos 100% <em>in situ</em> a medida (no vendemos casas prefabricadas modulares). Coordinamos una inspección en tu propiedad para evaluar deslindes, cotas, estado del suelo o muros preexistentes, empalmes de servicios y factibilidad municipal ante la DOM.</p>
+            <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿En qué consiste la primera visita exploratoria en terreno?</strong><br>Construimos 100% <em>in situ</em> a medida (no vendemos casas prefabricadas modulares). La primera visita exploratoria en terreno sirve para conocer el espacio, revisar tus ideas o referentes (fotos o bosquejos), tomar medidas generales aproximadas y responder tus dudas iniciales sobre alcances y etapas. Los estudios de especialidad (suelo, cálculo, topografía o instalaciones) y el itemizado detallado se desarrollan posteriormente solo si decides avanzar.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cómo se manejan los imprevistos en obra?</strong><br>Trabajamos con presupuestos cerrados a suma alzada sobre las partidas contratadas. Si surge un vicio oculto no visible al inicio (ej. necesidad de retiro de asbesto por norma o refuerzo de cimientos previos), se emite un informe técnico y cotización previa aprobada por ti.</p>
             <p style="margin:0 0 12px 0; font-size:14px;"><strong>¿Cuánto demora la obra?</strong><br>${faqTimelineAnswer}</p>
             <p style="margin:0; font-size:14px;"><strong>¿Trabajan con subsidio MINVU?</strong><br>Sí, ejecutamos obras de <strong>Construcción en Sitio Propio (DS1 y DS49)</strong> para beneficiarios con subsidio ya adjudicado y terreno propio.</p>
@@ -885,11 +885,13 @@ function generateEmailData(data) {
             <strong>Supervisión Técnica Directa y Cupos Limitados:</strong> Para asegurar la presencia permanente de nuestros directores de obra en faena y un estricto control de calidad, limitamos el inicio simultáneo de proyectos a un <strong>máximo de 3 a 4 faenas por mes</strong>.
         </div>
 
-        <!-- Explicación del Siguiente Paso (Diagnóstico Técnico de Factibilidad en Terreno) -->
+        <!-- Explicación del Siguiente Paso (Primera Visita Exploratoria en Terreno) -->
         <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-radius: 8px; padding: 18px; margin: 24px 0;">
             <h3 style="margin: 0 0 8px 0; color: #05080B; font-size: 16px;">¿Cómo pasamos de esta estimación a tu proyecto definitivo?</h3>
             <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #0E1A24;">
-                Para estructurar tu <strong>presupuesto definitivo cerrado a suma alzada</strong> y congelar los valores de tu obra, el siguiente paso es coordinar un <strong>Diagnóstico Técnico de Factibilidad en Terreno</strong>. En esta inspección, nuestro equipo de ingeniería y arquitectura audita en tu propiedad deslindes, cotas, tipo de suelo o muros preexistentes, empalmes de servicios y viabilidad normativa ante la DOM.
+                ${solicitaVisita
+                    ? 'El siguiente paso es coordinar una <strong>primera visita exploratoria en terreno</strong> para conocer el espacio, revisar tus ideas o referentes (fotos o bosquejos), tomar medidas generales aproximadas y responder tus dudas iniciales sobre alcances y etapas. Los estudios de especialidad (suelo, cálculo, topografía o instalaciones) y el itemizado detallado se desarrollan posteriormente solo si decides avanzar.'
+                    : 'Si por ahora estás explorando ideas y presupuestos, guarda esta ficha como referencia. Cuando quieras dar el siguiente paso, podemos coordinar una <strong>primera visita exploratoria en terreno</strong> para conocer el espacio, revisar tus ideas o referentes (fotos o bosquejos), tomar medidas generales aproximadas y responder tus dudas iniciales sobre alcances y etapas. Los estudios de especialidad (suelo, cálculo, topografía o instalaciones) y el itemizado detallado se desarrollan posteriormente solo si decides avanzar.'}
             </p>
         </div>
 

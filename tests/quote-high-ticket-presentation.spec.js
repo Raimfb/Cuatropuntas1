@@ -75,8 +75,9 @@ test.describe('Spec 020: Optimización High-Ticket de Presupuesto por Correo y F
         expect(html).toMatch(/5 a[ñn]os.*instalaciones/i);
         expect(html).toMatch(/3 a[ñn]os.*terminaciones/i);
 
-        // 4. Reencuadre de la visita a "Diagnóstico Técnico de Factibilidad en Terreno"
-        expect(html).toMatch(/diagn[oó]stico t[eé]cnico de factibilidad en terreno/i);
+        // 4. Reencuadre realista a "primera visita exploratoria en terreno" (sin prometer especialistas/estudios invasivos)
+        expect(html).toMatch(/primera visita exploratoria en terreno/i);
+        expect(html).not.toMatch(/equipo de ingenier[ií]a y arquitectura audita|capacidad de carga|deslindes,\s*cotas|Carta Gantt/i);
 
         // 5. Cláusula honesta de capacidad operativa (3 a 4 inicios de obra por mes)
         expect(html).toMatch(/3 a 4/i);
