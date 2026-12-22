@@ -26,6 +26,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
     let origZohoPass;
     let origKvUrl;
     let origKvToken;
+    let origCalcomApiKey;
 
     test.beforeEach(() => {
         origCronSecret = process.env.CRON_SECRET;
@@ -34,12 +35,14 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         origZohoPass = process.env.ZOHO_PASS;
         origKvUrl = process.env.KV_REST_API_URL;
         origKvToken = process.env.KV_REST_API_TOKEN;
+        origCalcomApiKey = process.env.CALCOM_API_KEY;
 
         delete process.env.KV_REST_API_URL;
         delete process.env.KV_REST_API_TOKEN;
         delete process.env.UPSTASH_REDIS_REST_URL;
         delete process.env.UPSTASH_REDIS_REST_TOKEN;
         delete process.env.WHATSAPP_TOKEN;
+        delete process.env.CALCOM_API_KEY;
         process.env.CRON_SECRET = 'test_cron_secret_038';
         process.env.NURTURING_UNSUB_SECRET = 'test_unsub_secret_038';
         process.env.NURTURING_ENABLED = 'true';
@@ -59,6 +62,7 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         restore('ZOHO_PASS', origZohoPass);
         restore('KV_REST_API_URL', origKvUrl);
         restore('KV_REST_API_TOKEN', origKvToken);
+        restore('CALCOM_API_KEY', origCalcomApiKey);
     });
 
     test('T038.1: Clasificación exclusiva en los 4 perfiles (incluyendo adminBadge heredado, hasQuoted undefined y tie-breaker)', () => {
@@ -715,5 +719,292 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         expect(cronRes.body.eligibleCount).toBe(1);
         expect(cronRes.body.skippedCount).toBe(blockedEmails.length);
         expect(cronRes.body.previews.map(p => p.email)).toEqual([validEmail]);
+    });
+
+    test('T038.9: Regresión incidente Héctor Molina — VISITA_CONFIRMADA, reserva activa, cruce por teléfono y verificación Cal.com (fail-open)', async () => {
+        const leadsState = require('../lib/leads-state');
+        const calWebhook = require('../api/webhooks/calcom');
+        const visitFlow = require('../lib/visit-flow');
+        const quoteHandler = require('../api/quote');
+        const nodemailer = require('nodemailer');
+        const {
+            DAY3_MIN_MS,
+            DAY7_MIN_MS,
+            consolidateAndClassifyLeads,
+            runNurturingDispatch
+        } = require('../api/_emailNurturing');
+
+        const h = 3600 * 1000;
+        const baseTs = Date.now() - (4 * 24 * h);
+        const hectorPhone = '56994452424';
+        const hectorEmail = 'hector.molina.peredo@gmail.com';
+        const sentMails = [];
+        const mockTransportFactory = () => ({
+            sendMail: async (mail) => { sentMails.push(mail); return { messageId: 'ok' }; },
+            close: () => {}
+        });
+
+        // 1. Flujo real Héctor Molina: cotización -> BOOKING_CREATED -> confirmVisit -> VISITA_CONFIRMADA
+        leadsState.setLeadState(hectorPhone, {
+            name: 'Hector Molina',
+            email: hectorEmail,
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            tipo: 'Casa Nueva',
+            areaNum: 120,
+            comunaHuman: 'Maipú, RM',
+            permisosKey: 'Planos',
+            quotedAt: baseTs,
+            createdAt: baseTs,
+            updatedAt: Date.now()
+        });
+        await leadsState.persistEmailLead(hectorEmail, {
+            name: 'Hector Molina',
+            guia: 'permiso-edificacion',
+            createdAt: baseTs - h,
+            updatedAt: baseTs - h
+        });
+
+        const calRes = createMockRes();
+        await calWebhook({
+            method: 'POST',
+            headers: {},
+            body: {
+                triggerEvent: 'BOOKING_CREATED',
+                payload: {
+                    uid: 'bk_hector_038',
+                    title: 'Visita Técnica',
+                    startTime: new Date(baseTs + 75 * h).toISOString(),
+                    endTime: new Date(baseTs + 76 * h).toISOString(),
+                    status: 'accepted',
+                    attendees: [{ name: 'Hector Molina', email: hectorEmail, phoneNumber: `+${hectorPhone}` }],
+                    responses: { attendeePhoneNumber: `+${hectorPhone}` }
+                }
+            }
+        }, calRes);
+        expect(calRes.statusCode).toBe(200);
+        expect(leadsState.getLeadState(hectorPhone).estado).toBe('VISITA_AGENDADA');
+
+        await visitFlow.confirmVisit({
+            lead: leadsState.getLeadState(hectorPhone),
+            from: hectorPhone,
+            via: 'button'
+        });
+        expect(leadsState.getLeadState(hectorPhone).estado).toBe('VISITA_CONFIRMADA');
+        expect(leadsState.findLeadByPhoneOrEmail(hectorEmail).estado).toBe('VISITA_CONFIRMADA');
+
+        // Ni en Día 3 (+73h) ni en Día 7 (+170h) debe enviarse nurturing
+        const rDay3 = await runNurturingDispatch({ nowTs: baseTs + 73 * h, transportFactory: mockTransportFactory });
+        const rDay7 = await runNurturingDispatch({ nowTs: baseTs + 170 * h, transportFactory: mockTransportFactory });
+        expect(rDay3.eligibleCount).toBe(0);
+        expect(rDay3.sent).toBe(0);
+        expect(rDay7.eligibleCount).toBe(0);
+        expect(rDay7.sent).toBe(0);
+        expect(sentMails.length).toBe(0);
+
+        const classifiedHector = consolidateAndClassifyLeads(await leadsState.scanAllLeadRecords(), new Map(), new Map(), baseTs + 73 * h);
+        expect(classifiedHector.skipped.find(s => s.email === hectorEmail)?.reason).toBe('VISITA_CONFIRMADA');
+
+        // 2. Re-cotización en api/quote.js preserva VISITA_CONFIRMADA (no degrada a COTIZADO)
+        const origCreateTransport = nodemailer.createTransport;
+        process.env.ZOHO_PASS = 'mock_pass';
+        nodemailer.createTransport = () => ({
+            sendMail: async () => ({ messageId: 'mock-id' }),
+            close: () => {}
+        });
+        try {
+            const requoteRes = createMockRes();
+            await quoteHandler({
+                method: 'POST',
+                body: {
+                    tipo: 'Casa Nueva',
+                    sistema: 'SIP',
+                    area: 120,
+                    pisos: 2,
+                    terminaciones: 'Estandar',
+                    comuna: 'Maipú',
+                    permisos: 'Planos',
+                    nombre: 'Hector Molina',
+                    email: hectorEmail,
+                    telefono: `+${hectorPhone}`
+                }
+            }, requoteRes);
+            expect(requoteRes.statusCode).toBe(200);
+            expect(leadsState.getLeadState(hectorPhone).estado).toBe('VISITA_CONFIRMADA');
+        } finally {
+            nodemailer.createTransport = origCreateTransport;
+        }
+
+        // 3. Reserva activa con estado COTIZADO, cruce por teléfono con email distinto y visita anulada
+        const now = Date.now();
+        const age80h = now - (DAY3_MIN_MS + 8 * h);
+        expect(leadsState.hasActiveVisitRecord({ estado: 'VISITA_ANULADA', bookingId: 'bk_old', bookingStatus: 'cancelled' })).toBe(false);
+        expect(leadsState.hasActiveVisitRecord({ estado: 'COTIZADO', bookingId: 'bk_live', bookingStatus: 'accepted' })).toBe(true);
+
+        const multiRecords = [
+            // bookingId activo aunque estado sea COTIZADO
+            {
+                key: 'lead:56910000101',
+                data: {
+                    name: 'Booking Activo',
+                    email: 'booking-activo@cliente.cl',
+                    estado: 'COTIZADO',
+                    hasQuoted: true,
+                    tipo: 'Casa Nueva',
+                    permisosKey: 'Idea',
+                    bookingId: 'bk_live',
+                    bookingStatus: 'accepted',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            },
+            // Cruce por teléfono: email A cotizado con mismo teléfono que email B en VISITA_CONFIRMADA
+            {
+                key: 'lead:email:persona-a@cliente.cl',
+                data: {
+                    name: 'Persona A',
+                    email: 'persona-a@cliente.cl',
+                    phone: '56912345678',
+                    estado: 'COTIZADO',
+                    hasQuoted: true,
+                    tipo: 'Quincho',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            },
+            {
+                key: 'lead:56912345678',
+                data: {
+                    name: 'Persona B',
+                    email: 'persona-b@cliente.cl',
+                    phone: '56912345678',
+                    estado: 'VISITA_CONFIRMADA',
+                    visitConfirmedAt: now - h,
+                    updatedAt: now
+                }
+            },
+            // Visita anulada NO debe bloquear por bookingId viejo
+            {
+                key: 'lead:56910000103',
+                data: {
+                    name: 'Visita Anulada',
+                    email: 'anulada@cliente.cl',
+                    estado: 'VISITA_ANULADA',
+                    bookingId: 'bk_cancelled_old',
+                    bookingStatus: 'cancelled',
+                    hasQuoted: true,
+                    tipo: 'Quincho',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            },
+            {
+                key: 'lead:56910000104',
+                data: {
+                    name: 'Visita Anulada Cotizada',
+                    email: 'anulada@cliente.cl',
+                    estado: 'COTIZADO',
+                    hasQuoted: true,
+                    tipo: 'Quincho',
+                    quotedAt: age80h,
+                    createdAt: age80h,
+                    updatedAt: age80h
+                }
+            }
+        ];
+
+        const multiClassified = consolidateAndClassifyLeads(multiRecords, new Map(), new Map(), now);
+        expect(multiClassified.candidates.map(c => c.email)).toEqual(['anulada@cliente.cl']);
+        const multiSkipped = new Map(multiClassified.skipped.map(s => [s.email, s.reason]));
+        expect(multiSkipped.get('booking-activo@cliente.cl')).toBe('BOOKING_ACTIVO');
+        expect(multiSkipped.get('persona-a@cliente.cl')).toBe('VISITA_POR_TELEFONO');
+        expect(multiSkipped.get('persona-b@cliente.cl')).toBe('VISITA_CONFIRMADA');
+
+        // 4. Verificación en vivo Cal.com API v2: bloquea por email/teléfono, ignora cancelled y hace fail-open en HTTP 500
+        leadsState.resetStateStore();
+        leadsState.setLeadState('56940000001', {
+            name: 'Bloqueado Email',
+            email: 'cal-email@cliente.cl',
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            tipo: 'Quincho',
+            quotedAt: age80h,
+            createdAt: age80h,
+            updatedAt: now
+        });
+        leadsState.setLeadState('56940000002', {
+            name: 'Bloqueado Phone',
+            email: 'cal-phone@cliente.cl',
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            tipo: 'Quincho',
+            quotedAt: age80h,
+            createdAt: age80h,
+            updatedAt: now
+        });
+        leadsState.setLeadState('56940000003', {
+            name: 'Cal Cancelled OK',
+            email: 'cal-cancelled@cliente.cl',
+            estado: 'COTIZADO',
+            hasQuoted: true,
+            tipo: 'Quincho',
+            quotedAt: age80h,
+            createdAt: age80h,
+            updatedAt: now
+        });
+
+        const calResCustom = await runNurturingDispatch({
+            dryRun: true,
+            nowTs: now,
+            calcomBookingsFetcher: async () => ([
+                { status: 'accepted', attendees: [{ email: 'cal-email@cliente.cl' }] },
+                { status: 'accepted', bookingFieldsResponses: { attendeePhoneNumber: '+56940000002' } },
+                { status: 'cancelled', attendees: [{ email: 'cal-cancelled@cliente.cl', phoneNumber: '+56940000003' }] }
+            ])
+        });
+        expect(calResCustom.previews.map(p => p.email)).toEqual(['cal-cancelled@cliente.cl']);
+
+        // Vía CALCOM_API_KEY + global.fetch mockeado (bloqueo real y fail-open en HTTP 500)
+        const origFetch = global.fetch;
+        process.env.CALCOM_API_KEY = 'cal_test_key_038';
+        try {
+            global.fetch = async () => ({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    data: [
+                        { status: 'accepted', hosts: [{ email: 'cal-cancelled@cliente.cl' }], attendees: [{ email: 'cal-email@cliente.cl' }] },
+                        { status: 'accepted', attendees: [{ email: 'otro@cliente.cl', phoneNumber: '+56940000002' }] }
+                    ],
+                    pagination: { nextCursor: null }
+                })
+            });
+            const calResFetch = await runNurturingDispatch({ dryRun: true, nowTs: now });
+            // hosts no debe bloquear a cal-cancelled@cliente.cl
+            expect(calResFetch.previews.map(p => p.email)).toEqual(['cal-cancelled@cliente.cl']);
+
+            // Fail-open ante HTTP 500
+            global.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
+            const calResFailOpen = await runNurturingDispatch({ dryRun: true, nowTs: now });
+            expect(calResFailOpen.ok).toBe(true);
+            expect(calResFailOpen.eligibleCount).toBe(3);
+
+            // Día 7 tampoco se re-envía si está bloqueado
+            const day7Check = await runNurturingDispatch({
+                dryRun: true,
+                nowTs: age80h + DAY7_MIN_MS + h,
+                calcomBookingsFetcher: async () => ([
+                    { status: 'accepted', attendees: [{ email: 'cal-email@cliente.cl' }] },
+                    { status: 'accepted', attendees: [{ email: 'cal-phone@cliente.cl' }] },
+                    { status: 'accepted', attendees: [{ email: 'cal-cancelled@cliente.cl' }] }
+                ])
+            });
+            expect(day7Check.eligibleCount).toBe(0);
+        } finally {
+            global.fetch = origFetch;
+        }
     });
 });

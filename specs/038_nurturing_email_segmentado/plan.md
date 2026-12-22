@@ -53,3 +53,11 @@
 
 5. **`tests/spec-038-email-nurturing.spec.js`:**
    - Suite TDD `T038.1`–`T038.6` validando perfiles, ventanas 72h/168h, transiciones, paradas (`VISITA_AGENDADA`, `unsubscribe`, `dryRun`), auth/XSS/resiliencia SMTP y auditoría SSOT.
+
+---
+
+## 3. Blindaje Post-Incidente `VISITA_CONFIRMADA` (2026-12-21)
+
+1. **`lib/leads-state.js`:** Fuente única de verdad `ACTIVE_VISIT_STATES`, `isActiveVisitState(estado)` y `hasActiveVisitRecord(lead)` (cubre `VISITA_AGENDADA`, `VISITA_CONFIRMADA` y `bookingId`/`visitConfirmedAt` no cancelados; excluye `VISITA_ANULADA` y `cancelled`/`rejected`).
+2. **`api/_emailNurturing.js`:** 3 capas de parada antes de despachar SMTP: (a) `hasActiveVisitRecord` por email, (b) cruce `VISITA_POR_TELEFONO` entre registros con distinto email, y (c) verificación en vivo *fail-open* contra Cal.com API v2 (`fetchActiveCalcomBookings`, sin leer `hosts`).
+3. **Consistencia transversal:** `lib/visit-flow.js` sincroniza `lead:email:<email>` al confirmar visita; `api/quote.js` preserva cualquier estado activo (`VISITA_AGENDADA`/`VISITA_CONFIRMADA`); `api/webhooks/calcom.js` sincroniza cancelaciones y resuelve `attendeePhoneNumber` con `resolveFieldValue`; `lib/agent-consultor.js` y `lib/intent-router.js` habilitan teléfono del director en ambos estados activos; `scripts/import-historical-leads.js` salta registros con `hasActiveVisitRecord`.

@@ -3,7 +3,7 @@ const nodemailer = require('nodemailer');
 const PDFDocument = require('pdfkit');
 const { isBotSubmission } = require('./_botGuard');
 const { generateQrMatrix } = require('./_qrMatrix');
-const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail, checkAndIncrementRateLimit } = require('../lib/leads-state');
+const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail, checkAndIncrementRateLimit, isActiveVisitState } = require('../lib/leads-state');
 const {
     getFactorComuna,
     getComunaLabel,
@@ -1224,7 +1224,7 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
             try {
                 const existingPhoneLead = await hydrateLeadState(formattedClientPhone, { bypassCache: true });
                 const nowTs = Date.now();
-                const preservedEstado = existingPhoneLead?.estado === 'VISITA_AGENDADA' ? 'VISITA_AGENDADA' : 'COTIZADO';
+                const preservedEstado = isActiveVisitState(existingPhoneLead?.estado) ? existingPhoneLead.estado : 'COTIZADO';
 
                 setLeadState(formattedClientPhone, {
                     name: nombre,
@@ -1865,7 +1865,7 @@ const quoteHandler = async (req, res) => {
                 try {
                     const existingPhoneLead = await hydrateLeadState(formattedClientPhone, { bypassCache: true });
                     const nowTs = Date.now();
-                    const preservedEstado = existingPhoneLead?.estado === 'VISITA_AGENDADA' ? 'VISITA_AGENDADA' : 'COTIZADO';
+                    const preservedEstado = isActiveVisitState(existingPhoneLead?.estado) ? existingPhoneLead.estado : 'COTIZADO';
 
                     setLeadState(formattedClientPhone, {
                         name: nombre,

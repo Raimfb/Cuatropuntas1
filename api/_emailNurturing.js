@@ -155,24 +155,155 @@ function classifyQuotedProfile(quoteRec) {
     return null;
 }
 
+function resolveFieldValue(value) {
+    if (value === undefined || value === null) return '';
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'object') return String(value.optionValue || value.value || value.address || '').trim();
+    return String(value).trim();
+}
+
+function extractNormalizedPhoneFromEntry(entry, data = {}) {
+    const rawCandidate = data.phone || data.telefono || '';
+    if (rawCandidate && !String(rawCandidate).includes('@')) {
+        const norm = leadsState.normalizePhone(rawCandidate);
+        if (norm) return norm;
+    }
+    const key = entry && typeof entry.key === 'string' ? entry.key : '';
+    const keyMatch = key.match(/^lead:(\d{8,15})$/);
+    if (keyMatch) {
+        return leadsState.normalizePhone(keyMatch[1]);
+    }
+    return '';
+}
+
+function collectActiveCalcomContacts(rawBookings = [], emails = new Set(), phones = new Set()) {
+    for (const raw of rawBookings) {
+        if (!raw || typeof raw !== 'object') continue;
+        const status = String(raw.status || '').trim().toLowerCase();
+        if (status === 'cancelled' || status === 'rejected') continue;
+
+        const responses = raw.bookingFieldsResponses || raw.responses || {};
+        const attendees = Array.isArray(raw.attendees) ? raw.attendees : [];
+
+        const rawEmail = leadsState.normalizeEmail(raw.email || resolveFieldValue(responses.email));
+        if (rawEmail && rawEmail.includes('@')) emails.add(rawEmail);
+
+        const respPhone = leadsState.normalizePhone(
+            resolveFieldValue(responses.attendeePhoneNumber) ||
+            resolveFieldValue(responses.phone) ||
+            resolveFieldValue(responses.telefono)
+        );
+        if (respPhone) phones.add(respPhone);
+
+        for (const attendee of attendees) {
+            if (!attendee || typeof attendee !== 'object') continue;
+            const aEmail = leadsState.normalizeEmail(attendee.email);
+            if (aEmail && aEmail.includes('@')) emails.add(aEmail);
+            const aPhone = leadsState.normalizePhone(resolveFieldValue(attendee.phoneNumber));
+            if (aPhone) phones.add(aPhone);
+        }
+    }
+    return { emails, phones };
+}
+
+async function fetchActiveCalcomBookings({ nowTs = Date.now(), timeoutMs = 2000, calcomBookingsFetcher = null } = {}) {
+    const emails = new Set();
+    const phones = new Set();
+
+    if (typeof calcomBookingsFetcher === 'function') {
+        try {
+            const rawList = await calcomBookingsFetcher({ nowTs });
+            if (!Array.isArray(rawList)) {
+                return { checked: false, emails, phones };
+            }
+            collectActiveCalcomContacts(rawList, emails, phones);
+            return { checked: true, emails, phones };
+        } catch (err) {
+            console.warn('⚠️ [NURTURING CALCOM CHECK] Error en fetcher personalizado (fail-open):', err.message);
+            return { checked: false, emails, phones };
+        }
+    }
+
+    const calcomKey = String(process.env.CALCOM_API_KEY || '').trim();
+    if (!calcomKey) {
+        return { checked: false, emails, phones };
+    }
+
+    const apiVersion = String(process.env.CALCOM_BOOKINGS_API_VERSION || '2026-05-01').trim();
+    const afterStart = new Date(nowTs - MAX_AGE_MS).toISOString();
+    let cursor = null;
+
+    try {
+        for (let page = 0; page < 3; page += 1) {
+            const params = new URLSearchParams({ afterStart, limit: '100' });
+            if (cursor) params.set('cursor', cursor);
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            let resp;
+            try {
+                resp = await fetch(`https://api.cal.com/v2/bookings?${params.toString()}`, {
+                    headers: {
+                        Authorization: `Bearer ${calcomKey}`,
+                        Accept: 'application/json',
+                        'cal-api-version': apiVersion
+                    },
+                    signal: controller.signal
+                });
+            } finally {
+                clearTimeout(timer);
+            }
+
+            if (!resp || !resp.ok) {
+                console.warn(`⚠️ [NURTURING CALCOM CHECK] HTTP ${resp ? resp.status : 'NO_RESP'} (fail-open).`);
+                return { checked: false, emails, phones };
+            }
+
+            const json = await resp.json().catch(() => null);
+            const rows = json && Array.isArray(json.data) ? json.data : [];
+            collectActiveCalcomContacts(rows, emails, phones);
+
+            cursor = json && json.pagination ? json.pagination.nextCursor : null;
+            if (!cursor || rows.length === 0) break;
+        }
+        return { checked: true, emails, phones };
+    } catch (err) {
+        console.warn('⚠️ [NURTURING CALCOM CHECK] Error consultando Cal.com API v2 (fail-open):', err.message);
+        return { checked: false, emails, phones };
+    }
+}
+
 /**
  * Consolida registros `lead:*` por email normalizado, aplica reglas de parada
  * y determina perfil exclusivo + correo pendiente (Día 3 o Día 7).
  */
 function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturingMap = new Map(), nowTs = Date.now(), options = {}) {
     const grouped = new Map();
+    const phonesByEmail = new Map();
+    const visitPhones = new Set();
 
     for (const entry of records) {
         const data = entry && entry.data ? entry.data : entry;
         if (!data || typeof data !== 'object') continue;
+        const phone = extractNormalizedPhoneFromEntry(entry, data);
+        if (phone && leadsState.hasActiveVisitRecord(data)) {
+            visitPhones.add(phone);
+        }
         const email = leadsState.normalizeEmail(data.email);
         if (!email || !email.includes('@')) continue;
 
         if (!grouped.has(email)) grouped.set(email, []);
         grouped.get(email).push(data);
+        if (phone) {
+            if (!phonesByEmail.has(email)) phonesByEmail.set(email, new Set());
+            phonesByEmail.get(email).add(phone);
+        }
     }
 
     const blockTestDomains = Boolean(options && options.blockTestDomains);
+    const calcomBooked = options && options.calcomBooked ? options.calcomBooked : null;
+    const calcomEmails = calcomBooked && calcomBooked.emails instanceof Set ? calcomBooked.emails : null;
+    const calcomPhones = calcomBooked && calcomBooked.phones instanceof Set ? calcomBooked.phones : null;
     const candidates = [];
     const skipped = [];
 
@@ -187,8 +318,26 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
             continue;
         }
 
-        if (recs.some(r => r.estado === 'VISITA_AGENDADA')) {
-            skipped.push({ email, reason: 'VISITA_AGENDADA' });
+        const activeVisitRecs = recs.filter(r => leadsState.hasActiveVisitRecord(r));
+        if (activeVisitRecs.length > 0) {
+            const reason = activeVisitRecs.some(r => r.estado === leadsState.VISIT_STATES.CONFIRMADA || Boolean(r.visitConfirmedAt))
+                ? 'VISITA_CONFIRMADA'
+                : (activeVisitRecs.some(r => r.estado === leadsState.VISIT_STATES.AGENDADA) ? 'VISITA_AGENDADA' : 'BOOKING_ACTIVO');
+            skipped.push({ email, reason });
+            continue;
+        }
+
+        const emailPhones = phonesByEmail.get(email) || new Set();
+        if ([...emailPhones].some(p => visitPhones.has(p))) {
+            skipped.push({ email, reason: 'VISITA_POR_TELEFONO' });
+            continue;
+        }
+
+        if (calcomBooked && (
+            (calcomEmails && calcomEmails.has(email)) ||
+            (calcomPhones && [...emailPhones].some(p => calcomPhones.has(p)))
+        )) {
+            skipped.push({ email, reason: 'CALCOM_BOOKING_ACTIVO' });
             continue;
         }
 
@@ -265,6 +414,7 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
 
         candidates.push({
             email,
+            phones: [...emailPhones],
             profile: classification.profile,
             variant: classification.variant,
             day: targetDay,
@@ -587,7 +737,8 @@ async function runNurturingDispatch({
     transportFactory = null,
     maxBatch = DEFAULT_MAX_BATCH,
     timeBudgetMs = DEFAULT_TIME_BUDGET_MS,
-    blockTestDomains
+    blockTestDomains,
+    calcomBookingsFetcher = null
 } = {}) {
     if (process.env.NURTURING_ENABLED === 'false') {
         return { ok: true, skipped: true, reason: 'NURTURING_DISABLED', sent: 0, previews: [] };
@@ -618,10 +769,29 @@ async function runNurturingDispatch({
         const shouldBlockTestDomains = blockTestDomains !== undefined
             ? Boolean(blockTestDomains)
             : (!dryRun && !transportFactory);
-        const { candidates, skipped } = consolidateAndClassifyLeads(records, unsubMap, nurturingMap, nowTs, {
+        const classified = consolidateAndClassifyLeads(records, unsubMap, nurturingMap, nowTs, {
             blockTestDomains: shouldBlockTestDomains
         });
+        let candidates = classified.candidates;
+        const skipped = classified.skipped;
         const existingNurturingMap = nurturingMap;
+
+        if (candidates.length > 0) {
+            const calBooked = await fetchActiveCalcomBookings({ nowTs, calcomBookingsFetcher });
+            if (calBooked.checked) {
+                const filteredCandidates = [];
+                for (const item of candidates) {
+                    const matchedEmail = calBooked.emails.has(item.email);
+                    const matchedPhone = Array.isArray(item.phones) && item.phones.some(p => calBooked.phones.has(p));
+                    if (matchedEmail || matchedPhone) {
+                        skipped.push({ email: item.email, profile: item.profile, reason: 'CALCOM_BOOKING_ACTIVO' });
+                    } else {
+                        filteredCandidates.push(item);
+                    }
+                }
+                candidates = filteredCandidates;
+            }
+        }
 
         const sentItems = [];
         const previews = [];
@@ -864,6 +1034,7 @@ module.exports = {
     isReservedTestEmail,
     classifyQuotedProfile,
     consolidateAndClassifyLeads,
+    fetchActiveCalcomBookings,
     renderNurturingEmail,
     runNurturingDispatch,
     handleCronRequest,

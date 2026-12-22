@@ -806,9 +806,11 @@ async function inspectAndFilterAgainstRedis(candidates = [], options = {}) {
         if (unsubMap.get(item.email)) {
             action = 'SALTAR';
             skipReason = 'UNSUBSCRIBED (unsub:<email>)';
-        } else if (matchingEntries.some(e => e.data.estado === 'VISITA_AGENDADA')) {
+        } else if (matchingEntries.some(e => leadsState.hasActiveVisitRecord(e.data))) {
             action = 'SALTAR';
-            skipReason = 'VISITA_AGENDADA en Redis';
+            skipReason = matchingEntries.some(e => e.data.estado === leadsState.VISIT_STATES.CONFIRMADA || Boolean(e.data.visitConfirmedAt))
+                ? 'VISITA_CONFIRMADA en Redis'
+                : 'VISITA_AGENDADA en Redis';
         } else if (matchingEntries.some(e => isRecentQuotedRecord(e.data, nowTs))) {
             action = 'SALTAR';
             skipReason = 'hasQuoted=true reciente en Redis';

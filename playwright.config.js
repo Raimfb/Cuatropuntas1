@@ -9,6 +9,7 @@ for (const prodVar of [
   'ZOHO_PASS',
   'DRIVE_APPS_SCRIPT_URL',
   'DRIVE_APPS_SCRIPT_SECRET',
+  'CALCOM_API_KEY',
 ]) {
   delete process.env[prodVar];
 }

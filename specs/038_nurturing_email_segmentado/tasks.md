@@ -28,3 +28,10 @@
   - [x] 4.2 Validar sintaxis (`node -c`) y JSON de `vercel.json`.
   - [x] 4.3 Ejecutar suite completa de Playwright (`npx playwright test --workers=1 --reporter=dot`) confirmando 100% Green sin regresiones.
   - [x] 4.4 Marcar `spec.md` como `IMPLEMENTED`, cerrar `tasks.md`, commit, push a `origin/main`, desplegar con `npx vercel --prod --yes` y correr `node scripts/seo-geo-guardian.js --dry-run`.
+
+- [x] **Tarea 5: Blindaje `VISITA_CONFIRMADA` y Defensa en Profundidad con Cal.com (2026-12-21)**
+  - [x] 5.1 Centralizar `ACTIVE_VISIT_STATES`, `isActiveVisitState` y `hasActiveVisitRecord` en `lib/leads-state.js`.
+  - [x] 5.2 Implementar bloqueo por visita activa, cruce `VISITA_POR_TELEFONO` y verificación *fail-open* contra Cal.com API v2 (`fetchActiveCalcomBookings`) en `api/_emailNurturing.js`.
+  - [x] 5.3 Sincronizar y preservar `VISITA_CONFIRMADA` en `lib/visit-flow.js`, `api/quote.js`, `api/webhooks/calcom.js`, `lib/agent-consultor.js`, `lib/intent-router.js` y `scripts/import-historical-leads.js`.
+  - [x] 5.4 Agregar `T038.9` en `tests/spec-038-email-nurturing.spec.js`, caso `VISITA_CONFIRMADA` en `tests/spec-038-historical-import.spec.js` y aislar `CALCOM_API_KEY` en `playwright.config.js`.
+  - [x] 5.5 Ejecutar sintaxis (`node -c`), suite completa Playwright, `seo-geo-guardian.js --dry-run`, validación solo lectura contra KV/Cal.com reales, commit, push y deploy a producción.

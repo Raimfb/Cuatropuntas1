@@ -148,6 +148,7 @@ module.exports = async (req, res) => {
                     ...freshLead,
                     estado: 'VISITA_ANULADA',
                     bookingStatus: 'cancelled',
+                    visitConfirmedAt: null,
                     awaitingConfirmation: false,
                     awaitingVisitCorrection: false,
                     visitLastActionAt: Date.now(),
@@ -161,6 +162,17 @@ module.exports = async (req, res) => {
                 if (targetPhone) {
                     leadsState.setLeadState(targetPhone, nextLead);
                     await leadsState.flushLeadState(targetPhone);
+                    if (freshLead.email) {
+                        await leadsState.syncEmailLeadByEmail(freshLead.email, {
+                            estado: 'VISITA_ANULADA',
+                            bookingStatus: 'cancelled',
+                            visitConfirmedAt: null,
+                            awaitingConfirmation: false,
+                            awaitingVisitCorrection: false,
+                            visitLastActionAt: nextLead.visitLastActionAt,
+                            visitCancellationReason: nextLead.visitCancellationReason
+                        });
+                    }
                 } else if (freshLead.email) {
                     await leadsState.persistEmailLead(freshLead.email, nextLead);
                 }
@@ -188,7 +200,12 @@ module.exports = async (req, res) => {
             const clientEmail = leadsState.normalizeEmail(rawClientEmail);
 
             const responses = payload.responses || {};
-            const rawClientPhone = responses.phone || responses.telefono || primaryAttendee.phoneNumber || '';
+            const rawClientPhone =
+                resolveFieldValue(responses.phone) ||
+                resolveFieldValue(responses.telefono) ||
+                resolveFieldValue(responses.attendeePhoneNumber) ||
+                resolveFieldValue(primaryAttendee.phoneNumber) ||
+                '';
             const normalizedPhone = leadsState.normalizePhone(rawClientPhone);
 
             // 1. Hidratar desde KV ambos identificadores y transicionar el lead en la Máquina de Estados

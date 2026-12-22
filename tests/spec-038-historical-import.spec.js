@@ -223,6 +223,7 @@ test.describe('Spec 038 Historical Leads CLI Importer', () => {
             const inputLeads = [
                 { email: 'baja@ejemplo.cl', origen: 'LEAD_GUIA_DOM', guia: 'permiso-edificacion', modoInicio: 'dia3_manana' },
                 { email: 'agendado@ejemplo.cl', telefono: '+56 9 1111 1111', origen: 'COTIZADO', comuna: 'La Florida', tipo: 'Casa Nueva', areaNum: 90, minUF: 1800, maxUF: 2000, permisosKey: 'Idea', modoInicio: 'hoy' },
+                { email: 'confirmado@ejemplo.cl', telefono: '+56 9 4444 4444', origen: 'COTIZADO', comuna: 'Las Condes', tipo: 'Casa Nueva', areaNum: 110, minUF: 2300, maxUF: 2550, permisosKey: 'Idea', modoInicio: 'hoy' },
                 { email: 'reciente@ejemplo.cl', origen: 'COTIZADO', comuna: 'Puente Alto', tipo: 'Quincho', areaNum: 30, minUF: 400, maxUF: 450, permisosKey: 'Idea', modoInicio: 'dia3_manana' },
                 { email: 'rebote1@ejemplo.cl', origen: 'COTIZADO', comuna: 'Maipú', tipo: 'Remodelación', areaNum: 45, minUF: 550, maxUF: 620, permisosKey: 'Idea', modoInicio: 'dia3_manana' },
                 { email: 'colision@ejemplo.cl', telefono: '+56 9 2222 2222', origen: 'COTIZADO', comuna: 'Providencia', tipo: 'Casa Nueva', areaNum: 120, minUF: 2600, maxUF: 2900, permisosKey: 'Planos', modoInicio: 'hoy' },
@@ -234,6 +235,8 @@ test.describe('Spec 038 Historical Leads CLI Importer', () => {
                 'unsub:baja@ejemplo.cl': JSON.stringify({ unsubscribed: true, email: 'baja@ejemplo.cl', timestamp: freshTs }),
                 // Teléfono en Redis con VISITA_AGENDADA aunque email sea distinto
                 'lead:56911111111': JSON.stringify({ phone: '56911111111', email: 'otro@ejemplo.cl', estado: 'VISITA_AGENDADA', updatedAt: freshTs }),
+                // Teléfono en Redis con VISITA_CONFIRMADA
+                'lead:56944444444': JSON.stringify({ phone: '56944444444', email: 'confirmado@ejemplo.cl', estado: 'VISITA_CONFIRMADA', visitConfirmedAt: freshTs, updatedAt: freshTs }),
                 // Cotización antigua en quotedAt pero actualizada recientemente (updatedAt hace 2 días)
                 'lead:56933333333': JSON.stringify({ phone: '56933333333', email: 'reciente@ejemplo.cl', estado: 'EN_CONVERSACION', hasQuoted: true, quotedAt: veryOldTs, updatedAt: oldQuotedRecentUpdatedTs }),
                 // Lead con bounce previo (failures: 1) -> no resetear cuarentena
@@ -277,6 +280,8 @@ test.describe('Spec 038 Historical Leads CLI Importer', () => {
 
             expect(dryByEmail.get('baja@ejemplo.cl').action).toBe('SALTAR');
             expect(dryByEmail.get('agendado@ejemplo.cl').action).toBe('SALTAR');
+            expect(dryByEmail.get('confirmado@ejemplo.cl').action).toBe('SALTAR');
+            expect(dryByEmail.get('confirmado@ejemplo.cl').skipReason).toBe('VISITA_CONFIRMADA en Redis');
             expect(dryByEmail.get('reciente@ejemplo.cl').action).toBe('SALTAR');
             expect(dryByEmail.get('rebote1@ejemplo.cl').action).toBe('SALTAR');
 
