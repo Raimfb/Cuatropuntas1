@@ -338,8 +338,8 @@
       "visita terreno"
     ],
     "intent": "transparencia_alcance",
-    "used": false,
-    "lastUsedDate": null
+    "used": true,
+    "lastUsedDate": "2026-12-25"
   },
   {
     "id": "eg-20",
