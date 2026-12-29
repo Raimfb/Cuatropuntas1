@@ -45,9 +45,10 @@
             defaultPisos: "1",
             terminacionesLabel: 'Nivel de Terminaciones',
             terminacionesOptions: [
-                { value: "Basico", label: "Básico (Habitable, ventanas estándar, revestimientos estándar)" },
-                { value: "Estandar", label: "Estándar (Buenas terminaciones superficiales)" },
-                { value: "Premium", label: "Premium (Termopanel, pisos flotantes, revestimientos)" }
+                { value: "Habitable", label: "Casa Habitable — Sin terminaciones finas (solo piso cerámica nacional · -4 UF/m²)", systems: ["AceroGalvanizado", "SIP"] },
+                { value: "Basico", label: "Básico Llave en Mano (Pintura blanca; color solo en dormitorio principal y comedor/sala)" },
+                { value: "Estandar", label: "Estándar Llave en Mano (Terminaciones completas y colores a elección)" },
+                { value: "Premium", label: "Premium (Termopanel DVH, pisos flotantes, revestimientos superiores)" }
             ],
             defaultTerminaciones: "Estandar",
             showPermisos: true,
@@ -76,7 +77,7 @@
             defaultPisos: "1",
             terminacionesLabel: 'Nivel de Terminaciones',
             terminacionesOptions: [
-                { value: "Basico", label: "Básico (Habitable, ventanas estándar, revestimientos estándar)" },
+                { value: "Basico", label: "Básico Llave en Mano (Pintura blanca; color solo en dormitorio principal y comedor/sala)" },
                 { value: "Estandar", label: "Estándar (Buenas terminaciones superficiales)" },
                 { value: "Premium", label: "Premium (Termopanel DVH, pisos fotolaminados, aislación perimetral)" }
             ],
@@ -418,6 +419,7 @@
                             <select id="qTerminaciones" aria-label="Seleccionar nivel de terminaciones" title="Seleccionar nivel de terminaciones" class="w-full px-4 py-3 rounded-md border border-gray-300 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition bg-white" required>
                                 ${terminacionesOptions}
                             </select>
+                            <span id="qTerminacionesHelpText" class="text-xs text-gray-500 mt-1.5 block hidden" style="display: none;"></span>
                         </div>
                         <div id="qComunaContainer">
                             <label id="qComunaLabel" for="qComuna" class="block text-sm font-medium text-gray-700 mb-1">Comuna de la Obra (Región Metropolitana)</label>
@@ -446,6 +448,14 @@
                 <!-- Step 3: Contacto -->
                 <div id="step3" class="step-container hidden transition-opacity duration-300 opacity-0" style="display: none;">
                     <h3 class="text-lg font-bold mb-4">¿A dónde enviamos tu cotización?</h3>
+                    <div id="step3CasaHabitableResumen" class="hidden mb-4 p-4 bg-secondary/10 border border-secondary/35 rounded-lg text-xs text-primary leading-relaxed" style="display: none;">
+                        <div class="font-bold text-primary mb-1">Alcance Casa Habitable (Sin Terminaciones Finas):</div>
+                        <div class="space-y-1.5">
+                            <p><strong class="text-primary">✓ Incluye:</strong> Estructura calculada, techumbre, aislación térmica obligatoria, cerramiento exterior, puertas y ventanas estándar, redes de agua/luz/desagüe certificadas, baño con puerta y cocina básicos operativos, y piso de cerámica nacional.</p>
+                            <p><strong class="text-primary/80">⚠ Excluye:</strong> Muebles de cocina, closets, pinturas decorativas y terminaciones finas de detalle.</p>
+                            <p><strong class="text-primary">DOM / Recepción Final:</strong> Aprobable por la municipalidad cuando el Permiso de Edificación declara este estándar desde el inicio. Recomendada para pago con recursos propios (bancos o ciertos subsidios pueden exigir terminaciones completas).</p>
+                        </div>
+                    </div>
                     <div id="step3RemodelacionResumen" class="hidden mb-4 p-3.5 bg-secondary/10 border border-secondary/35 rounded-lg text-xs text-primary leading-relaxed" style="display: none;"></div>
                     <div id="step3QuinchoResumen" class="hidden mb-4 p-4 bg-secondary/10 border border-secondary/35 rounded-lg text-xs text-primary leading-relaxed" style="display: none;">
                         <div class="font-bold text-primary mb-1 flex items-center gap-1.5">
@@ -699,6 +709,11 @@
             resumenQuinchoEl.classList.add('hidden');
             resumenQuinchoEl.style.display = 'none';
         }
+        const resumenHabitableEl = document.getElementById('step3CasaHabitableResumen');
+        if (resumenHabitableEl && (!tipoVal || !tipoVal.toLowerCase().includes('casa'))) {
+            resumenHabitableEl.classList.add('hidden');
+            resumenHabitableEl.style.display = 'none';
+        }
         const resumenRemodelaEl = document.getElementById('step3RemodelacionResumen');
         if (resumenRemodelaEl && (!tipoVal || !tipoVal.toLowerCase().includes('remodela'))) {
             resumenRemodelaEl.classList.add('hidden');
@@ -711,6 +726,68 @@
     }
 
     /**
+     * Filtra terminaciones disponibles según categoría y sistema constructivo
+     * (Casa Habitable aplica exclusivamente a Casa Nueva en Acero Galvanizado o Panel SIP)
+     */
+    function syncTerminacionesPorSistema(tipoVal, sistemaVal) {
+        const tipoConfig = getTipoConfig(tipoVal);
+        const termSelect = document.getElementById('qTerminaciones');
+        const termLabel = document.getElementById('qTerminacionesLabel');
+        const termHelp = document.getElementById('qTerminacionesHelpText');
+        if (!termSelect) return;
+
+        if (termLabel && tipoConfig.terminacionesLabel) termLabel.innerText = tipoConfig.terminacionesLabel;
+
+        const activeSistema = sistemaVal || document.getElementById('qSistema')?.value || tipoConfig.defaultSistema;
+        const allowedOptions = (tipoConfig.terminacionesOptions || []).filter(opt => {
+            if (Array.isArray(opt.systems) && opt.systems.length > 0) {
+                return opt.systems.includes(activeSistema);
+            }
+            return true;
+        });
+
+        const currentTerm = termSelect.value;
+        termSelect.innerHTML = allowedOptions.map(t => {
+            const isSel = (t.value === currentTerm) ? 'selected' : '';
+            return `<option value="${t.value}" ${isSel}>${t.label}</option>`;
+        }).join('');
+
+        const isTermValid = allowedOptions.some(t => t.value === currentTerm);
+        if (!isTermValid) {
+            termSelect.value = tipoConfig.defaultTerminaciones || 'Estandar';
+        }
+
+        const isCasaNueva = !tipoVal || (tipoVal.toLowerCase().includes('casa') && !tipoVal.toLowerCase().includes('amplia') && !tipoVal.toLowerCase().includes('remodela') && !tipoVal.toLowerCase().includes('quincho'));
+        const selectedTerm = termSelect.value;
+
+        if (termHelp) {
+            if (isCasaNueva && selectedTerm === 'Habitable') {
+                termHelp.innerText = 'Incluye estructura, aislación térmica obligatoria, redes certificadas, baño/cocina operativos y piso de cerámica nacional. Excluye muebles, closets y pinturas decorativas. Aprobable ante la DOM declarándola así desde el permiso inicial (ideal con recursos propios).';
+                termHelp.classList.remove('hidden');
+                termHelp.style.display = '';
+            } else if ((isCasaNueva || (tipoVal && tipoVal.toLowerCase().includes('amplia'))) && selectedTerm === 'Basico') {
+                termHelp.innerText = 'Incluye terminaciones completas en pintura blanca; solo podrás escoger color de pintura para el dormitorio principal y el comedor/sala.';
+                termHelp.classList.remove('hidden');
+                termHelp.style.display = '';
+            } else if (isCasaNueva && activeSistema === 'Albanileria') {
+                termHelp.innerText = 'Nota: La modalidad Casa Habitable (-4 UF/m²) está disponible solo en Acero Galvanizado o Panel SIP.';
+                termHelp.classList.remove('hidden');
+                termHelp.style.display = '';
+            } else {
+                termHelp.innerText = '';
+                termHelp.classList.add('hidden');
+                termHelp.style.display = 'none';
+            }
+        }
+
+        const resumenHabitableEl = document.getElementById('step3CasaHabitableResumen');
+        if (resumenHabitableEl && !(isCasaNueva && selectedTerm === 'Habitable')) {
+            resumenHabitableEl.classList.add('hidden');
+            resumenHabitableEl.style.display = 'none';
+        }
+    }
+
+    /**
      * Sincroniza dinámicamente el Paso 2 según la tipología del proyecto
      */
     function syncPolymorphicStep2(tipoVal) {
@@ -719,7 +796,6 @@
         const pisosLabel = document.getElementById('qPisosLabel');
         const pisosSelect = document.getElementById('qPisos');
         const termContainer = document.getElementById('qTerminacionesContainer');
-        const termLabel = document.getElementById('qTerminacionesLabel');
         const termSelect = document.getElementById('qTerminaciones');
         const permisosContainer = document.getElementById('qPermisosContainer');
         const permisosLabel = document.getElementById('qPermisosLabel');
@@ -751,19 +827,9 @@
             }
         }
 
-        // 2. Selector de Terminaciones
+        // 2. Selector de Terminaciones (filtrado según sistema activo)
         if (termContainer && termSelect) {
-            if (termLabel && tipoConfig.terminacionesLabel) termLabel.innerText = tipoConfig.terminacionesLabel;
-            const currentTerm = termSelect.value;
-            termSelect.innerHTML = (tipoConfig.terminacionesOptions || []).map(t => {
-                const isSel = (t.value === currentTerm) ? 'selected' : '';
-                return `<option value="${t.value}" ${isSel}>${t.label}</option>`;
-            }).join('');
-
-            const isTermValid = (tipoConfig.terminacionesOptions || []).some(t => t.value === currentTerm);
-            if (!isTermValid) {
-                termSelect.value = tipoConfig.defaultTerminaciones || 'Estandar';
-            }
+            syncTerminacionesPorSistema(tipoVal, document.getElementById('qSistema')?.value);
         }
 
         // 3. Selector de Permisos DOM
@@ -851,7 +917,19 @@
             }
 
             const isQuincho = tipoVal.toLowerCase().includes('quincho');
+            const isCasaNueva = tipoVal === 'Casa Nueva';
             const espaciosVal = document.getElementById('espacios-remodelar')?.value?.trim() || '';
+
+            const resumenHabitableEl = document.getElementById('step3CasaHabitableResumen');
+            if (resumenHabitableEl) {
+                if (isCasaNueva && term === 'Habitable') {
+                    resumenHabitableEl.classList.remove('hidden');
+                    resumenHabitableEl.style.display = '';
+                } else {
+                    resumenHabitableEl.classList.add('hidden');
+                    resumenHabitableEl.style.display = 'none';
+                }
+            }
 
             const resumenRemodelaEl = document.getElementById('step3RemodelacionResumen');
             if (resumenRemodelaEl) {
@@ -922,18 +1000,29 @@
     /**
      * Puente para invocación desde tablas de precios y comparativas
      */
-    function calcularCon(tipo, sistema) {
+    function calcularCon(tipo, sistema, terminaciones) {
         const tipoEl = document.getElementById('qTipo');
         const sistemaEl = document.getElementById('qSistema');
+        const termEl = document.getElementById('qTerminaciones');
         if (tipoEl && tipo) {
             tipoEl.value = tipo;
             syncPolymorphicStep1(tipo);
         }
-        if (sistemaEl && sistema) sistemaEl.value = sistema;
+        if (sistemaEl && sistema) {
+            sistemaEl.value = sistema;
+            syncTerminacionesPorSistema(tipoEl ? tipoEl.value : tipo, sistema);
+        }
+        if (termEl && terminaciones) {
+            const exists = Array.from(termEl.options).some(opt => opt.value === terminaciones);
+            if (exists) {
+                termEl.value = terminaciones;
+                syncTerminacionesPorSistema(tipoEl ? tipoEl.value : tipo, sistemaEl ? sistemaEl.value : sistema);
+            }
+        }
 
         nextStep(1);
 
-        const target = document.getElementById('contacto');
+        const target = document.getElementById('cotizador') || document.getElementById('contacto');
         if (target) {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -983,7 +1072,10 @@
             }
             if (sistema) {
                 const el = document.getElementById('qSistema');
-                if (el) el.value = sistema;
+                if (el) {
+                    el.value = sistema;
+                    syncTerminacionesPorSistema(document.getElementById('qTipo')?.value || 'Casa Nueva', sistema);
+                }
             }
             if (area) {
                 const el = document.getElementById('qArea');
@@ -999,7 +1091,10 @@
             }
             if (terminaciones) {
                 const el = document.getElementById('qTerminaciones');
-                if (el) el.value = terminaciones;
+                if (el && Array.from(el.options).some(opt => opt.value === terminaciones)) {
+                    el.value = terminaciones;
+                    syncTerminacionesPorSistema(document.getElementById('qTipo')?.value || 'Casa Nueva', document.getElementById('qSistema')?.value);
+                }
             }
         } catch (e) {
             console.debug('Error parseando query params:', e);
@@ -1857,6 +1952,20 @@
                 syncPolymorphicStep1(tipoSelect.value);
             }
 
+            const sistemaSelect = document.getElementById('qSistema');
+            if (sistemaSelect) {
+                sistemaSelect.addEventListener('change', function() {
+                    syncTerminacionesPorSistema(document.getElementById('qTipo')?.value || 'Casa Nueva', this.value);
+                });
+            }
+
+            const termSelect = document.getElementById('qTerminaciones');
+            if (termSelect) {
+                termSelect.addEventListener('change', function() {
+                    syncTerminacionesPorSistema(document.getElementById('qTipo')?.value || 'Casa Nueva', document.getElementById('qSistema')?.value);
+                });
+            }
+
             captureAttributionParams();
             prefillFromURL();
             checkHashForTipo();
@@ -1864,15 +1973,19 @@
     }
 
     /**
-     * Preselección mediante hash en URL (#contacto?tipo=Quincho o #cotizador?tipo=Ampliacion)
+     * Preselección mediante hash en URL (#contacto?tipo=Quincho o #cotizador?tipo=Ampliacion&terminaciones=Habitable)
      */
     function checkHashForTipo() {
         if (!window.location || !window.location.hash) return;
         const hash = window.location.hash;
-        const match = hash.match(/tipo=([^&]+)/i);
-        if (match && match[1]) {
-            const decoded = decodeURIComponent(match[1]);
-            calcularCon(decoded);
+        const matchTipo = hash.match(/tipo=([^&]+)/i);
+        const matchSistema = hash.match(/sistema=([^&]+)/i);
+        const matchTerm = hash.match(/terminaciones=([^&]+)/i);
+        if (matchTipo || matchSistema || matchTerm) {
+            const decodedTipo = matchTipo && matchTipo[1] ? decodeURIComponent(matchTipo[1]) : (document.getElementById('qTipo')?.value || 'Casa Nueva');
+            const decodedSistema = matchSistema && matchSistema[1] ? decodeURIComponent(matchSistema[1]) : undefined;
+            const decodedTerm = matchTerm && matchTerm[1] ? decodeURIComponent(matchTerm[1]) : undefined;
+            calcularCon(decodedTipo, decodedSistema, decodedTerm);
         }
     }
 

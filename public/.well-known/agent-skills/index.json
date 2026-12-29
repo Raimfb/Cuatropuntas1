@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Permite calcular costos referenciales por metro cuadrado para casas nuevas, ampliaciones y segundos pisos.",
       "url": "/.well-known/agent-skills/cotizar-proyecto/SKILL.md",
-      "digest": "sha256:a8d47a0f03e8728aa2a7a1cbae2f939cea16357d05deb949dbbc4be7b8e3d474"
+      "digest": "sha256:93e360deabfe00b25352791f96ae10543a628e22d88654f1c2d491f2b84314a5"
     },
     {
       "name": "subsidio-minvu",

@@ -103,6 +103,65 @@ function validarMaterialidadPorCategoria(tipo, sistemaRaw) {
     return { valida: true, categoria, materialidad: canonica };
 }
 
+const ETIQUETA_TERMINACIONES = {
+    'Habitable': 'Casa Habitable — Sin terminaciones finas (solo piso cerámica nacional)',
+    'Basico': 'Básico Llave en Mano (pintura blanca; color solo en habitación principal y comedor/sala)',
+    'Estandar': 'Estándar Llave en Mano',
+    'Premium': 'Premium'
+};
+
+function normalizarTerminaciones(raw) {
+    const key = String(raw || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\s_-]+/g, '');
+    const alias = {
+        habitable: 'Habitable',
+        casahabitable: 'Habitable',
+        obragruesahabitable: 'Habitable',
+        sinterminaciones: 'Habitable',
+        basico: 'Basico',
+        estandar: 'Estandar',
+        standard: 'Estandar',
+        premium: 'Premium',
+        altagama: 'Premium'
+    };
+    return alias[key] || '';
+}
+
+function validarTerminacionesPorCategoriaYSistema(tipo, sistemaCanonico, terminacionesRaw) {
+    const t = String(tipo || '').toLowerCase();
+    const categoria = t.includes('quincho')
+        ? 'Quincho'
+        : t.includes('remodela')
+            ? 'Remodelacion'
+            : (t.includes('segundo') || t.includes('amplia'))
+                ? 'Ampliacion'
+                : 'Casa Nueva';
+
+    const termCanon = normalizarTerminaciones(terminacionesRaw);
+    if (!termCanon) {
+        return {
+            valida: false,
+            error: `Nivel de terminaciones no válido: "${String(terminacionesRaw || '').slice(0, 40)}". Opciones válidas: Habitable (solo Casa Nueva en Acero Galvanizado o Panel SIP), Basico, Estandar, Premium.`
+        };
+    }
+
+    if (termCanon === 'Habitable') {
+        const esSistemaPermitido = sistemaCanonico === 'AceroGalvanizado' || sistemaCanonico === 'SIP';
+        if (categoria !== 'Casa Nueva' || !esSistemaPermitido) {
+            return {
+                valida: false,
+                error: `La modalidad Casa Habitable (sin terminaciones finas) aplica exclusivamente a Casa Nueva en Acero Galvanizado o Panel SIP. No está disponible para ${categoria === 'Ampliacion' ? 'Ampliación / Segundo Piso' : categoria} ni para ${ETIQUETA_MATERIALIDAD[sistemaCanonico] || sistemaCanonico}.`
+            };
+        }
+    }
+
+    return { valida: true, terminaciones: termCanon };
+}
+
 /**
  * Traduce parámetros técnicos internos a nombres comerciales y formatos humanos de alta coherencia.
  * Spec 029 / EARS-029-01
@@ -126,6 +185,21 @@ function resolveCommercialLabels({
     const areaNum = parseFloat(area) || 0;
     const pisosNum = parseInt(pisos) || 1;
     const recintos = (espacios_remodelar || espacios || '').trim();
+    const sistemaNorm = normalizarMaterialidad(sistema) || sistema;
+    const termNorm = normalizarTerminaciones(terminaciones) || terminaciones;
+    const isCasaHabitable = isCasaNueva && termNorm === 'Habitable' && (sistemaNorm === 'AceroGalvanizado' || sistemaNorm === 'SIP');
+    const terminacionesComercial = (isCasaNueva || isAmpliacion)
+        ? (ETIQUETA_TERMINACIONES[termNorm] || terminaciones)
+        : (termNorm === 'Basico' ? 'Básico' : termNorm === 'Estandar' ? 'Estándar' : termNorm === 'Premium' ? 'Premium' : terminaciones);
+    const terminacionesPdfCorta = isCasaHabitable
+        ? 'Habitable (Solo piso cerámica)'
+        : (termNorm === 'Basico' && (isCasaNueva || isAmpliacion))
+            ? 'Básico (Pintura blanca*)'
+            : termNorm === 'Estandar'
+                ? 'Estándar'
+                : termNorm === 'Premium'
+                    ? 'Premium'
+                    : terminaciones;
 
     // 1. Nombre comercial de la tipología
     let tipoComercial = tipo || 'Casa Nueva';
@@ -140,7 +214,6 @@ function resolveCommercialLabels({
     }
 
     // 2. Traducción de sistema según tipología
-    const sistemaNorm = normalizarMaterialidad(sistema) || sistema;
     let sistemaComercial = sistema || 'Acero Galvanizado Estructural';
     if (isQuincho) {
         // Quinchos: Madera y Acero Galvanizado tarifan 12 UF/m²; Albañilería / Acero Estructural 15 UF/m².
@@ -184,6 +257,8 @@ function resolveCommercialLabels({
         } else {
             proyectoResumen = `Ampliación en 1º Piso (${areaNum} m² · ${sistemaComercial})`;
         }
+    } else if (isCasaHabitable) {
+        proyectoResumen = `Casa Nueva Habitable (${areaNum} m², ${pisosComercial}, ${sistemaComercial})`;
     } else {
         proyectoResumen = `Casa Nueva (${areaNum} m², ${pisosComercial}, ${sistemaComercial})`;
     }
@@ -196,6 +271,10 @@ function resolveCommercialLabels({
         isRemodelacion,
         isAmpliacion,
         isCasaNueva,
+        isCasaHabitable,
+        terminacionesNorm: termNorm,
+        terminacionesComercial,
+        terminacionesPdfCorta,
         tipoComercial,
         sistemaComercial,
         pisosComercial,
@@ -271,6 +350,10 @@ function analyzeRemodelingSpaces(espaciosInput) {
     };
 }
 
+const NOTA_ALCANCE_CASA_HABITABLE = 'Casa Habitable (sin terminaciones finas · -4 UF/m²): Incluye estructura calculada, fundaciones estándar, techumbre, aislación térmica obligatoria y barrera de humedad, cerramiento exterior, puertas y ventanas estándar, redes interiores certificadas de agua/luz/desagüe, baño habilitado con puerta y artefactos básicos operativos, cocina habilitada en lo básico y piso de cerámica nacional. Excluye muebles de cocina, closets, pinturas decorativas y terminaciones finas de detalle.';
+const NOTA_DOM_CASA_HABITABLE = 'Aprobación municipal (DOM): Es 100% aprobable obtener Recepción Final sin terminaciones finas siempre que el Permiso de Edificación declare ese estándar desde el inicio y queden ejecutados los mínimos obligatorios (aislación térmica, baño con puerta, cocina ventilada y certificados SEC/sanitarios). Si el permiso se ingresa con terminaciones completas y se entrega sin ellas sin modificar planos, la DOM frena la recepción. Recomendada para financiamiento con recursos propios (créditos hipotecarios bancarios o ciertos subsidios pueden exigir terminaciones completas).';
+const NOTA_ALCANCE_NIVEL_BASICO = 'Nivel Básico Llave en Mano: Mantiene tarifa base Llave en Mano con terminaciones completas en pintura blanca general; el propietario solo puede escoger color de pintura para la habitación principal y el comedor/sala (resto en blanco).';
+
 // --- MATRIZ OFICIAL DE PRECIOS CUATROPUNTAS (UF/m² NETAS +IVA) ---
 function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminaciones = 'Estandar', comuna = '', permisos = 'Idea', espacios = '', espacios_remodelar = '' } = {}) {
     const areaNum = parseFloat(area) || 0;
@@ -280,6 +363,7 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
     const isAmpliacion = tipo.toLowerCase().includes("segundo") || tipo.toLowerCase().includes("amplia");
     const isQuincho = tipo.toLowerCase().includes("quincho");
     const isRemodelacion = tipo.toLowerCase().includes("remodela");
+    const isCasaNueva = !isQuincho && !isRemodelacion && !isAmpliacion;
 
     const spacesAnalysis = isRemodelacion ? analyzeRemodelingSpaces(espaciosInput) : {
         hasBano: false,
@@ -291,6 +375,8 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
     };
 
     const sistemaNorm = normalizarMaterialidad(sistema) || sistema;
+    const terminacionesNorm = normalizarTerminaciones(terminaciones) || terminaciones;
+    const isCasaHabitable = isCasaNueva && terminacionesNorm === 'Habitable' && (sistemaNorm === 'AceroGalvanizado' || sistemaNorm === 'SIP');
     let baseUFm2 = 19; // Fallback general
 
     if (isQuincho) {
@@ -312,10 +398,14 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
         else baseUFm2 = 25; // Albañilería sólida
     }
 
+    if (isCasaHabitable) {
+        baseUFm2 -= 4; // 1 piso: 15 / 17 UF/m²; 2+ pisos: 18 / 20 UF/m²
+    }
+
     // Ajustes por escala y terminaciones
     let multiplicador = 1.0;
     if (areaNum < 40) multiplicador += 0.08; // Proyectos pequeños
-    if (terminaciones === 'Premium') multiplicador += 0.10; // Terminaciones Premium
+    if (terminacionesNorm === 'Premium') multiplicador += 0.10; // Terminaciones Premium
 
     const factorComuna = getFactorComuna(comuna);
     const permisosData = getPermisosData(permisos, tipo);
@@ -336,10 +426,10 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
             }
         } else {
             if (areaNum <= 8) {
-                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 60 : 70) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
+                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 60 : 70) * (terminacionesNorm === 'Premium' ? 1.18 : (terminacionesNorm === 'Basico' ? 0.90 : 1.0));
                 totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos);
             } else if (areaNum < 20) {
-                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 85 : 98) * (terminaciones === 'Premium' ? 1.18 : (terminaciones === 'Basico' ? 0.90 : 1.0));
+                const baseRecinto = (sistemaNorm === 'AceroGalvanizado' ? 85 : 98) * (terminacionesNorm === 'Premium' ? 1.18 : (terminacionesNorm === 'Basico' ? 0.90 : 1.0));
                 totalEstimado = Math.max(totalEstimado, baseRecinto * factorComuna * factorPermisos);
             }
         }
@@ -360,6 +450,10 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
             "Quincho Base Incluye: Cobertizo o techumbre (madera o acero según diseño), radier de hormigón afinado, parrilla tradicional en obra revestida en ladrillos refractarios con mecanismo elevable y manivela frontal, campana de hojalatería con ducto de tiraje y mesón de apoyo lateral básico.",
             "Partidas Adicionales (a presupuestar en terreno tras visita técnica): No contempla conexiones sanitarias (empalme de agua potable, grifería, lavacopas ni canalización de desagües a alcantarillado), canalización eléctrica desde tablero general o iluminación decorativa, muebles cerrados bajo mesón (puertas de madera o cajoneras) ni cubiertas en piedra natural (granito, mármol o cuarzo)."
         ];
+    } else if (isCasaHabitable) {
+        notasAlcance = [NOTA_ALCANCE_CASA_HABITABLE, NOTA_DOM_CASA_HABITABLE];
+    } else if (!isRemodelacion && terminacionesNorm === 'Basico') {
+        notasAlcance = [NOTA_ALCANCE_NIVEL_BASICO];
     }
 
     const commercial = resolveCommercialLabels({
@@ -367,7 +461,7 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
         sistema,
         area: areaNum,
         pisos: pisosNum,
-        terminaciones,
+        terminaciones: terminacionesNorm,
         permisos,
         espacios_remodelar: espaciosInput
     });
@@ -388,6 +482,8 @@ function calculateQuote({ tipo = '', sistema = '', area = 0, pisos = 1, terminac
         isAmpliacion,
         isQuincho,
         isRemodelacion,
+        isCasaHabitable,
+        terminacionesNorm,
         areaNum,
         pisosNum,
         espacios_remodelar: espaciosInput,
@@ -573,12 +669,12 @@ async function generatePdfBuffer(data) {
         } else {
             doc.text(`• Superficie: ${areaNum} m² (${pisosNum} piso${pisosNum > 1 ? 's' : ''})`, 55, cardTop + 32);
         }
-        doc.text(`• Nivel Terminaciones: ${terminaciones}`, 55, cardTop + 44);
+        doc.text(`• Nivel Terminaciones: ${commercial.terminacionesPdfCorta || terminaciones}`, 55, cardTop + 44, { width: 240 });
     }
 
     doc.text(`• Sector / Ubicación: ${comunaHuman}`, 305, cardTop + 8, { width: 250 });
     doc.text(`• Estado Planos / DOM: ${permisosData.badgePdf}`, 305, cardTop + 20, { width: 250 });
-    doc.text('• Modalidad: Llave en Mano Integral a Suma Alzada', 305, cardTop + 32);
+    doc.text(`• Modalidad: ${commercial.isCasaHabitable ? 'Casa Habitable (Sin Term. Finas) a Suma Alzada' : 'Llave en Mano Integral a Suma Alzada'}`, 305, cardTop + 32, { width: 255 });
     doc.text(`• Alcance DOM: ${permisosData.gestionPdf || 'Asesoría Técnica y DOM'}`, 305, cardTop + (espaciosComercial ? 48 : 44), { width: 250 });
 
     // 3.b Observaciones del lead (fidelidad literal, redactada y acotada a 2 líneas)
@@ -659,9 +755,10 @@ async function generatePdfBuffer(data) {
 
     // Notas de Alcance Condicionales (si aplica)
     if (notasAlcance && notasAlcance.length > 0) {
-        doc.fontSize(7.5).font('Helvetica-Bold').fillColor('#0E1A24').text(`Alcance Específico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'}):`, 45, curY);
+        const alcanceLabel = isQuincho ? 'Quincho / Terraza' : (isRemodelacion ? 'Remodelación' : (commercial.isAmpliacion ? 'Ampliación / Segundo Piso' : 'Casa Nueva'));
+        doc.fontSize(7.5).font('Helvetica-Bold').fillColor('#0E1A24').text(`Alcance Específico de Partidas (${alcanceLabel}):`, 45, curY);
         curY += 10;
-        doc.save().fontSize(6.8).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24');
+        doc.save().fontSize(6.6).font('Helvetica').fillOpacity(0.72).fillColor('#0E1A24');
         for (const nota of notasAlcance) {
             doc.text(`• ${nota}`, 55, curY, { width: 505, lineGap: 1 });
             curY += doc.heightOfString(`• ${nota}`, { width: 505, lineGap: 1 }) + 2;
@@ -787,8 +884,9 @@ function generateEmailData(data) {
     const safeComunaHuman = escapeHtml(comunaHuman);
     // Aislamiento por categoría: recintos solo en Remodelación (AGENTS.md §7).
     const safeEspacios = isRemodelacion ? escapeHtml((espacios_remodelar || '').trim()) : '';
-    const safeTerminaciones = escapeHtml(terminaciones);
+    const safeTerminaciones = escapeHtml(commercial.terminacionesComercial || terminaciones);
     const safeSistemaComercial = escapeHtml(commercial.sistemaComercial);
+    const emailAlcanceLabel = isQuincho ? 'Quincho / Terraza' : (isRemodelacion ? 'Remodelación' : (commercial.isAmpliacion ? 'Ampliación / Segundo Piso' : 'Casa Nueva'));
     const safeNotasHtml = safeNotas ? escapeHtml(safeNotas).replace(/\n/g, '<br>') : '';
 
     const subject = sanitizeHeaderValue(`📐 Diagnóstico y Presupuesto Preliminar: ${tipo} en ${cleanComuna} — Cuatropuntas`, 180);
@@ -857,7 +955,7 @@ function generateEmailData(data) {
         ${notasAlcance && notasAlcance.length > 0 ? `
         <!-- Notas de Alcance Técnico Condicionales -->
         <div style="background-color: rgba(0,180,240,0.08); border: 1px solid rgba(0,180,240,0.35); border-left: 4px solid #00B4F0; border-radius: 6px; padding: 16px; margin: 20px 0;">
-            <h4 style="margin: 0 0 8px 0; color: #05080B; font-size: 14px;">Alcance Técnico de Partidas (${isQuincho ? 'Quincho / Terraza' : 'Remodelación'})</h4>
+            <h4 style="margin: 0 0 8px 0; color: #05080B; font-size: 14px;">Alcance Técnico de Partidas (${emailAlcanceLabel})</h4>
             ${notasAlcance.map(nota => `<p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.5; color: #0E1A24;">• ${escapeHtml(nota)}</p>`).join('')}
             <p style="margin: 4px 0 0 0; font-size: 11.5px; color: rgba(14,26,36,0.72); font-style: italic;">*Detalle referencial preliminar. Las especificaciones y cubicaciones exactas se definen y valorizan en la propuesta definitiva tras la visita técnica en terreno.</p>
         </div>
@@ -958,7 +1056,7 @@ function generateAdminEmailData(data = {}) {
     const safeResumen = escapeHtml(commercial.proyectoResumen || '');
     // Aislamiento por categoría: recintos solo en Remodelación (AGENTS.md §7).
     const safeEspacios = commercial.isRemodelacion ? escapeHtml((espacios_remodelar || '').trim()) : '';
-    const safeTerminaciones = escapeHtml(terminaciones);
+    const safeTerminaciones = escapeHtml(commercial.terminacionesComercial || terminaciones);
     const safeComuna = escapeHtml(comunaHuman);
     const safeAdminBadge = escapeHtml(permisosData.adminBadge || '');
     const safeNotas = sanitizeLeadNotes(notas, 1000);
@@ -1618,6 +1716,12 @@ const quoteHandler = async (req, res) => {
         }
         const sistema = validacionMaterialidad.materialidad;
 
+        const validacionTerminaciones = validarTerminacionesPorCategoriaYSistema(tipo, sistema, terminaciones);
+        if (!validacionTerminaciones.valida) {
+            return res.status(400).json({ error: validacionTerminaciones.error });
+        }
+        const terminacionesCanon = validacionTerminaciones.terminaciones;
+
         const minAllowedArea = isRemodelacion ? 3 : 10;
 
         if (isNaN(areaNum) || areaNum < minAllowedArea || areaNum > 5000) {
@@ -1650,7 +1754,7 @@ const quoteHandler = async (req, res) => {
             sistema,
             area: areaNum,
             pisos: pisosNum,
-            terminaciones,
+            terminaciones: terminacionesCanon,
             comuna,
             permisos,
             espacios_remodelar: (espacios_remodelar || '').trim()
@@ -1694,7 +1798,7 @@ const quoteHandler = async (req, res) => {
             sistema,
             areaNum,
             pisosNum,
-            terminaciones,
+            terminaciones: terminacionesCanon,
             comuna,
             comunaHuman,
             factorComuna: quote.factorComuna,
@@ -1716,7 +1820,7 @@ const quoteHandler = async (req, res) => {
             sistema,
             areaNum,
             pisosNum,
-            terminaciones,
+            terminaciones: terminacionesCanon,
             comuna,
             comunaHuman,
             factorComuna: quote.factorComuna,
@@ -1785,7 +1889,7 @@ const quoteHandler = async (req, res) => {
                 sistema: commercial.sistemaComercial,
                 areaNum,
                 pisosNum: commercial.noPisos ? 1 : pisosNum,
-                terminaciones,
+                terminaciones: terminacionesCanon,
                 comunaHuman,
                 permisosData,
                 minUF,
@@ -1830,7 +1934,7 @@ const quoteHandler = async (req, res) => {
             telefono,
             commercial,
             espacios_remodelar,
-            terminaciones,
+            terminaciones: terminacionesCanon,
             comunaHuman,
             permisosData,
             minUF,
@@ -1925,10 +2029,11 @@ const quoteHandler = async (req, res) => {
                     const adminPhone = "56979092027";
                     const waNombre = neutralizeWhatsAppText(nombre, 80);
                     const waNotas = notas ? `\n*Notas*: ${neutralizeWhatsAppText(notas, 350)}` : '';
+                    const waTerm = quote.isCasaHabitable ? `\n*Terminaciones*: Casa Habitable (sin terminaciones finas)` : '';
                     const waVisita = solicitaVisita
                         ? `\n*Visita Técnica*: SOLICITADA (${declaredAttachments.length} adjuntos)${safeDriveUrlForWa ? `\n*Carpeta Drive*: ${safeDriveUrlForWa}` : ''}`
                         : '';
-                    const adminMsg = `*NUEVA COTIZACIÓN WEB CUATROPUNTAS*${solicitaVisita ? ' [VISITA TÉCNICA]' : ''}\n\n*Cliente*: ${waNombre}\n*Teléfono*: ${telefono}\n*Email*: ${email}\n*Proyecto*: ${commercial.proyectoResumen}\n*Sector*: ${comunaHuman.split(',')[0].trim()}\n*Estado DOM*: ${permisosData.adminBadge}\n*Rango*: ${minUF} a ${maxUF} UF${waVisita}${waNotas}\n\n*Contactar*: https://wa.me/${formattedClientPhone}`;
+                    const adminMsg = `*NUEVA COTIZACIÓN WEB CUATROPUNTAS*${solicitaVisita ? ' [VISITA TÉCNICA]' : ''}\n\n*Cliente*: ${waNombre}\n*Teléfono*: ${telefono}\n*Email*: ${email}\n*Proyecto*: ${commercial.proyectoResumen}\n*Sector*: ${comunaHuman.split(',')[0].trim()}\n*Estado DOM*: ${permisosData.adminBadge}\n*Rango*: ${minUF} a ${maxUF} UF${waTerm}${waVisita}${waNotas}\n\n*Contactar*: https://wa.me/${formattedClientPhone}`;
 
                     await fetch(`https://graph.facebook.com/v20.0/${phoneId}/messages`, {
                         method: 'POST',
@@ -1988,6 +2093,8 @@ const quoteHandler = async (req, res) => {
 module.exports = quoteHandler;
 module.exports.calculateQuote = calculateQuote;
 module.exports.resolveCommercialLabels = resolveCommercialLabels;
+module.exports.normalizarTerminaciones = normalizarTerminaciones;
+module.exports.validarTerminacionesPorCategoriaYSistema = validarTerminacionesPorCategoriaYSistema;
 module.exports.analyzeRemodelingSpaces = analyzeRemodelingSpaces;
 module.exports.getComunaLabel = getComunaLabel;
 module.exports.getPermisosData = getPermisosData;

@@ -289,7 +289,7 @@ test.describe('Spec 039: Cotizador Quote-First, Drive Apps Script, Adjuntos y Cl
         });
         await new Promise(resolve => staticServer.listen(0, '127.0.0.1', resolve));
         const baseHttpUrl = `http://127.0.0.1:${staticServer.address().port}`;
-        const indexUrl = `${baseHttpUrl}/index.html`;
+        const indexUrl = `${baseHttpUrl}/servicios/casas-nuevas.html`;
         const mockAppsScriptUrl = 'https://script.google.com/macros/s/mock-deploy/exec';
 
         const quoteCalls = [];
@@ -777,7 +777,7 @@ test.describe('Spec 039: Cotizador Quote-First, Drive Apps Script, Adjuntos y Cl
             fs.createReadStream(target).pipe(res);
         });
         await new Promise(resolve => staticServer.listen(0, '127.0.0.1', resolve));
-        const indexUrl = `http://127.0.0.1:${staticServer.address().port}/index.html`;
+        const indexUrl = `http://127.0.0.1:${staticServer.address().port}/servicios/casas-nuevas.html`;
 
         try {
             // Subcaso A: driveUpload.enabled = false con archivos -> NO muestra éxito silencioso ni borra archivos; ofrece mailto:

@@ -2,11 +2,11 @@
 
 - **Feature ID:** `002_modular_quote_wizard`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-04`
+- **Última consolidación:** `2026-12-29` (filtrado dinámico `Habitable` en `Casa Nueva` × `AceroGalvanizado`/`SIP`, `#step3CasaHabitableResumen`, anclas `#cotizador` en landings residenciales y Hub Selector en `index.html`)
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `016_polymorphic_quote_wizard`, `018_full_funnel_polymorphism`, `024_cotizador_4_categorias` (incl. `024.1`, `024.2`, `024.3`), y piezas UI de `013` (`#espaciosRemodelarContainer`, `#step3RemodelacionResumen`), `014` (`#step3QuinchoResumen`), `017` (guarda de idempotencia `wizardReady` y purga de `data-sistemas`/`SISTEMAS_DEFAULT`), `022` (leyenda `#qTelefono` sin promesa de WhatsApp), `029.1` (labels *"Intervención en..."* en Remodelación y 1º/2º piso en Ampliación), `035` (labels `#qPermisos` con Recepción Final Definitiva)
 - **Specs relacionadas (referencia cruzada):** `Spec 001` (motor `/api/quote`), `Spec 009` (enlace `/privacidad`), `Spec 020` (entregables PDF/Email), `Spec 035` (alcance DOM), **`Spec 039`** (controles de Paso 3 para notas libres, selector de visita técnica y carga directa de adjuntos a Drive)
-- **Archivos gobernados:** `public/quote-wizard.js` y montaje `<div id="quote-wizard-container">` en 7 vistas HTML (`public/index.html`, `public/precios.html`, `public/subsidio-minvu-sitio-propio.html`, `public/servicios/casas-nuevas.html`, `public/servicios/segundos-pisos.html`, `public/servicios/remodelaciones.html`, `public/servicios/quinchos.html`)
+- **Archivos gobernados:** `public/quote-wizard.js` y montaje `<div id="quote-wizard-container">` en 6 vistas HTML (`public/precios.html`, `public/subsidio-minvu-sitio-propio.html`, `public/servicios/casas-nuevas.html`, `public/servicios/segundos-pisos.html`, `public/servicios/remodelaciones.html`, `public/servicios/quinchos.html`), mientras `public/index.html` aloja el Hub Selector (`#quote-hub-selector`) hacia las 5 landings con ancla `#cotizador` (`Spec 007`).
 - **Suites de pruebas:** `tests/quote-wizard.spec.js`, `tests/polymorphic-wizard.spec.js`, `tests/full-funnel.spec.js`, `tests/spec-024-segmentacion-4-tipologias.spec.js` (más cobertura UI en `tests/remodeling-scope.spec.js`, `tests/quincho-scope.spec.js`, `tests/spec-035-alcance-dom-recepcion-final.spec.js`, `tests/spec-039-cotizador-drive-visita.spec.js`)
 
 ---
@@ -42,7 +42,7 @@ Esta especificación define la arquitectura DRY, el polimorfismo de 3 pasos, el 
 | **`showEspacios`** | `false` | `false` | `true` (con 4 chips rápidos) | `false` |
 | **`minArea` (m²)** | `10` | `10` | `3` | `10` |
 | **`showPisos`** | `true` (`1 Piso`, `2 o más Pisos`) | `true` (`1`: Primer Piso Extensión, `2`: Segundo Piso Sobreelevación) | `false` (valor interno `'1'`) | `false` (valor interno `'1'`) |
-| **`terminacionesOptions`** | `Basico`, `Estandar`, `Premium` | `Basico`, `Estandar`, `Premium` (con DVH) | `Estandar`, `Premium` (Interiores) | `Estandar`, `Premium` (Pavimentos y Quincho) |
+| **`terminacionesOptions`** | `Habitable` *(solo `AceroGalvanizado` / `SIP`, `-4 UF/m²`)*, `Basico` *(pintura blanca; color hab. principal y comedor/sala)*, `Estandar`, `Premium` | `Basico` *(pintura blanca; color hab. principal y comedor/sala)*, `Estandar`, `Premium` (con DVH) | `Estandar`, `Premium` (Interiores) | `Estandar`, `Premium` (Pavimentos y Quincho) |
 | **`showPermisos`** | `true` | `true` | `false` (valor interno `'Idea'`) | `true` (+ `#qPermisosHelpText` calmante) |
 | **Resumen Paso 3** | Ninguno | Ninguno | `#step3RemodelacionResumen` | `#step3QuinchoResumen` |
 
@@ -55,14 +55,14 @@ Esta especificación define la arquitectura DRY, el polimorfismo de 3 pasos, el 
 - **Montaje y Formulario:** `#quote-wizard-container` (o `[data-quote-wizard]`), `#quoteForm` (con atributo de idempotencia `data-wizard-ready="true"`), `#progressBar`, `#stepIndicatorTitle`, `#stepIndicatorProg`.
 - **Paso 1 (`#step1`):** `#tipoCardsContainer`, `.tipo-card[data-tipo-card]`, `#qTipoSelectContainer` (`.sr-only`), `#qTipo`, `#espaciosRemodelarContainer`, `#remodelaChipsContainer`, `[data-remodela-chip]`, `#espacios-remodelar`, `#website_url`, `#_hp_check`, `#qSistemaContainer`, `#qSistemaLabel`, `#qSistema`, `#qAreaContainer`, `#qArea`, `#qAreaHelpText`.
 - **Paso 2 (`#step2`):** `#qPisosContainer`, `#qPisosLabel`, `#qPisos`, `#qTerminacionesContainer`, `#qTerminacionesLabel`, `#qTerminaciones`, `#qComunaContainer`, `#qComunaLabel`, `#qComuna`, `#qPermisosContainer`, `#qPermisosLabel`, `#qPermisos`, `#qPermisosHelpText`.
-- **Paso 3 (`#step3`) y Éxito (`#stepSuccess`):** `#step3RemodelacionResumen`, `#step3QuinchoResumen`, `#qNombre`, `#qEmail`, `#qTelefono`, `#quoteSubmitBtn`, `#quoteStatus`, `#calendarCTAContainer`, `#calendarBtnLink`, `#fallbackCTAContainer` *(más IDs de visita técnica y adjuntos documentados en `Spec 039`)*.
+- **Paso 3 (`#step3`) y Éxito (`#stepSuccess`):** `#step3CasaHabitableResumen`, `#step3RemodelacionResumen`, `#step3QuinchoResumen`, `#qNombre`, `#qEmail`, `#qTelefono`, `#quoteSubmitBtn`, `#quoteStatus`, `#calendarCTAContainer`, `#calendarBtnLink`, `#fallbackCTAContainer` *(más IDs de visita técnica y adjuntos documentados en `Spec 039`)*.
 
 ### 3.2. API Global en `window`
 
 El script **DEBE** exportar en el objeto global `window`:
 - `window.nextStep(step)`
 - `window.prevStep(step)`
-- `window.calcularCon(tipo, sistema)`
+- `window.calcularCon(tipo, sistema, terminaciones)`
 - `window.QuoteWizard = { init, nextStep, prevStep, calcularCon, formatChileanPhone }`
 
 ---

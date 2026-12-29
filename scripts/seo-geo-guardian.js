@@ -78,8 +78,8 @@ const SSOT_SCHEMA_PRICE_RULES = {
         priceCurrency: 'CLF'
     },
     '/servicios/casas-nuevas': {
-        label: 'Casas Nuevas Llave en Mano',
-        lowPrice: '19',
+        label: 'Casas Nuevas (Habitable y Llave en Mano)',
+        lowPrice: '15',
         highPrice: '25',
         priceCurrency: 'CLF'
     },

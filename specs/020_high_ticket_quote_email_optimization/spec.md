@@ -2,7 +2,7 @@
 
 - **Feature ID:** `020_high_ticket_quote_email_optimization`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-21`
+- **Última consolidación:** `2026-12-29` (reflejo de `Habitable` y `Basico` + notas DOM en PDF 1 pág. Letter, correo cliente, correo admin y alerta WhatsApp admin)
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `022_anti_loop_funnel_and_pdf_typography_fix`, y requisitos de salida en PDF / `mailToClient` / `mailToAdmin` / alerta WhatsApp admin de `013`, `014`, `029` (incl. `029.1`), `035`, `031 (ex-036)` y `039`
 - **Specs relacionadas (referencia cruzada):** `Spec 001` (motor matemático y orquestación), `Spec 002` (frontend wizard), `Spec 031 (incl. ex-036)` (ocultamiento público de anillos RM), `Spec 035` (alcance DOM y exclusiones), `Spec 037` (agente WhatsApp que reconoce `hasQuoted === true`), `Spec 038` (nurturing Día 3 y Día 7), `Spec 039` (visita técnica, Drive y sanitización de notas/adjuntos)
@@ -22,6 +22,7 @@
 | **`035` (Salidas)** | Inyección de `permisosData.badgePdf`, `gestionPdf`, `step4Pdf` y `notePdf` (ciclo completo hasta Recepción Final Definitiva + cláusula de exclusión, o solo ejecución `-6%`) en PDF y `mailToClient`. | • Reglas globales web/blog/agentes permanecen en `Spec 035`. |
 | **`031 (ex-036)` (Salidas)** | Nota estimativa prudente condicional en PDF y `mailToClient` cuando `factorComuna > 1`, sin porcentajes, nombres de anillos ni comparaciones territoriales. | • Purga pública global del sitio permanece en `Spec 031`. |
 | **`039` (Salidas)** | Función exportada `generateAdminEmailData`, sanitización `escapeHtml`/`sanitizeHeaderValue`/`neutralizeWhatsAppText`, banner `solicitaVisita` y observaciones escapadas en `mailToClient`, **exclusión de `notas` libres en el PDF** (`pageCount === 1`), bloque `[VISITA TÉCNICA]` + adjuntos + `driveFolderUrl` exclusivo para `mailToAdmin` y alerta WhatsApp al `56979092027`. | • Infraestructura Drive/Apps Script y UI de carga permanecen en `Spec 039`. |
+| **`2026-12-29` (Casa Habitable & Nivel Básico)** | En `Casa Nueva` con `Habitable`: modalidad `'Casa Habitable (Sin Terminaciones Finas) a Suma Alzada'`, `terminacionesComercial`, encabezado de notas condicionales `'Alcance Específico de Partidas (Casa Nueva):'` (sin cruce con Quincho/Remodelación), nota en alerta WhatsApp admin (`*Terminaciones*: Casa Habitable (sin terminaciones finas)`) y nota de pintura blanca para `Basico`. PDF estrictamente en 1 página Letter. | — |
 
 ---
 

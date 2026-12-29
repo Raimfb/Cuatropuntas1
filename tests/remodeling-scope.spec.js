@@ -9,7 +9,7 @@ const quoteApiPath = path.join(rootDir, 'api', 'quote.js');
 test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodelaciones', () => {
 
     test('T01.1: Visibilidad condicional del contenedor #espaciosRemodelarContainer en el Wizard', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios', 'casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -181,7 +181,7 @@ test.describe('Spec 013: Lógica Condicional y Alcance Específico para Remodela
     });
 
     test('T01.6: Visualización de resumen en Paso 3 y persistencia con espacios_remodelar', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios', 'casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 

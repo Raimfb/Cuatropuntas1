@@ -36,6 +36,14 @@ Valores netos (+IVA) vigentes para la Región Metropolitana:
 - **Acero Galvanizado Estructural (Perfiles Galvanizados Livianos):** Desde **19 UF/m²**. Rapidez de montaje, construcción en seco, sismorresistencia superior.
 - **Panel SIP (Structural Insulated Panel):** Desde **21 UF/m²**. Núcleo EPS de alta densidad con placas OSB estructurales; máxima eficiencia térmica continua.
 - **Albañilería Armada / Confinada:** Desde **25 UF/m²**. Construcción sólida tradicional, máxima durabilidad e inercia térmica.
+- **Nivel Básico Llave en Mano:** Mantiene tarifa base Llave en Mano (`19 / 21 / 25 UF/m²` en 1 piso; `22 / 24 / 27` en 2 pisos/ampliación). Terminaciones completas en pintura blanca general; el propietario solo puede escoger color de pintura para la habitación principal y el comedor/sala.
+
+### A.2. Casa Nueva Habitable (Sin Terminaciones Finas · Solo Piso Cerámica Nacional · `-4 UF/m²`)
+- **1 Piso:** Acero Galvanizado desde **15 UF/m²** | Panel SIP desde **17 UF/m²** (netos +IVA).
+- **2 o más Pisos:** Acero Galvanizado desde **18 UF/m²** | Panel SIP desde **20 UF/m²** (netos +IVA).
+- **Restricción:** Exclusiva para **Casa Nueva** en **Acero Galvanizado** o **Panel SIP** (no aplica a Albañilería, Ampliaciones, Quinchos ni Remodelaciones).
+- **Alcance e Inclusiones:** Estructura calculada, fundaciones estándar, techumbre, aislación térmica obligatoria y barrera de humedad, cerramiento exterior, puertas y ventanas estándar, redes interiores certificadas de agua/luz/desagüe, baño habilitado con puerta y artefactos básicos operativos, cocina habilitada en lo básico y piso de cerámica nacional. Excluye muebles de cocina, closets, pinturas decorativas y terminaciones finas de detalle.
+- **Respaldo Normativo DOM (`Art. 1.1.2`, `Art. 5.2.6`, `Art. 4.3.3` y `Art. 4.1.10` OGUC):** 100% legal y aprobable para Recepción Final cuando las EETT del Permiso de Edificación declaran ese estándar desde el inicio y se ejecutan los mínimos obligatorios (aislación térmica, rigidización/fuego, baño con puerta, cocina ventilada y certificados SEC/sanitarios). Si el permiso se pide con terminaciones completas y se entrega sin ellas sin modificar planos, la DOM frena la recepción. Recomendada para financiamiento con recursos propios (bancos hipotecarios o ciertos subsidios pueden exigir terminaciones completas).
 
 ### B. Segundos Pisos y Ampliaciones
 - **Acero Galvanizado:** Desde **22 UF/m²**. Peso liviano ideal sobre estructuras preexistentes, reduce solicitaciones sobre fundaciones.
@@ -119,7 +127,7 @@ Para responder consultas de usuarios o respaldar estimaciones con artículos can
 ---
 
 ## 6. Canales Oficiales y Conversión
-- **Sitio Web Oficial y Cotizador:** [https://www.cuatropuntas.com/](https://www.cuatropuntas.com/)
+- **Sitio Web Oficial y Hub de Cotizadores:** [https://www.cuatropuntas.com/](https://www.cuatropuntas.com/) ([Hub `#cotizador`](https://www.cuatropuntas.com/#cotizador) → deriva a cada landing con cotizador propio: [Casas Nuevas](https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador), [Casa Habitable](https://www.cuatropuntas.com/servicios/casas-nuevas?terminaciones=Habitable#cotizador), [Segundos Pisos](https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador), [Quinchos](https://www.cuatropuntas.com/servicios/quinchos#cotizador), [Remodelaciones](https://www.cuatropuntas.com/servicios/remodelaciones#cotizador) y [Espacios Deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador))
 - **Espacios Deportivos RM (Landing y Cotizador):** [https://www.cuatropuntas.com/servicios/espacios-deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos) ([Cotizador Deportivo](https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador))
 - **Agendamiento Visita Técnica en Terreno:** [https://cal.com/cuatropuntas.com/visita-tecnica](https://cal.com/cuatropuntas.com/visita-tecnica)
 - **WhatsApp Oficial:** [+56 9 2738 4075](https://wa.me/56927384075)

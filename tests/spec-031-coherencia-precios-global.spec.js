@@ -72,6 +72,21 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
         const quinchoSipText = quinchoSip.payload.result.content[0].text;
         expect(quinchoSipText).toMatch(/no existe tarifa en panel SIP/i);
         expect(quinchoSipText).not.toContain('UF netos (+IVA)');
+
+        // Casa Habitable válida (15 UF/m² Acero Galvanizado y 17 UF/m² SIP) y rechazos fuera de Casa Nueva / Albañilería
+        const habAcero = await invokeMcp('POST', { method: 'tools/call', id: 22, params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 70, materialidad: 'acero_galvanizado', tipo_proyecto: 'casa_nueva', terminaciones: 'habitable', comuna: 'Puente Alto', permisos: 'PermisoAprobado' } } });
+        expect(habAcero.payload.result.content[0].text).toContain('987 UF');
+        expect(habAcero.payload.result.content[0].text).toContain('Casa Nueva Habitable');
+
+        const habSip = await invokeMcp('POST', { method: 'tools/call', id: 23, params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 70, materialidad: 'sip', tipo_proyecto: 'casa_nueva', terminaciones: 'habitable', comuna: 'Puente Alto', permisos: 'PermisoAprobado' } } });
+        expect(habSip.payload.result.content[0].text).toContain('1119 UF');
+
+        const habAlba = await invokeMcp('POST', { method: 'tools/call', id: 24, params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 70, materialidad: 'albanileria', tipo_proyecto: 'casa_nueva', terminaciones: 'habitable', comuna: 'Puente Alto', permisos: 'Idea' } } });
+        expect(habAlba.payload.result.content[0].text).toMatch(/exclusivamente a casa_nueva/i);
+        expect(habAlba.payload.result.content[0].text).not.toContain('UF netos (+IVA)');
+
+        const habAmpl = await invokeMcp('POST', { method: 'tools/call', id: 25, params: { name: 'cotizar_construccion', arguments: { metros_cuadrados: 40, materialidad: 'acero_galvanizado', tipo_proyecto: 'segundo_piso', terminaciones: 'habitable', comuna: 'Puente Alto', permisos: 'Idea' } } });
+        expect(habAmpl.payload.result.content[0].text).toMatch(/exclusivamente a casa_nueva/i);
     });
 
     test('T031.2: Coherencia HTML, +IVA, reserva territorial, DOM y WebMCP en precios.html e index.html', async () => {
@@ -116,7 +131,7 @@ test.describe('Spec 031 & 036: Coherencia Total de Precios y Reserva Interna Ter
 
     test('T031.3: Transparencia comercial y preservación SEO en /servicios/*, subsidio-minvu y politicas.html', async () => {
         const serviceFiles = [
-            { file: 'casas-nuevas.html', low: '19', high: '25', isObraNueva: true },
+            { file: 'casas-nuevas.html', low: '15', high: '25', isObraNueva: true },
             { file: 'segundos-pisos.html', low: '22', high: '27', isObraNueva: true },
             { file: 'remodelaciones.html', low: '11', high: '13', isObraNueva: false },
             { file: 'quinchos.html', low: '12', high: '15', isObraNueva: false }

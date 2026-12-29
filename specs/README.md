@@ -1,7 +1,7 @@
 # Índice Canónico de Especificaciones (SSOT Documental)
 
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
-**Última consolidación:** 2026-12-16  
+**Última consolidación:** 2026-12-29  
 **Metodología:** Spec-Driven Development (SDD) / EARS  
 **Fuente de verdad superior:** [`AGENTS.md`](../AGENTS.md) + [`docs/constitution.md`](../docs/constitution.md)
 
@@ -13,21 +13,21 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 
 | # | Spec canónica | Alcance | Estado | Última consolidación | Specs absorbidas |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 001 | [`core_quote_engine`](001_core_quote_engine/spec.md) | Motor de cotización, matriz UF/m², tarifado húmedo, factores DOM y reserva territorial interna | IMPLEMENTED | 2026-12-03 | `013` (backend), `014` (backend), `029` + `029.1` + `029.2`, `029.3` (lógica interna) |
-| 002 | [`modular_quote_wizard`](002_modular_quote_wizard/spec.md) | Cotizador web polimórfico en 7 vistas y guardas de idempotencia | IMPLEMENTED | 2026-12-03 | `016`, `018`, `024` (+`024.1`–`024.3`), piezas UI de `013`/`014`, `017`, `022`, `029.1`, `035` |
+| 001 | [`core_quote_engine`](001_core_quote_engine/spec.md) | Motor de cotización, matriz UF/m², Casa Habitable (`-4 UF/m²`), tarifado húmedo, factores DOM y reserva territorial interna | IMPLEMENTED | 2026-12-29 | `013` (backend), `014` (backend), `029` + `029.1` + `029.2`, `029.3` (lógica interna) |
+| 002 | [`modular_quote_wizard`](002_modular_quote_wizard/spec.md) | Cotizador web polimórfico, filtrado `Habitable` por sistema, anclas `#cotizador` y guardas de idempotencia | IMPLEMENTED | 2026-12-29 | `016`, `018`, `024` (+`024.1`–`024.3`), piezas UI de `013`/`014`, `017`, `022`, `029.1`, `035` |
 | 003 | [`blog_automation_engine`](003_blog_automation_engine/spec.md) | Pipeline de compilación y publicación del blog, sitemap, disclaimer de vigencia, aislamiento vertical deportivo, guardrails `400` y filtros | IMPLEMENTED | 2026-12-16 | `032`, `017` (`EARS-017-R01`) |
 | 004 | [`weekly_blog_cron_automation`](004_weekly_blog_cron_automation/spec.md) | Piloto semanal, curaduría multi-fuente, alternancia 50/50 + estacionalidad `DEC-05`, vertical deportivo, 5 plantillas WebP `< 100 KB`, auto-reparación, Facebook y modelos Gemini 3.5+ | IMPLEMENTED | 2026-12-16 | `019`, `012`, `040` (`REQ-040-03`, `REQ-040-04`) |
 | 005 | [`blog_comments_and_leads`](005_blog_comments_and_leads/spec.md) | Comentarios del blog y captura de leads para email marketing | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 006 | [`agent_auth_discovery`](006_agent_auth_discovery/spec.md) | `auth.md`, `.well-known/*`, RFC 9728, Poppy, Agent Skills + digests SHA-256 | IMPLEMENTED | 2026-12-03 | `025` |
-| 007 | [`homepage_commercial_hierarchy`](007_homepage_commercial_hierarchy/spec.md) | Jerarquía comercial, estándar térmico OGUC, copywriting, saneamiento de landings | IMPLEMENTED | 2026-12-03 | `010`, `011`, alcance web de `014` |
+| 007 | [`homepage_commercial_hierarchy`](007_homepage_commercial_hierarchy/spec.md) | Jerarquía comercial (5 verticales + Espacios Deportivos + Casa Habitable + Hub Selector), estándar térmico OGUC y copywriting | IMPLEMENTED | 2026-12-29 | `010`, `011`, alcance web de `014` |
 | 008 | [`hero_video_optimization`](008_hero_video_optimization/spec.md) | Hero video y LCP (< 2.5 MB MP4, < 80 KB póster) | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 009 | [`privacy_and_data_compliance`](009_privacy_and_data_compliance/spec.md) | Política de privacidad, consentimiento y derechos ARCO (Ley 19.628 / 21.719) | IMPLEMENTED | 2026-12-03 | — (independiente) |
-| 020 | [`high_ticket_quote_email_optimization`](020_high_ticket_quote_email_optimization/spec.md) | PDF 1 página Letter, correo cliente, correo admin y alerta WhatsApp | IMPLEMENTED | 2026-12-03 | `022`, requisitos de salida de `013`/`014`/`029`/`035`/`031`/`039` |
+| 020 | [`high_ticket_quote_email_optimization`](020_high_ticket_quote_email_optimization/spec.md) | PDF 1 página Letter, correo cliente, correo admin y alerta WhatsApp (incluye `Habitable` y `Basico`) | IMPLEMENTED | 2026-12-29 | `022`, requisitos de salida de `013`/`014`/`029`/`035`/`031`/`039` |
 | 021 | [`calcom_booking_limits_automation`](021_calcom_booking_limits_automation/spec.md) | Automatización y blindaje de parámetros operativos en Cal.com API v2 | IMPLEMENTED | 2026-12-04 | — (independiente) |
 | 026 | [`seo_geo_search_optimization`](026_seo_geo_search_optimization/spec.md) | SEO técnico, GEO local RM, GEO IA 2026, clean URLs e IndexNow | IMPLEMENTED | 2026-12-03 | `028` |
 | 027 | [`facebook_auto_publisher`](027_facebook_auto_publisher/spec.md) | Publicador Facebook con tarjetas visuales (estilo Radio Bío Bío) | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 030 | [`guardian_seo_geo_diario`](030_guardian_seo_geo_diario/spec.md) | Guardián SEO/GEO diario en 3 capas + alertas WhatsApp | IMPLEMENTED | 2026-12-03 | `040` (`REQ-040-02`) |
-| 031 | [`coherencia_precios_sitio_global`](031_coherencia_precios_sitio_global/spec.md) | Coherencia global de precios +IVA, DOM y reserva territorial privada | IMPLEMENTED | 2026-12-03 | `036` (100 %) |
+| 031 | [`coherencia_precios_sitio_global`](031_coherencia_precios_sitio_global/spec.md) | Coherencia global de precios +IVA (incluye Casa Habitable), DOM y reserva territorial privada | IMPLEMENTED | 2026-12-29 | `036` (100 %) |
 | 033 | [`lead_magnets_dom_pdf`](033_lead_magnets_dom_pdf/spec.md) | 2 guías DOM en PDF, email-gate `/api/lead-magnet`, modal reutilizable | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 034 | [`canalizacion_buscadores_ia_web`](034_canalizacion_buscadores_ia_web/spec.md) | Canalización de buscadores/IA a la web sin correo en superficies máquina | IMPLEMENTED | 2026-12-04 | — (independiente) |
 | 035 | [`alcance_dom_recepcion_final`](035_alcance_dom_recepcion_final/spec.md) | Alcance DOM hasta Recepción Final Definitiva + cláusula de exclusión | IMPLEMENTED | 2026-12-04 | — (independiente) |
@@ -125,6 +125,7 @@ Toda spec canónica debe declarar en su cabecera: `Feature ID`, `Estado`, `Últi
 | **Alcance del blog** | Los posts pueden citar precios históricos y sistemas retirados | **Decisión 2026-12-04:** `public/blog/**` se mantiene **excluido** de `Spec 031`; la matriz vigente rige solo superficies comerciales y agénticas. La única referencia técnica a paneles alternativos fuera de alcance es la normalización de datos históricos en `scripts/import-historical-leads.js`, que los convierte a `SIP` |
 | **Asignación de spec `041`** | El último correlativo existente es `039` y `040` está absorbido por `004`/`030`/`037`; reutilizarlo rompería la trazabilidad histórica | **Decisión 2026-12-05:** se asigna `041_recordatorio_confirmacion_visitas` como spec nueva independiente (DRAFT). No absorbe specs ni reutiliza IDs |
 | **Blog multi-vertical 50/50 y estacionalidad (`Spec 003` + `Spec 004`)** | El apartado de Recintos Deportivos (`Spec 042`) requiere publicación editorial alternada 50/50 con residencial estacional (`DEC-05`), aislamiento de CTAs y guardrails en el motor de blog existente | **Decisión 2026-12-16:** Fusionado en las specs canónicas [`003_blog_automation_engine`](003_blog_automation_engine/spec.md) y [`004_weekly_blog_cron_automation`](004_weekly_blog_cron_automation/spec.md) bajo la Regla de Spec Única (`AGENTS.md` §6.1), sin crear `Spec 043`. Revisión Goldfish resuelta (`/egm:egm-resolve`: 28/28 hallazgos `C-01`–`C-09`, `M-01`–`M-12`, `N-01`–`N-07`), con anclas `#cotizador` (banner CTA y `api/markdown.js`) y `#contacto` (navbar y disclaimer), evaluación *lazy* de feeds + reinicio anual `DEC-05`, 5 plantillas WebP deportivas `< 100 KB`, `plan.md` y `tasks.md` creados y estado **`APPROVED`** (pendiente de implementación en código). |
+| **Casa Habitable (`-4 UF/m²`), Nivel Básico Llave en Mano y Hub Comercial de Portada** | Consultas recurrentes por casas sin terminaciones finas (`-4 UF/m²` en `Casa Nueva` × `AceroGalvanizado`/`SIP`), precisión del nivel `Basico` (pintura blanca; color solo hab. principal y comedor/sala) y ausencia de Espacios Deportivos en `public/index.html` | **Decisión 2026-12-29:** Fusionado en las specs canónicas `001`, `002`, `007`, `020` y `031`. Portada evoluciona a Hub Comercial (5 tarjetas + bloque `#casa-habitable` con foto y reglas DOM + `#quote-hub-selector` manteniendo anclas `#cotizador`/`#contacto`), mientras las 4 landings residenciales suman `#cotizador` para campañas directas. |
 
 ---
 

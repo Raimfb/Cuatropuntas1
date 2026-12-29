@@ -254,6 +254,34 @@ test.describe('Spec 001 - Quote Engine Core Unit Tests', () => {
         }
     });
 
+    test('Casa Nueva Habitable (-4 UF/m² en Acero Galvanizado y SIP) y Nivel Básico Llave en Mano', async () => {
+        const { calculateQuote, validarTerminacionesPorCategoriaYSistema } = require('../api/quote');
+
+        const hab1Acero = calculateQuote({ tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 70, pisos: 1, terminaciones: 'Habitable', comuna: 'Puente Alto', permisos: 'PermisoAprobado' });
+        expect(hab1Acero.baseUFm2).toBe(15);
+        expect(hab1Acero.isCasaHabitable).toBe(true);
+        expect(hab1Acero.notasAlcance.length).toBe(2);
+
+        const hab1Sip = calculateQuote({ tipo: 'Casa Nueva', sistema: 'SIP', area: 70, pisos: 1, terminaciones: 'Habitable', comuna: 'Puente Alto', permisos: 'PermisoAprobado' });
+        expect(hab1Sip.baseUFm2).toBe(17);
+        expect(hab1Sip.isCasaHabitable).toBe(true);
+
+        const hab2Acero = calculateQuote({ tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 100, pisos: 2, terminaciones: 'Habitable', comuna: 'Puente Alto', permisos: 'Idea' });
+        expect(hab2Acero.baseUFm2).toBe(18);
+        const hab2Sip = calculateQuote({ tipo: 'Casa Nueva', sistema: 'SIP', area: 100, pisos: 2, terminaciones: 'Habitable', comuna: 'Puente Alto', permisos: 'Idea' });
+        expect(hab2Sip.baseUFm2).toBe(20);
+
+        const basico = calculateQuote({ tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 70, pisos: 1, terminaciones: 'Basico', comuna: 'Puente Alto', permisos: 'Idea' });
+        expect(basico.baseUFm2).toBe(19);
+        expect(basico.isCasaHabitable).toBe(false);
+        expect(basico.notasAlcance[0]).toMatch(/pintura blanca/i);
+        expect(basico.notasAlcance[0]).toMatch(/habitación principal y el comedor\/sala/i);
+
+        expect(validarTerminacionesPorCategoriaYSistema('Casa Nueva', 'Albanileria', 'Habitable').valida).toBe(false);
+        expect(validarTerminacionesPorCategoriaYSistema('Ampliacion', 'AceroGalvanizado', 'Habitable').valida).toBe(false);
+        expect(validarTerminacionesPorCategoriaYSistema('Casa Nueva', 'SIP', 'Habitable').valida).toBe(true);
+    });
+
     test('Persistencia Fail-Safe: Resiliencia de persistLeadToGoogleSheets ante URL no configurada o error', async () => {
         const { persistLeadToGoogleSheets } = require('../api/quote');
         const dummyLead = {

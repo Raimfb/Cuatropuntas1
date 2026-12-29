@@ -130,7 +130,7 @@ test.describe('Spec 014: Delimitación de Alcance Técnico y Transparencia para 
     });
 
     test('T01.3: Visualización dinámica y bidireccional de #step3QuinchoResumen en el Wizard', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios', 'casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 

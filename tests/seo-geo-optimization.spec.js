@@ -183,9 +183,18 @@ test.describe('Spec 026 & Spec 028: SEO, Local GEO, AI Crawlers & IndexNow Verif
     expect(servedNames).toContain('Buin');
     expect(servedNames).toContain('Paine');
 
-    // index.html service offer lowPrice must be "11"
-    const service = indexSchema['@graph'].find(n => n['@type'] === 'Service');
-    expect(service.offers.lowPrice).toBe('11');
+    // index.html service offer lowPrice must be "11" and include secondary deportivos service
+    const services = indexSchema['@graph'].filter(n => n['@type'] === 'Service');
+    expect(services[0].offers.lowPrice).toBe('11');
+    const sportsService = services.find(n => n['@id'] === 'https://www.cuatropuntas.com/#service-deportivos');
+    expect(sportsService).toBeDefined();
+    expect(sportsService.offers.lowPrice).toBe('1.2');
+    expect(sportsService.offers.highPrice).toBe('35');
+
+    // Las 4 landings residenciales y espacios-deportivos deben exponer id="cotizador"
+    for (const rel of ['public/servicios/casas-nuevas.html', 'public/servicios/segundos-pisos.html', 'public/servicios/quinchos.html', 'public/servicios/remodelaciones.html', 'public/servicios/espacios-deportivos.html', 'public/precios.html']) {
+      expect(fs.readFileSync(rel, 'utf8'), `Missing id="cotizador" in ${rel}`).toContain('id="cotizador"');
+    }
   });
 
   test('6. Generative Engine Optimization (llms.txt & llms-full.txt SSOT Compliance & Clean Links)', async () => {

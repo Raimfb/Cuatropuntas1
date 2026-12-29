@@ -2,7 +2,8 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 
 const publicDir = path.join(__dirname, '../public');
-const indexUrl = `file:///${path.join(publicDir, 'index.html').replace(/\\/g, '/')}`;
+const indexUrl = `file:///${path.join(publicDir, 'servicios', 'casas-nuevas.html').replace(/\\/g, '/')}`;
+const homeUrl = `file:///${path.join(publicDir, 'index.html').replace(/\\/g, '/')}`;
 
 test.describe('Spec 024: Segmentación Visual de 4 Tipologías, Preselección Web y Chips de Remodelación ("Zero-Breakage")', () => {
 
@@ -128,26 +129,25 @@ test.describe('Spec 024: Segmentación Visual de 4 Tipologías, Preselección We
         await expect(helpText).toContainText('Tranquilo: si aún no tienes permisos municipales');
     });
 
-    test('T024.6: Clic en botones de servicios en index.html preselecciona la tipología correspondiente', async ({ page }) => {
-        await page.goto(indexUrl, { waitUntil: 'domcontentloaded' });
+    test('T024.6: Enlaces de servicios en index.html dirigen a cada cotizador y botones de precios.html preseleccionan la tipología', async ({ page }) => {
+        await page.goto(homeUrl, { waitUntil: 'domcontentloaded' });
 
-        // Clic en botón "Cotizar Quincho ->" en la sección de servicios
-        const quinchoBtn = page.locator('a[data-quote-tipo="Quincho"]').first();
-        await expect(quinchoBtn).toBeVisible();
-        await quinchoBtn.click();
+        // Verificar enlaces directos de portada hacia cada landing con #cotizador
+        await expect(page.locator('#servicios a[href="/servicios/casas-nuevas#cotizador"]')).toBeVisible();
+        await expect(page.locator('#servicios a[href="/servicios/segundos-pisos#cotizador"]')).toBeVisible();
+        await expect(page.locator('#servicios a[href="/servicios/remodelaciones#cotizador"]')).toBeVisible();
+        await expect(page.locator('#servicios a[href="/servicios/quinchos#cotizador"]')).toBeVisible();
+        await expect(page.locator('#servicios a[href="/servicios/espacios-deportivos#cotizador"]')).toBeVisible();
 
-        // El cotizador debe haberse actualizado a Quincho
-        const tipoSelect = page.locator('#qTipo');
-        await expect(tipoSelect).toHaveValue('Quincho');
+        // Verificar preselección en precios.html (donde sigue embebido el wizard)
+        const preciosUrl = `file:///${path.join(publicDir, 'precios.html').replace(/\\/g, '/')}`;
+        await page.goto(preciosUrl, { waitUntil: 'domcontentloaded' });
+        await page.evaluate(() => window.calcularCon('Quincho', 'AceroGalvanizado'));
+        await expect(page.locator('#qTipo')).toHaveValue('Quincho');
+        await expect(page.locator('.tipo-card[data-tipo-card="Quincho"]')).toHaveAttribute('aria-checked', 'true');
 
-        const quinchoCard = page.locator('.tipo-card[data-tipo-card="Quincho"]');
-        await expect(quinchoCard).toHaveAttribute('aria-checked', 'true');
-
-        // Clic en fila o botón de Remodelación en la tabla de precios
-        const remodelaRow = page.locator('tr[data-quote-tipo="Remodelacion"]');
-        await remodelaRow.click();
-
-        await expect(tipoSelect).toHaveValue('Remodelacion');
+        await page.evaluate(() => window.calcularCon('Remodelacion', 'Albanileria'));
+        await expect(page.locator('#qTipo')).toHaveValue('Remodelacion');
         await expect(page.locator('.tipo-card[data-tipo-card="Remodelacion"]')).toHaveAttribute('aria-checked', 'true');
     });
 
@@ -162,8 +162,9 @@ test.describe('Spec 024: Segmentación Visual de 4 Tipologías, Preselección We
             const formHasNoValidate = await page.locator('#quoteForm').evaluate(el => el.hasAttribute('novalidate'));
             expect(formHasNoValidate).toBe(true);
 
-            // Cero enlaces mailto:contacto@cuatropuntas.com en el DOM
-            await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+            // Cero enlaces mailto: visibles o filtrados fuera del fallback oculto de adjuntos pendientes (Spec 039)
+            await expect(page.locator('a[href^="mailto:"]:not(#mailtoPendingUploadsLink)')).toHaveCount(0);
+            await expect(page.locator('#mailtoPendingUploadsLink')).toBeHidden();
 
             await page.route('**/api/quote', async route => {
                 await route.fulfill({

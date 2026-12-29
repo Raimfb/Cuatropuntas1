@@ -360,6 +360,56 @@
                 </table>
             </div>
             <p class="mt-4 text-xs text-gray-500 leading-relaxed">*Valores netos (+IVA) referenciales de partida para proyectos llave en mano. Sujetos a ajuste según tipo de obra, condiciones del terreno, valor del suelo, lejanía de la urbe de Santiago, baja escala (&lt;40 m²: +8%) y etapa de planimetría/DOM (+8% desde cero <code>Idea</code> o -3% con <code>Planos</code>: incluye ciclo completo hasta Certificado de Recepción Final Definitiva exclusivamente sobre obras ejecutadas por Cuatropuntas; -6% permiso aprobado/arquitecto propio: solo ejecución). Derechos municipales (1,5% MINVU) y empalmes aparte al costo real; excluye Recepción Final si existen obras anexas de terceros o preexistencias sin regularizar.</p>
+
+            <!-- Sub-bloque Casa Nueva Habitable vs. Nivel Básico Llave en Mano -->
+            <div class="mt-10 bg-white rounded-2xl p-6 sm:p-8 border border-gray-200 shadow-sm flex flex-col lg:flex-row gap-8 items-center">
+                <div class="w-full lg:w-5/12">
+                    <div class="rounded-xl overflow-hidden border border-gray-200">
+                        <picture class="block w-full">
+                            <source srcset="/casa_habitable_sin_terminaciones.webp" type="image/webp">
+                            <img src="/casa_habitable_sin_terminaciones.png" alt="Interior referencial de Casa Habitable sin terminaciones finas con cerámica nacional" class="w-full h-auto object-cover" loading="lazy" width="900" height="600">
+                        </picture>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-2">Referencia Casa Habitable: cerámica nacional, muros emplacados sin pintura decorativa y lavaplatos básico.</p>
+                </div>
+                <div class="w-full lg:w-7/12">
+                    <span class="inline-block bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold uppercase px-2.5 py-0.5 rounded-full mb-2">Modalidad -4 UF/m² · Solo Casa Nueva</span>
+                    <h3 class="text-2xl font-serif font-bold text-primary mb-2">Casa Nueva Habitable (Sin Terminaciones Finas)</h3>
+                    <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                        Disponible exclusivamente para <strong>Casa Nueva</strong> en <strong>Acero Galvanizado</strong> o <strong>Panel SIP</strong> (no aplica a Albañilería, Ampliaciones, Quinchos ni Remodelaciones). Incluye estructura, aislación térmica obligatoria, redes certificadas, baño con puerta y cocina básicos operativos y <strong>piso de cerámica nacional</strong>. Excluye muebles de cocina, closets y pinturas decorativas.
+                    </p>
+                    <div class="overflow-x-auto border border-gray-200 rounded-lg mb-4">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th scope="col" class="py-2.5 px-4 font-semibold">Sistema</th>
+                                    <th scope="col" class="py-2.5 px-4 font-semibold text-right">1 Piso</th>
+                                    <th scope="col" class="py-2.5 px-4 font-semibold text-right">2+ Pisos</th>
+                                    <th scope="col" class="py-2.5 px-4 font-semibold text-center">Cotizar</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <th scope="row" class="py-3 px-4 font-semibold text-gray-900">Acero Galvanizado</th>
+                                    <td class="py-3 px-4 text-right font-bold text-primary">15 UF/m² +IVA</td>
+                                    <td class="py-3 px-4 text-right font-bold text-primary">18 UF/m² +IVA</td>
+                                    <td class="py-3 px-4 text-center"><button type="button" onclick="calcularCon('Casa Nueva','AceroGalvanizado','Habitable')" class="text-xs font-bold text-brand-black bg-secondary px-3 py-1.5 rounded hover:bg-secondary/85 transition whitespace-nowrap">Cotizar</button></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" class="py-3 px-4 font-semibold text-gray-900">Panel SIP</th>
+                                    <td class="py-3 px-4 text-right font-bold text-primary">17 UF/m² +IVA</td>
+                                    <td class="py-3 px-4 text-right font-bold text-primary">20 UF/m² +IVA</td>
+                                    <td class="py-3 px-4 text-center"><button type="button" onclick="calcularCon('Casa Nueva','SIP','Habitable')" class="text-xs font-bold text-brand-black bg-secondary px-3 py-1.5 rounded hover:bg-secondary/85 transition whitespace-nowrap">Cotizar</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-gray-600 leading-relaxed">
+                        <strong>Nivel Básico Llave en Mano</strong> (19 / 21 / 25 UF/m²): pintura blanca interior general; el color a elección solo aplica a <strong>habitación principal y comedor/sala</strong>.<br>
+                        <strong>Aprobación DOM:</strong> Recepción Final aprobable si se declara Casa Habitable desde el Permiso de Edificación inicial (recomendada con recursos propios; bancos o ciertos subsidios pueden exigir terminaciones completas).
+                    </p>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -562,6 +612,17 @@
                 </table>
             </div>
             <p class="mt-4 text-xs text-gray-500 leading-relaxed">*Valores netos referenciales (+IVA) de partida, sujetos a condiciones del terreno, valor del suelo, lejanía de la urbe de Santiago, ajuste de baja escala (&lt;40 m²: +8%) y evaluación técnica DOM en terreno (0% recargo automático en quinchos y remodelaciones). En zonas húmedas (baños/cocinas), los precios se dimensionan por paquete de partidas técnicas e inspección previa de redes.</p>
+
+            <!-- Acceso a Espacios Deportivos -->
+            <div class="mt-8 bg-white rounded-xl p-6 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-primary">Espacios Deportivos y Obra Civil (RM)</h3>
+                    <p class="text-xs text-gray-600 mt-1">Multicanchas (1,2–4,5 UF/m²), Fútbol 7 / Futsal (1,5–4,0), Tenis (1,3–4,8), Camarines (15–35) y Gimnasios obra civil sin máquinas (8–26 UF/m² +IVA).</p>
+                </div>
+                <a href="/servicios/espacios-deportivos#cotizador" class="inline-flex items-center justify-center px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-md hover:bg-secondary hover:text-brand-black transition whitespace-nowrap">
+                    Ver Tarifas y Cotizar Deportivo &rarr;
+                </a>
+            </div>
         </div>
     </section>
 
@@ -711,6 +772,7 @@
     </section>
 
     <!-- ===== Cotización (mismo cotizador multi-paso de la Home) ===== -->
+    <div id="cotizador" class="relative -top-20"></div>
     <section id="contacto" class="py-20 bg-gray-50 border-t border-gray-200">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-10">
@@ -775,7 +837,7 @@
         </div>
     </footer>
 
-    <script src="./quote-wizard.js?v=20261218_v5" defer></script>
+    <script src="./quote-wizard.js?v=20261229_v6" defer></script>
     <script src="./lead-magnet-modal.js?v=20261114_v1" defer></script>
 
 

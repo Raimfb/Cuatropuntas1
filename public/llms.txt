@@ -4,20 +4,20 @@
 
 ## Resumen de la Empresa
 - **Nombre Legal:** Constructora Cuatropuntas SpA · **Cobertura:** Toda la Región Metropolitana (Santiago urbano, Sector Oriente, Chicureo/Colina, Pirque y cordón RM).
-- **Especialidades:** Casas nuevas llave en mano (Acero Galvanizado desde 19 UF/m², Panel SIP desde 21 UF/m², Albañilería desde 25 UF/m²), Segundos Pisos/Ampliaciones (22 / 24 / 27 UF/m²), Quinchos en obra (12 / 15 UF/m²), Remodelaciones (>25 m²: 11 / 13 UF/m²), Baño Completo (65-95 UF) y Cocina Integral (90-160 UF). Valores netos referenciales +IVA.
+- **Especialidades (+IVA):** Casas nuevas llave en mano (Acero Galvanizado 19, Panel SIP 21, Albañilería 25 UF/m²; Nivel Básico: pintura blanca, color solo hab. principal y comedor/sala). Casa Habitable sin terminaciones finas, solo piso cerámica nacional (1 piso: 15 Acero / 17 SIP; 2+: 18/20 UF/m²; solo Casa Nueva, sin Albañilería; aprobable DOM si se declara desde el permiso inicial). Segundos Pisos/Ampliaciones (22/24/27), Quinchos (12/15), Remodelaciones >25 m² (11/13 UF/m²), Baño (65-95 UF), Cocina (90-160 UF).
 - **Recintos Deportivos (+IVA):** Multicanchas (1,2-2,2 | 2,8-4,5), Fútbol 7 (1,5-2,3 | 2,5-4,0), Tenis (1,3-2,2 | 3,2-4,8), Camarines (15-24 | 22-35) y Gimnasios obra civil sin máquinas (8-15 | 16-26 UF/m²; Renov.|Nueva).
-- **Garantías y Normativa:** Contrato a suma alzada con itemizado detallado; garantías Art. 18 LGUC (10 años estructura, 5 instalaciones, 3 terminaciones); estándar térmico Zona 3 Art. 4.1.10 OGUC.
-- **Alcance Municipal DOM y Exclusión (SSOT):**
-  - En Casas Nuevas y Ampliaciones (`Idea` +8% diseño/cálculo/DOM; `Planos` -3% cálculo/DOM), cubrimos el ciclo completo desde Permiso de Edificación hasta **Certificado de Recepción Final Definitiva** únicamente sobre lo ejecutado por Cuatropuntas según planos aprobados.
-  - Con `PermisoAprobado` o `ArquitectoPropio` (-6%) es **solo ejecución de obra** con entrega de carpeta técnica del constructor (DOM bajo patrocinante externo). Quinchos/Remodelaciones (0%): evaluación en terreno. Derechos municipales (1,5% tabla MINVU) y empalmes definitivos aparte al costo real.
-  - **Exclusión Taxativa:** No tramitamos Recepción Final si el mandante o terceros ejecutan obras anexas no contratadas (quinchos, piscinas, ampliaciones o paisajismo/exteriores) o existen construcciones preexistentes sin regularizar.
+- **Garantías y Normativa:** Suma alzada; garantías Art. 18 LGUC (10 años estructura, 5 instalaciones, 3 terminaciones); Zona 3 Art. 4.1.10 OGUC.
+- **Alcance DOM y Exclusión (SSOT):**
+  - En Casas Nuevas y Ampliaciones (`Idea` +8% diseño/cálculo/DOM; `Planos` -3%), ciclo completo desde Permiso de Edificación hasta **Certificado de Recepción Final Definitiva** solo sobre lo ejecutado por Cuatropuntas.
+  - Con `PermisoAprobado`/`ArquitectoPropio` (-6%): **solo ejecución** con carpeta técnica del constructor. Quinchos/Remodelaciones (0%): eval. en terreno. Derechos (1,5% MINVU) y empalmes aparte al costo real.
+  - **Exclusión:** Sin Recepción Final si existen obras anexas no contratadas (quinchos, piscinas, ampliaciones o exteriores) o preexistencias sin regularizar.
 
 ## Enlaces Principales
-- [Inicio y Cotizador](https://www.cuatropuntas.com/): Portal principal, lead magnets (`https://www.cuatropuntas.com/#guias-dom`) y cotizador (`https://www.cuatropuntas.com/#contacto`).
-- [Precios y Tarifas](https://www.cuatropuntas.com/precios): Matriz oficial UF/m², sistemas constructivos y alcance técnico DOM.
-- [Blog Técnico](https://www.cuatropuntas.com/blog): Guías de permisos DOM, suma alzada, normativa térmica OGUC y costos.
-- [Subsidio MINVU DS1](https://www.cuatropuntas.com/subsidio-minvu-sitio-propio): Construcción en Sitio Propio.
-- [Casas Nuevas](https://www.cuatropuntas.com/servicios/casas-nuevas) · [Segundos Pisos](https://www.cuatropuntas.com/servicios/segundos-pisos) · [Quinchos](https://www.cuatropuntas.com/servicios/quinchos) · [Remodelaciones](https://www.cuatropuntas.com/servicios/remodelaciones) · [Espacios Deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos)
+- [Inicio y Hub de Cotizadores](https://www.cuatropuntas.com/): 5 verticales, Casa Habitable, guías (`https://www.cuatropuntas.com/#guias-dom`) y selector (`https://www.cuatropuntas.com/#contacto`).
+- [Precios y Tarifas](https://www.cuatropuntas.com/precios): Matriz oficial UF/m², Casa Habitable y alcance DOM.
+- [Blog Técnico](https://www.cuatropuntas.com/blog): Guías DOM, suma alzada, normativa OGUC y costos.
+- [Subsidio MINVU DS1](https://www.cuatropuntas.com/subsidio-minvu-sitio-propio): Sitio Propio.
+- [Casas Nuevas](https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador) · [Segundos Pisos](https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador) · [Quinchos](https://www.cuatropuntas.com/servicios/quinchos#cotizador) · [Remodelaciones](https://www.cuatropuntas.com/servicios/remodelaciones#cotizador) · [Espacios Deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador)
 - [Guía Permiso de Edificación RM (PDF)](https://www.cuatropuntas.com/guias/guia-permiso-edificacion-rm.pdf) · [Checklist Recepción Final DOM (PDF)](https://www.cuatropuntas.com/guias/checklist-recepcion-final-dom.pdf)
 - [Políticas y Términos](https://www.cuatropuntas.com/politicas)
 

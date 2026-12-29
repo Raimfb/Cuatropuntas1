@@ -36,7 +36,7 @@ test.describe('Spec 009: Política de Privacidad y Cumplimiento Normativo de Dat
     });
 
     test('T01.2: El cotizador modular debe renderizar la cláusula legal con enlace a /privacidad en el Paso 3', async ({ page }) => {
-        const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
+        const fileUrl = `file:///${path.join(publicDir, 'servicios/casas-nuevas.html').replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
         // Avanzar a Paso 2

@@ -12,7 +12,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.2: El componente debe auto-montarse y generar todos los IDs del contrato DOM', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -51,7 +51,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.3: Validación de avance de pasos (bloqueo por m² vacío o inválido)', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -82,7 +82,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.4: Formateo y normalización de teléfonos móviles chilenos', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -103,7 +103,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.5: Pre-llenado automático de campos desde parámetros de URL', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}?nombre=Ana%20Silva&telefono=912345678&tipo=Quincho&area=30`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -140,7 +140,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.7: Manejo determinista de envío, loading y éxito con Cal.com', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
@@ -178,7 +178,7 @@ test.describe('Spec 002: Modular Quote Wizard Suite', () => {
     });
 
     test('T01.8: Manejo determinista de error HTTP 500 con reactivación de botón', async ({ page }) => {
-        const indexPath = path.join(publicDir, 'index.html');
+        const indexPath = path.join(publicDir, 'servicios/casas-nuevas.html');
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 

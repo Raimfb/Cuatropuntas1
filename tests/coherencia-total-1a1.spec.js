@@ -135,7 +135,8 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       // Correo al lead
       const email = buildClient(row);
       expect(email.subject, `${ctx}: asunto conserva categoría`).toContain(row.tipo);
-      expect(email.html, `${ctx}: correo conserva materialidad literal`).toContain(`${row.label} (Estandar)`);
+      const expectedTerm = (row.tipoComercial === 'Casa Nueva' || row.tipoComercial === 'Ampliación') ? 'Estándar Llave en Mano' : 'Estándar';
+      expect(email.html, `${ctx}: correo conserva materialidad literal`).toContain(`${row.label} (${expectedTerm})`);
       expect(email.html, `${ctx}: correo conserva rango UF/tarifa`).toContain(`${q.minUF} a ${q.maxUF} UF`);
 
       // Aviso interno
@@ -184,7 +185,7 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       expect(q.baseUFm2, `Quincho ${sc.sistema}: tarifa`).toBe(sc.tarifa);
 
       const email = buildClient(row, { area: 30, comuna: 'Maipú' });
-      expect(email.html).toContain(`${sc.label} (Estandar)`);
+      expect(email.html).toContain(`${sc.label} (Estándar)`);
       expect(email.html).toContain(`${q.minUF} a ${q.maxUF} UF`);
 
       const pdf = await buildPdf(row, { area: 30, comuna: 'Maipú' });
@@ -199,7 +200,7 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
       // Jamás se sustituye por otra de las materialidades de quincho
       for (const other of allLabels.filter((l) => l !== sc.label)) {
         expect(compact, `Quincho ${sc.sistema}: PDF no debe sustituir por ${other}`).not.toContain(('Sistema Constructivo: ' + other).replace(/\s/g, ''));
-        expect(email.html, `Quincho ${sc.sistema}: correo no debe sustituir por ${other}`).not.toContain(`${other} (Estandar)`);
+        expect(email.html, `Quincho ${sc.sistema}: correo no debe sustituir por ${other}`).not.toContain(`${other} (Estándar)`);
       }
       expect(email.subject).toContain('Quincho');
     }
@@ -409,12 +410,36 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
         expect(sentMails.length, `${tipo} + ${sistema} no debe despachar correos`).toBe(0);
       }
 
+      const invalidasTerm = [
+        ['Casa Nueva', 'Albanileria', 'Habitable'],
+        ['Ampliacion', 'AceroGalvanizado', 'Habitable'],
+        ['Ampliacion', 'SIP', 'Habitable'],
+        ['Quincho', 'AceroGalvanizado', 'Habitable'],
+        ['Quincho', 'Madera', 'Habitable'],
+        ['Remodelacion', 'AceroGalvanizado', 'Habitable']
+      ];
+      for (const [tipo, sistema, terminaciones] of invalidasTerm) {
+        const res = await invoke({ ...BASE_CLIENT, tipo, sistema, terminaciones });
+        expect(res.statusCode, `${tipo} + ${sistema} + ${terminaciones} debe responder 400`).toBe(400);
+        expect(res.payload?.error || '').toMatch(/Casa Habitable/i);
+        expect(sentMails.length, `${tipo} + ${sistema} + ${terminaciones} no debe despachar correos`).toBe(0);
+      }
+
+      // Casa Nueva Habitable válida (AceroGalvanizado 15 UF/m² y SIP 17 UF/m²)
+      const habAcero = await invoke({ ...BASE_CLIENT, tipo: 'Casa Nueva', sistema: 'AceroGalvanizado', area: 70, terminaciones: 'Habitable', comuna: 'Maipú', permisos: 'PermisoAprobado', notas: '' });
+      expect(habAcero.statusCode, 'Casa Nueva + AceroGalvanizado + Habitable debe responder 200').toBe(200);
+      const clienteHab = sentMails.filter((m) => m.to === BASE_CLIENT.email).pop();
+      expect(clienteHab.html).toContain('Casa Habitable');
+      expect(clienteHab.html).toContain('cerámica nacional');
+      expect(clienteHab.html).toContain('Alcance Técnico de Partidas (Casa Nueva)');
+      expect(clienteHab.html).not.toContain('Quincho / Terraza');
+
       // Alias legacy válido: "Metalcom" se normaliza silenciosamente a AceroGalvanizado y se acepta en Quincho sin emitir la marca
       const valido = await invoke({ ...BASE_CLIENT, tipo: 'Quincho', sistema: 'Metalcom', area: 40, notas: '' });
       expect(valido.statusCode, 'Quincho + Metalcom (alias legacy) debe aceptarse').toBe(200);
-      const cliente = sentMails.find((m) => m.to === BASE_CLIENT.email);
+      const cliente = sentMails.filter((m) => m.to === BASE_CLIENT.email).pop();
       expect(cliente, 'correo del caso válido despachado').toBeTruthy();
-      expect(cliente.html).toContain('Acero Galvanizado (Estandar)');
+      expect(cliente.html).toContain('Acero Galvanizado (Estándar)');
       expect(cliente.html).not.toMatch(/metalco[mn]/i);
     } finally {
       nodemailer.createTransport = origCreateTransport;
@@ -425,25 +450,38 @@ test.describe('Coherencia Total 1:1 (Oferta ↔ Entregable)', () => {
     }
   });
 
-  test('T6: DOM del wizard — Madera solo se renderiza al elegir Quincho', async ({ page }) => {
-    const indexUrl = 'file:///' + path.join(ROOT, 'public', 'index.html').replace(/\\/g, '/');
-    await page.goto(indexUrl, { waitUntil: 'domcontentloaded' });
+  test('T6: DOM del wizard — Madera solo en Quincho y Casa Habitable solo en Casa Nueva × Acero Galvanizado/SIP', async ({ page }) => {
+    const casasUrl = 'file:///' + path.join(ROOT, 'public', 'servicios', 'casas-nuevas.html').replace(/\\/g, '/');
+    await page.goto(casasUrl, { waitUntil: 'domcontentloaded' });
 
     const tipoSelect = page.locator('#qTipo');
     const leerOpciones = () => page.locator('#qSistema option').evaluateAll((opts) =>
       opts.map((o) => ({ value: o.value, label: (o.textContent || '').trim() })));
+    const leerTerminaciones = () => page.locator('#qTerminaciones option').evaluateAll((opts) =>
+      opts.map((o) => o.value));
 
     for (const tipo of ['Casa Nueva', 'Ampliacion', 'Remodelacion']) {
       await tipoSelect.selectOption(tipo);
       const opciones = await leerOpciones();
       expect(opciones.length, `${tipo} debe ofrecer materialidades`).toBeGreaterThanOrEqual(3);
       expect(opciones.map((o) => o.value), `${tipo} no debe ofrecer Madera`).not.toContain('Madera');
+      if (tipo !== 'Casa Nueva') {
+        expect(await leerTerminaciones(), `${tipo} no debe ofrecer Habitable`).not.toContain('Habitable');
+      }
     }
 
     // Casa Nueva tampoco menciona "Madera" en las etiquetas visibles
     await tipoSelect.selectOption('Casa Nueva');
     const etiquetasCasa = (await leerOpciones()).map((o) => o.label);
     expect(etiquetasCasa.some((t) => /madera/i.test(t))).toBe(false);
+
+    // Casa Habitable visible con AceroGalvanizado y SIP, oculta con Albanileria
+    await page.locator('#qSistema').selectOption('AceroGalvanizado');
+    expect(await leerTerminaciones()).toContain('Habitable');
+    await page.locator('#qSistema').selectOption('SIP');
+    expect(await leerTerminaciones()).toContain('Habitable');
+    await page.locator('#qSistema').selectOption('Albanileria');
+    expect(await leerTerminaciones()).not.toContain('Habitable');
 
     await tipoSelect.selectOption('Quincho');
     const opcionesQuincho = await leerOpciones();

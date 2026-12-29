@@ -58,16 +58,25 @@ test.describe('Spec 015: Asistente Conversacional como SDR de Embudo y Derivaci�
         expect(content).toContain('https://cal.com/cuatropuntas.com/visita-tecnica');
     });
 
-    test('T01.3: public/index.html contiene el ancla id="cotizador" para aterrizaje preciso', async ({ page }) => {
+    test('T01.3: public/index.html contiene el ancla id="cotizador" con Hub Selector y casas-nuevas.html monta el wizard', async ({ page }) => {
         const fileUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
         await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
 
         const cotizadorAnchor = page.locator('#cotizador');
         await expect(cotizadorAnchor).toHaveCount(1);
 
-        // El cotizador modular debe existir inmediatamente adyacente o dentro del ancla
-        const wizardContainer = page.locator('#quote-wizard-container');
-        await expect(wizardContainer).toBeVisible();
+        const hubSelector = page.locator('#quote-hub-selector');
+        await expect(hubSelector).toBeVisible();
+        await expect(hubSelector.locator('a[href="/servicios/casas-nuevas#cotizador"]')).toBeVisible();
+        await expect(hubSelector.locator('a[href="/servicios/segundos-pisos#cotizador"]')).toBeVisible();
+        await expect(hubSelector.locator('a[href="/servicios/remodelaciones#cotizador"]')).toBeVisible();
+        await expect(hubSelector.locator('a[href="/servicios/quinchos#cotizador"]')).toBeVisible();
+        await expect(hubSelector.locator('a[href="/servicios/espacios-deportivos#cotizador"]')).toBeVisible();
+
+        const casasUrl = `file:///${path.join(rootDir, 'public', 'servicios', 'casas-nuevas.html').replace(/\\/g, '/')}`;
+        await page.goto(casasUrl, { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('#cotizador')).toHaveCount(1);
+        await expect(page.locator('#quote-wizard-container')).toBeVisible();
     });
 
     test('T01.4: Preservación de políticas técnicas en ambos prompts (Specs 011, 013, 014)', async () => {

@@ -161,6 +161,37 @@ test.describe('Spec 020: Optimización High-Ticket de Presupuesto por Correo y F
                     permisos: 'Idea',
                     espacios_remodelar: 'Cocina principal completa y dos baños'
                 }
+            },
+            {
+                name: 'Casa Nueva Habitable con Notas del Lead (70 m², Acero Galvanizado)',
+                payload: {
+                    nombre: 'Cristian Lopez',
+                    email: 'cristian@example.com',
+                    telefono: '56955667788',
+                    tipo: 'Casa Nueva',
+                    sistema: 'AceroGalvanizado',
+                    area: 70,
+                    pisos: 1,
+                    terminaciones: 'Habitable',
+                    comuna: 'Paine',
+                    permisos: 'Planos',
+                    notas: 'Parcela rural con pendiente suave, acceso por camino de tierra para camión 3/4 y fosa séptica aparte.'
+                }
+            },
+            {
+                name: 'Casa Nueva Nivel Básico Llave en Mano (80 m², Panel SIP)',
+                payload: {
+                    nombre: 'María González',
+                    email: 'maria@example.com',
+                    telefono: '56966778899',
+                    tipo: 'Casa Nueva',
+                    sistema: 'SIP',
+                    area: 80,
+                    pisos: 1,
+                    terminaciones: 'Basico',
+                    comuna: 'Buin',
+                    permisos: 'Idea'
+                }
             }
         ];
 

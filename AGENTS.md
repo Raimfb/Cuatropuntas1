@@ -37,11 +37,17 @@ Queda terminantemente prohibido utilizar números de teléfono no autorizados o 
 
 Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servidor MCP (`/api/mcp`) y página web debe sincronizarse con esta matriz exacta (Valores netos +IVA):
 
-1. **Casas Nuevas Llave en Mano (1 Piso):**
-   - Acero Galvanizado Estructural: desde **19 UF/m²**
-   - Panel SIP: desde **21 UF/m²**
-   - Albañilería Armada / Mixto: desde **25 UF/m²**
-   - *Nota de motor (`Spec 001`):* `api/quote.js` conserva una rama interna `Mixto = 23 UF/m²` para esta tipología (no ofrecida en el cotizador web). La matriz pública y los JSON-LD publican **19 / 21 / 25**.
+1. **Casas Nuevas (1 Piso):**
+   - **Llave en Mano:** Acero Galvanizado Estructural desde **19 UF/m²** · Panel SIP desde **21 UF/m²** · Albañilería Armada desde **25 UF/m²**.
+   - **Nivel `Básico` Llave en Mano:** Mantiene la tarifa Llave en Mano (`19 / 21 / 25 UF/m²` en 1 piso; `22 / 24 / 27` en 2 pisos/ampliación). Terminaciones completas en **pintura blanca** general; el propietario **solo puede escoger color de pintura para la habitación principal y el comedor/sala** (resto en blanco).
+   - **Casa Habitable (`terminaciones: 'Habitable'` — Sin terminaciones finas · solo piso cerámica nacional · `-4 UF/m²` vs. Llave en Mano):**
+     - **1 Piso:** Acero Galvanizado desde **15 UF/m²** · Panel SIP desde **17 UF/m²**.
+     - **2 o más Pisos:** Acero Galvanizado desde **18 UF/m²** · Panel SIP desde **20 UF/m²**.
+     - **Restricción estricta (Whitelist):** Aplica **exclusivamente** a `Casa Nueva` en `AceroGalvanizado` o `SIP`. **NO aplica** a `Albanileria`, `Ampliacion`, `Quincho` ni `Remodelacion` (HTTP 400 en `/api/quote` y rechazo en `/api/mcp`).
+     - **Alcance base:** Estructura calculada, fundaciones estándar, techumbre, aislación térmica obligatoria y barrera de humedad, cerramiento exterior, puertas y ventanas estándar, redes interiores de agua/luz/desagüe certificadas, baño habilitado con puerta y artefactos básicos operativos, cocina habilitada en lo básico y **piso de cerámica nacional**.
+     - **Exclusiones:** Muebles de cocina, closets, pinturas decorativas y terminaciones finas de detalle.
+     - **Normativa DOM / Recepción Final (citas OGUC reservadas a docs técnicos):** Conforme a `Art. 1.1.2`, `Art. 5.2.6`, `Art. 4.3.3` y `Art. 4.1.10` OGUC, es 100% aprobable ante la DOM cuando las Especificaciones Técnicas del Permiso de Edificación declaran ese estándar desde el inicio y se ejecutan los mínimos obligatorios (aislación térmica, rigidización/resistencia al fuego, baño con puerta, cocina ventilada y certificados SEC/sanitarios). Si el permiso se ingresa con terminaciones completas y se entrega sin ellas sin modificar planos, la DOM frena la Recepción Final. Recomendado con recursos propios (bancos hipotecarios o ciertos subsidios pueden exigir terminaciones completas).
+   - *Nota de motor (`Spec 001`):* `api/quote.js` conserva una rama interna `Mixto = 23 UF/m²` para esta tipología (no ofrecida en el cotizador web). La matriz pública y los JSON-LD publican **19 / 21 / 25** (Llave en Mano) y **15 / 17** (Casa Habitable).
 2. **Segundos Pisos y Ampliaciones:**
    - Acero Galvanizado: desde **22 UF/m²**
    - Panel SIP: desde **24 UF/m²**
@@ -134,10 +140,14 @@ Toda API, cotizador, prompt de IA, catálogo Markdown (`/api/markdown`), servido
 * **Regla de Spec Única:** No se crea una spec nueva para una funcionalidad ya gobernada; se **fusiona** en la spec canónica y se deja constancia en su tabla de *Trazabilidad de Fusión*. Toda spec consolidada declara `Estado`, `Última consolidación`, `Specs absorbidas`, `Archivos gobernados` y `Suites de pruebas`.
 
 ### 6.2. Anclas Canónicas de Conversión (no intercambiables)
-Ambos anclajes existen en `public/index.html` y están validados por pruebas; cada uno tiene un uso normativo:
-* `https://www.cuatropuntas.com/#cotizador` → CTA de asistentes conversacionales residenciales, cuerpo de artículos del blog y protocolo *Graceful Pivot* (`Spec 037`).
-* `https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador` (y `#contacto` equivalente en la landing) → CTA de cotización para la vertical de Recintos Deportivos (`Spec 042`).
-* `https://www.cuatropuntas.com/#contacto` → CTA de cintillos de vigencia del blog, Lead Magnets PDF (`Spec 033`) y superficies agénticas `llms*.txt` / `auth.md` (`Spec 034`, `Spec 006`).
+Todas existen en `public/index.html` y en las landings de servicio, y están validadas por pruebas; cada una tiene un uso normativo:
+* `https://www.cuatropuntas.com/#cotizador` (y `#contacto` en portada) → Hub Selector de Cotizadores (`#quote-hub-selector`) que deriva a las 5 landings con su propio cotizador preconfigurado; se mantiene como destino histórico de asistentes conversacionales residenciales, cuerpo de artículos del blog, *Graceful Pivot* (`Spec 037`), cintillos del blog, Lead Magnets PDF (`Spec 033`) y superficies agénticas `llms*.txt` / `auth.md` (`Spec 034`, `Spec 006`).
+* Landings de campaña directas (cada una expone `#cotizador` y `#contacto` con cotizador embebido):
+  - `https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador` (soporta `?terminaciones=Habitable`)
+  - `https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador`
+  - `https://www.cuatropuntas.com/servicios/quinchos#cotizador`
+  - `https://www.cuatropuntas.com/servicios/remodelaciones#cotizador`
+  - `https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador` (`Spec 042`)
 * Prohibido inventar anclas nuevas (`#cotizar`, `#presupuesto`, `#agenda`) o dejar enlaces sin ancla en CTAs de conversión.
 
 ### 6.3. Verificación Obligatoria Antes de Cerrar un Cambio
@@ -158,6 +168,7 @@ Regla innegociable (Principio VI de la [Constitución](file:///c:/Users/raimu/Do
 * **Categoría:** el tipo de proyecto (Casa Nueva, Ampliación/Segundo Piso, Quincho, Remodelación) se conserva textualmente; prohibido redondearlo o reutilizar el de otra categoría.
 * **Materialidad:** la etiqueta comercial debe ser exactamente la de la opción elegida. Para Quinchos: `Madera`, `Acero Galvanizado` (ambas 12 UF/m²) y `Albañilería / Acero Estructural` (15 UF/m²). Una combinación inválida se **rechaza** (400 en `/api/quote`, respuesta de error en MCP); nunca se sustituye en silencio por otra materialidad.
 * **Whitelist estricta por categoría (sin fallbacks):** `Quincho` → `Madera`, `Acero Galvanizado` (`AceroGalvanizado`), `Albañilería`. `Casa Nueva`, `Ampliación / Segundo Piso` y `Remodelación` → `Acero Galvanizado` (`AceroGalvanizado`), `Panel SIP`, `Albañilería`. Las entradas legacy se normalizan internamente a `AceroGalvanizado` / `acero_galvanizado` sin emitir marcas registradas en respuestas ni entregables. Cualquier otra combinación —incluidas `Madera` fuera de Quincho, `Panel SIP` en Quincho, `Mixto` o paneles alternativos de marcas retiradas— responde **HTTP 400** con las opciones válidas y **aborta antes de generar PDF o despachar correos**.
+* **Whitelist estricta de terminaciones `Habitable` (sin fallbacks):** `terminaciones: 'Habitable'` (Casa Habitable sin terminaciones finas · solo piso cerámica nacional · `-4 UF/m²` vs. Llave en Mano) aplica **únicamente** a `Casa Nueva` × (`AceroGalvanizado` | `SIP`). Cualquier otra combinación (`Habitable` con `Albanileria`, `Ampliacion`, `Quincho` o `Remodelacion`) responde **HTTP 400** en `/api/quote` **antes de generar PDF o despachar correos** y se rechaza en `/api/mcp`. El nivel `Basico` mantiene tarifa Llave en Mano con pintura blanca general (color a elección solo en habitación principal y comedor/sala).
 * **Tarifa:** el rango UF y el UF/m² aplicado deben corresponder exactamente a la combinación categoría × materialidad de §3.
 * **Exclusiones y observaciones:** cada categoría entrega solo sus notas de alcance; los recintos aplican únicamente a Remodelación; las observaciones del lead se reproducen sin alterar su sentido (en el PDF, con redacción de teléfonos, enlaces y correos y truncado a 2 líneas).
 * **Prohibido el texto cruzado:** un Quincho no hereda textos, recintos ni exclusiones de casa/ampliación/remodelación, ni viceversa.

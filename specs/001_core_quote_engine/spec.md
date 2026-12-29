@@ -2,7 +2,7 @@
 
 - **Feature ID:** `001_core_quote_engine`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-11` (nomenclatura oficial Acero Galvanizado / `AceroGalvanizado`; catálogo cerrado de sistemas; quinchos solo Madera / Acero Galvanizado / Albañilería)
+- **Última consolidación:** `2026-12-29` (Casa Nueva Habitable `-4 UF/m²` en `AceroGalvanizado`/`SIP`, whitelist estricta HTTP 400 y alcance Nivel `Basico` Llave en Mano)
 - **Metodología:** Spec-Driven Development (SDD) — Notación EARS
 - **Specs absorbidas:** `013_remodeling_conditional_scope` (backend), `014_quincho_technical_scope` (backend), `029_traduccion_humana_coherencia_comercial` (incl. `029.1`, `029.2`), `029_3_anillos_logisticos_rm` (solo lógica interna privada)
 - **Specs relacionadas (referencia cruzada):** `Spec 002` (frontend wizard), `Spec 020` (PDF, correos y alerta WhatsApp admin), `Spec 031 (incl. ex-036)` (confidencialidad pública de anillos logísticos RM), `Spec 035` (textos legales de alcance DOM y cláusula de exclusión), `Spec 038` (nurturing email y sincronización de estado por correo), `Spec 039` (visita técnica, Google Drive / Apps Script y rate-limit)
@@ -20,6 +20,7 @@
 | **`014`** | Matriz de alcance base incluido vs. exclusiones taxativas para Quinchos y generación de las 2 cláusulas en `notasAlcance`. | • La tarjeta de Paso 3 (`#step3QuinchoResumen`) vive en `Spec 002`; el renderizado en PDF/Email vive en `Spec 020`. |
 | **`029` (incl. `029.1`, `029.2`)** | Función pura `resolveCommercialLabels`, traducción de `sistemaComercial` por tipología, supresión de pisos en Quinchos/Remodelaciones, ubicación `1º Piso (Extensión)` / `2º Piso (Sobreelevación)` en Ampliación, factor Oriente `1.22`, factor `Idea` DOM `1.08` (Casa Nueva / Ampliación) y persistencia de `sistemaComercial` y `proyectoResumen` en `lib/leads-state.js`. | • Derogado el antiguo factor Oriente `1.05`.<br>• Derogada la mención en `029.2` al factor periférico `0.98`.<br>• Los cambios de labels en UI viven en `Spec 002`; la presentación en PDF/Email/Admin/WhatsApp vive en `Spec 020`. |
 | **`029.3`** | Modelo interno confidencial `ANILLOS_RM` (5 Anillos Logísticos RM: `1.22 / 1.18 / 1.08 / 1.02 / 1.00`) y `getFactorComuna(comunaVal)`. | • **Derogado definitivamente `EARS-029.3-10`** (exposición pública de los 5 anillos en `llms.txt` y `llms-full.txt`), prohibido taxativamente por `Spec 031 (incl. ex-036)`. |
+| **`2026-12-29` (Casa Habitable & Nivel Básico)** | `normalizarTerminaciones`, `validarTerminacionesPorCategoriaYSistema` (whitelist HTTP 400: `Habitable` solo en `Casa Nueva` × `AceroGalvanizado`/`SIP`), descuento `-4 UF/m²` (`15/17` 1 piso; `18/20` 2+ pisos), `notasAlcance` aisladas para `Casa Nueva` (`Habitable` + DOM y `Basico` pintura blanca). | — |
 
 ---
 
@@ -43,6 +44,8 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
 
 - `calculateQuote(params)`
 - `resolveCommercialLabels(params)`
+- `normalizarTerminaciones(raw)`
+- `validarTerminacionesPorCategoriaYSistema(tipo, sistemaCanonico, terminacionesRaw)`
 - `analyzeRemodelingSpaces(espaciosInput)`
 - `getComunaLabel(comunaVal)`
 - `getPermisosData(permisosKey, tipo)`
@@ -101,7 +104,11 @@ El módulo `api/quote.js` expone `quoteHandler` como exportación por defecto (`
   - **Quinchos (2 tarifas, 3 materialidades — `EARS-031-09`):** `Madera = 12` | `AceroGalvanizado = 12` | `Albanileria` (y cualquier otra materialidad legacy) = `15`. **NO EXISTE** tarifa en Panel SIP para quinchos. `Madera` solo es válida en esta tipología: `/api/quote` responde `400` y MCP la rechaza en cualquier otra categoría.
   - **Remodelaciones:** `AceroGalvanizado = 11` | `Albanileria` / otros sólidos = `13`.
   - **Catálogo cerrado de sistemas:** el motor **NO DEBE** reconocer materiales fuera de `Madera` (solo Quinchos), `AceroGalvanizado`, `SIP`, `Albanileria` y `Mixto`; el antiguo alias de panel alternativo queda retirado del catálogo comercial.
-- **[EARS-001-09] Multiplicadores de Escala y Terminaciones:** El motor **DEBE** calcular `multiplicador` partiendo en `1.0`, sumando `+0.08` cuando `areaNum < 40` y sumando `+0.10` cuando `terminaciones === 'Premium'` (aditivo).
+- **[EARS-001-09] Multiplicadores de Escala, Casa Habitable y Terminaciones:**
+  - El motor **DEBE** validar `tipo × sistema × terminaciones` mediante `validarTerminacionesPorCategoriaYSistema` antes de generar PDF o despachar correos.
+  - **Casa Habitable (`terminacionesNorm === 'Habitable'`):** **EXCLUSIVO** de `Casa Nueva` en `AceroGalvanizado` o `SIP` (`isCasaHabitable = true`). Cualquier otra combinación (`Albanileria`, `Ampliacion`, `Quincho`, `Remodelacion`) **DEBE** rechazarse con **HTTP 400**. Cuando `isCasaHabitable === true`, `baseUFm2` **DEBE** descontar `4 UF/m²` (1 piso: `15` / `17`; 2+ pisos: `18` / `20`) e inyectar 2 `notasAlcance` (alcance solo piso cerámica nacional + requisitos DOM y recursos propios vs. banco/subsidio).
+  - **Nivel `Basico` Llave en Mano:** Mantiene tarifa base Llave en Mano (`19 / 21 / 25` en 1 piso; `22 / 24 / 27` en 2+ pisos/ampliación; multiplicador `1.0`). En `Casa Nueva` y `Ampliacion` inyecta nota aclarando terminaciones en pintura blanca general (color a elección solo en habitación principal y comedor/sala).
+  - El motor **DEBE** calcular `multiplicador` partiendo en `1.0`, sumando `+0.08` cuando `areaNum < 40` y sumando `+0.10` cuando `terminacionesNorm === 'Premium'` (aditivo).
 - **[EARS-001-10] Factor Territorial Interno (`getFactorComuna` — ex-Spec 029.2 / 029.3):**
   - **CUANDO** `comunaVal` sea vacía, `null` o `undefined`, `getFactorComuna` **DEBE** retornar `1.00`.
   - **CUANDO** reciba texto, **DEBE** normalizarlo a minúsculas sin diacríticos (`NFD`) y evaluar en orden la tabla privada `ANILLOS_RM` (§2.2): Anillo 5 (`1.22`, incl. `'tier1'`), Anillo 4 (`1.18`), Anillo 3 (`1.08`), Anillo 2 (`1.02`) y Anillo 1 fallback (`1.00`). El antiguo factor periférico `0.98` y el antiguo factor Oriente `1.05` quedan permanentemente eliminados.

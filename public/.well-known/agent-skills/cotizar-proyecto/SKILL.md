@@ -6,7 +6,8 @@ Permite a agentes de IA y clientes calcular el presupuesto estimado de obras res
 ## Parámetros de Entrada
 - Superficie en m² (mínimo recomendado: 15 m² para ampliaciones, 45 m² para casas nuevas).
 - Tipología y Materialidad:
-  - **Casas Nuevas (1 Piso):** Acero Galvanizado (desde 19 UF/m²), Panel SIP (desde 21 UF/m²), Albañilería armada (desde 25 UF/m²).
+  - **Casas Nuevas Llave en Mano (1 Piso):** Acero Galvanizado (desde 19 UF/m²), Panel SIP (desde 21 UF/m²), Albañilería armada (desde 25 UF/m²). El nivel `Basico` mantiene esta tarifa con terminaciones en pintura blanca general (color a elección solo en habitación principal y comedor/sala).
+  - **Casa Nueva Habitable (`terminaciones: 'Habitable'` · sin terminaciones finas · solo piso cerámica nacional · `-4 UF/m²`):** 1 piso Acero Galvanizado (**desde 15 UF/m²**), Panel SIP (**desde 17 UF/m²**); 2+ pisos (**18 / 20 UF/m²**). Exclusiva para Casa Nueva en Acero Galvanizado o Panel SIP (no aplica a Albañilería, Ampliaciones, Quinchos ni Remodelaciones). Excluye muebles de cocina, closets y pinturas decorativas; aprobable ante la DOM si se declara desde el permiso inicial (recomendada con recursos propios).
   - **Segundos Pisos y Ampliaciones:** Acero Galvanizado (desde 22 UF/m²), Panel SIP (desde 24 UF/m²), Albañilería (desde 27 UF/m²).
   - **Quinchos y Terrazas:** Madera o Acero Galvanizado (desde 12 UF/m²), Albañilería / Acero Estructural (desde 15 UF/m²). No se ofrece Panel SIP en quinchos.
   - **Remodelaciones Integrales:** Ligera Acero Galvanizado (desde 11 UF/m²), Sólida Albañilería (desde 13 UF/m²).

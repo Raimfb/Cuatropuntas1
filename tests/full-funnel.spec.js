@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 
 const publicDir = path.resolve(__dirname, '..', 'public');
-const indexPath = path.join(publicDir, 'index.html');
+const indexPath = path.join(publicDir, 'servicios', 'casas-nuevas.html');
 const indexUrl = `file:///${indexPath.replace(/\\/g, '/')}`;
 
 test.describe('Spec 018: Polimorfismo Integral del Paso 2 y Sincronización del Funnel', () => {

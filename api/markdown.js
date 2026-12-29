@@ -216,6 +216,15 @@ Valores referenciales actualizados para construcción residencial llave en mano 
 - **Albañilería Armada / Mixto:** desde **25 UF/m²** (aprox. $950.000 CLP/m²)
   - Construcción sólida tradicional de alta inercia térmica y gran durabilidad.
 
+### Nivel Básico Llave en Mano vs. Casa Habitable (Sin Terminaciones Finas)
+- **Nivel Básico Llave en Mano:** Mantiene la tarifa Llave en Mano (\`19 / 21 / 25 UF/m²\` en 1 piso; \`22 / 24 / 27\` en 2 pisos/ampliación). Terminaciones completas en pintura blanca general; el propietario solo puede escoger color de pintura para la habitación principal y el comedor/sala.
+- **Casa Nueva Habitable (solo piso cerámica nacional · \`-4 UF/m²\` vs. Llave en Mano):**
+  - **1 Piso:** Acero Galvanizado desde **15 UF/m²** | Panel SIP desde **17 UF/m²** (netos +IVA).
+  - **2 o más Pisos:** Acero Galvanizado desde **18 UF/m²** | Panel SIP desde **20 UF/m²** (netos +IVA).
+  - **Exclusivo:** Aplica únicamente a Casa Nueva en Acero Galvanizado o Panel SIP (no aplica a Albañilería, Ampliaciones, Quinchos ni Remodelaciones).
+  - **Alcance:** Estructura calculada, fundaciones estándar, techumbre, aislación térmica obligatoria, cerramiento exterior, puertas/ventanas estándar, redes interiores certificadas, baño habilitado con puerta y artefactos básicos, cocina básica y piso de cerámica nacional. Excluye muebles de cocina, closets, pinturas decorativas y terminaciones finas.
+  - **Aprobación DOM:** Legal y aprobable cuando el Permiso de Edificación declara ese estándar desde el inicio y se cumplen los mínimos obligatorios (aislación, baño con puerta, cocina ventilada y certificados SEC/sanitarios). Recomendada con recursos propios (créditos hipotecarios bancarios o ciertos subsidios pueden exigir terminaciones completas).
+
 ---
 
 ## 2. Segundos Pisos y Ampliaciones
@@ -382,6 +391,10 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
   - Acero Galvanizado Estructural: desde 19 UF/m²
   - Panel SIP: desde 21 UF/m²
   - Albañilería Armada / Mixto: desde 25 UF/m²
+  - *Nivel Básico Llave en Mano:* pintura blanca general; color a elección solo en habitación principal y comedor/sala.
+- **Casa Nueva Habitable (Sin terminaciones finas · solo piso cerámica · \`-4 UF/m²\`):**
+  - 1 Piso: Acero Galvanizado desde **15 UF/m²** | Panel SIP desde **17 UF/m²** (no aplica a Albañilería, Ampliaciones, Quinchos ni Remodelaciones).
+  - 2+ Pisos: Acero Galvanizado desde **18 UF/m²** | Panel SIP desde **20 UF/m²**.
 - **Segundos Pisos y Ampliaciones:**
   - Acero Galvanizado: desde 22 UF/m²
   - Panel SIP: desde 24 UF/m²
@@ -391,6 +404,7 @@ Constructora líder en la Región Metropolitana especializada en proyectos resid
   - Albañilería / Acero Estructural: desde 15 UF/m²
 - **Remodelaciones Integrales (>25 m²):** Ligera Acero Galvanizado desde 11 UF/m² | Sólida Albañilería desde 13 UF/m²
 - **Recintos Húmedos:** Baño completo (65-95 UF), Cocina integral (90-160 UF)
+- **Espacios Deportivos y Obra Civil (RM):** Multicanchas (1,2–2,2 | 2,8–4,5 UF/m²), Fútbol 7 / Futsal (1,5–2,3 | 2,5–4,0), Tenis (1,3–2,2 | 3,2–4,8), Camarines (15–24 | 22–35) y Gimnasios solo obra civil sin máquinas (8–15 | 16–26 UF/m²; Renov./Habilitación vs. Obra Nueva). Cotizador: https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador
 - **Factores de Presupuesto (Netos +IVA):**
   - **Condiciones de Obra y Emplazamiento RM:** Valores estimativos calculados según tipo de obra, condiciones del terreno, valor del suelo y lejanía de la urbe de Santiago; el presupuesto definitivo a suma alzada se revisa personalmente en la visita a terreno.
   - **Planimetría, Cálculo y DOM:** **+8%** por etapa desde cero (\`Idea\`: arquitectura, cálculo y gestión DOM) o **-3%** con \`Planos\`, cubriendo el ciclo completo desde el Permiso de Edificación hasta el Certificado de Recepción Final Definitiva exclusivamente sobre obras ejecutadas por Cuatropuntas (derechos \`1,5%\` MINVU y empalmes aparte al costo real; excluye obras anexas no contratadas como quinchos/piscinas/exteriores de terceros o preexistencias sin regularizar). En \`-6%\` (permiso aprobado/arquitecto propio) aplica solo ejecución con carpeta técnica del constructor; \`0%\` evaluación en terreno en Quinchos/Remodelaciones; y **+8%** en obras \`<40 m²\`.

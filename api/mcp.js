@@ -28,6 +28,11 @@ const COTIZAR_INPUT_SCHEMA = {
       type: "string",
       enum: ["Idea", "Planos", "PermisoAprobado", "ArquitectoPropio"],
       description: "Estado de planimetría/DOM: Idea (+8% diseño, cálculo y DOM en casas/ampliaciones), Planos (-3%), PermisoAprobado o ArquitectoPropio (-6%)."
+    },
+    terminaciones: {
+      type: "string",
+      enum: ["habitable", "basico", "estandar", "premium"],
+      description: "Nivel de terminaciones. 'habitable' (sin terminaciones finas, solo piso cerámica nacional, -4 UF/m²: 15 UF/m² Acero Galvanizado o 17 UF/m² Panel SIP) aplica EXCLUSIVAMENTE a casa_nueva en acero_galvanizado o sip. 'basico' mantiene tarifa Llave en Mano (pintura blanca; color solo habitación principal y comedor/sala)."
     }
   },
   required: ["metros_cuadrados", "materialidad"]
@@ -241,17 +246,77 @@ module.exports = async (req, res) => {
           });
         }
 
-        const tarifaBase = tipoConfig[matNorm] || tipoConfig.acero_galvanizado;
+        const rawTerm = String(args.terminaciones || 'estandar')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\s_-]+/g, '');
+        const termAlias = {
+          habitable: 'habitable',
+          casahabitable: 'habitable',
+          obragruesahabitable: 'habitable',
+          sinterminaciones: 'habitable',
+          basico: 'basico',
+          estandar: 'estandar',
+          standard: 'estandar',
+          premium: 'premium'
+        };
+        const termNorm = termAlias[rawTerm] || rawTerm;
+
+        if (!['habitable', 'basico', 'estandar', 'premium'].includes(termNorm)) {
+          return res.status(200).json({
+            jsonrpc: "2.0",
+            id: id || 1,
+            result: {
+              content: [{
+                type: "text",
+                text: `Nivel de terminaciones no válido. Opciones vigentes: habitable (solo casa_nueva en acero_galvanizado o sip), basico, estandar o premium. Cotizador: https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador`
+              }]
+            }
+          });
+        }
+
+        const isHabitable = termNorm === 'habitable';
+        if (isHabitable && (tipoKey !== 'casa_nueva' || !['acero_galvanizado', 'sip'].includes(matNorm))) {
+          return res.status(200).json({
+            jsonrpc: "2.0",
+            id: id || 1,
+            result: {
+              content: [{
+                type: "text",
+                text: `La modalidad Casa Habitable (sin terminaciones finas, solo piso cerámica nacional) aplica exclusivamente a casa_nueva en acero_galvanizado (15 UF/m²) o sip (17 UF/m²). No está disponible para ${tipoConfig.label} ni para ${matNorm}. Cotizador: https://www.cuatropuntas.com/servicios/casas-nuevas?terminaciones=Habitable#cotizador`
+              }]
+            }
+          });
+        }
+
+        let tarifaBase = tipoConfig[matNorm] || tipoConfig.acero_galvanizado;
+        if (isHabitable) {
+          tarifaBase -= 4;
+        }
 
         const factorEscala = m2 < 40 ? 1.08 : 1.00;
+        const factorTerm = termNorm === 'premium' ? 1.10 : 1.00;
         const factorComuna = getFactorComuna(args.comuna || '');
         const permisosKey = args.permisos || 'Idea';
         const permisosData = getPermisosData(permisosKey, tipoKey);
         const factorPermisos = permisosData.factor;
 
-        const ufM2Final = Number((tarifaBase * factorEscala * factorComuna * factorPermisos).toFixed(2));
-        const totalUF = Math.round(tarifaBase * factorEscala * factorComuna * factorPermisos * m2);
+        const ufM2Final = Number((tarifaBase * factorEscala * factorTerm * factorComuna * factorPermisos).toFixed(2));
+        const totalUF = Math.round(tarifaBase * factorEscala * factorTerm * factorComuna * factorPermisos * m2);
         const notaTerritorial = factorComuna > 1 ? ' Nota: Los valores del presupuesto son estimativos y calculados en base al tipo de obra, tipo de terreno, valor de suelo y lejanía de la urbe de Santiago.' : '';
+        const notaTerm = isHabitable
+          ? ' Modalidad Casa Habitable (sin terminaciones finas): incluye estructura, aislación térmica obligatoria, redes certificadas, baño/cocina operativos y piso de cerámica nacional; excluye muebles, closets y pinturas decorativas. Aprobable ante la DOM si se declara desde el permiso inicial; recomendada con recursos propios.'
+          : (termNorm === 'basico' && (tipoKey === 'casa_nueva' || tipoKey === 'segundo_piso')
+            ? ' Nivel Básico Llave en Mano: pintura blanca general (color a elección solo en habitación principal y comedor/sala).'
+            : '');
+        const labelCotizador = tipoKey === 'casa_nueva'
+          ? 'https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador'
+          : (tipoKey === 'segundo_piso'
+            ? 'https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador'
+            : (tipoKey === 'quincho'
+              ? 'https://www.cuatropuntas.com/servicios/quinchos#cotizador'
+              : 'https://www.cuatropuntas.com/servicios/remodelaciones#cotizador'));
 
         return res.status(200).json({
           jsonrpc: "2.0",
@@ -260,7 +325,7 @@ module.exports = async (req, res) => {
             content: [
               {
                 type: "text",
-                text: `Cotización preliminar para ${tipoConfig.label} de ${m2} m² en ${matNorm}: ${totalUF} UF netos (+IVA) (~${ufM2Final} UF/m² netos +IVA). Base SSOT: ${tarifaBase} UF/m² | Planimetría/DOM (${permisosKey}): x${factorPermisos.toFixed(2)} — ${permisosData.badgeShort}${factorEscala > 1 ? ' | Escala <40 m² (+8%)' : ''}.${notaTerritorial} Cotizador web: https://www.cuatropuntas.com/#cotizador | WhatsApp: https://wa.me/56927384075`
+                text: `Cotización preliminar para ${isHabitable ? 'Casa Nueva Habitable' : tipoConfig.label} de ${m2} m² en ${matNorm} (${termNorm}): ${totalUF} UF netos (+IVA) (~${ufM2Final} UF/m² netos +IVA). Base SSOT: ${tarifaBase} UF/m² | Planimetría/DOM (${permisosKey}): x${factorPermisos.toFixed(2)} — ${permisosData.badgeShort}${factorEscala > 1 ? ' | Escala <40 m² (+8%)' : ''}.${notaTerm}${notaTerritorial} Cotizador web: ${labelCotizador} (Hub: https://www.cuatropuntas.com/#cotizador) | WhatsApp: https://wa.me/56927384075`
               }
             ]
           }
