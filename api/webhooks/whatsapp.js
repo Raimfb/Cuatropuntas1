@@ -172,12 +172,18 @@ module.exports = async (req, res) => {
                             if (!hasQuoted && isFirstColdTurn && classifyIntent(userText) === 'SALUDO_INICIAL') {
                                 const sdrGreeting = `¡Hola${firstName ? ` ${firstName}` : ''}! Bienvenido(a) a *Constructora Cuatropuntas*.
 
-Nos especializamos en construcción de casas nuevas llave en mano, segundos pisos, ampliaciones, quinchos de alto estándar y remodelaciones en toda la Región Metropolitana.
+Construimos *100% in situ* y bajo contrato a suma alzada en la RM (valores referenciales netos +IVA):
+• *Casas Nuevas:* desde 19 UF/m² llave en mano (y *Casa Habitable* desde 15 UF/m²)
+• *Segundos Pisos y Ampliaciones:* desde 22 UF/m²
+• *Quinchos y Terrazas:* desde 12 UF/m²
+• *Remodelaciones:* desde 11 UF/m² (baños 65–95 UF · cocinas 90–160 UF)
+• *Espacios Deportivos:* desde 1,2 UF/m²
+• *Regiones / parcelas fuera de la RM:* evaluamos pedidos especiales
 
-Para entregarte una estimación técnica y de costos precisa según los metros cuadrados, comuna y características de tu proyecto, te invito a generar tu presupuesto preliminar en nuestro cotizador web oficial:
-👉 https://www.cuatropuntas.com/#cotizador
+Cuéntame qué proyecto tienes en mente —o pregúntame por precios, materiales, permisos DOM, plazos o formas de pago— y te oriento al instante.
 
-Al cotizar, recibirás de inmediato tu estimación en UF con Ficha Técnica en PDF, y nuestro equipo de arquitectura tomará contacto para evaluar tu terreno y coordinar la visita técnica.`;
+Catálogo informativo: https://www.cuatropuntas.com/precios
+Cotizador web oficial (PDF al instante): https://www.cuatropuntas.com/#cotizador`;
                                 replyText = agentConsultor.formatWhatsAppMarkdown
                                     ? agentConsultor.formatWhatsAppMarkdown(sdrGreeting)
                                     : sdrGreeting;

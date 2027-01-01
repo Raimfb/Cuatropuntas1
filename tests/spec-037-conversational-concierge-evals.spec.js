@@ -296,8 +296,10 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
 
         const sentCold = metaClient.getSentMessages();
         expect(sentCold.length).toBe(3);
+        expect(sentCold[0].text).toContain('https://www.cuatropuntas.com/precios');
         expect(sentCold[0].text).toContain('https://www.cuatropuntas.com/#cotizador');
-        expect(sentCold[1].text).toContain('https://www.cuatropuntas.com/#cotizador');
+        expect(sentCold[0].text).not.toContain('**');
+        expect(sentCold[1].text).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador');
         expect(sentCold[1].text).not.toContain('cal.com');
         expect(sentCold[2].text).toContain('https://www.cuatropuntas.com/#guias-dom');
         expect(sentCold[2].text).not.toContain('cal.com');
@@ -351,5 +353,129 @@ test.describe('Spec 037: Blindaje del Agente Concierge / Setter y Consultor en 8
             parametricQuoteUsed: true
         });
         expect(typeof events[0].latencyMs).toBe('number');
+    });
+
+    test('T037.9 (EARS-037-09): Asesor Consultivo Informativo — Enrutamiento exacto por tema, regiones y saludo', async () => {
+        const { routeAndGenerateReply, classifyIntent } = require('../lib/intent-router');
+        const { resolveDestinationAndKnowledge } = require('../lib/knowledge-retriever');
+        const whatsappWebhook = require('../api/webhooks/whatsapp');
+        const metaClient = require('../lib/meta-client');
+
+        // 1. Casa Habitable (con cálculo paramétrico Habitable y URL exacta)
+        const habRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Cuanto sale una casa habitable sin terminaciones de 70 m2 en acero galvanizado en Puente Alto?',
+            from: 'eval-habitable'
+        });
+        expect(habRes.quoteResult.calculated).toBe(true);
+        expect(habRes.reply).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas#casa-habitable');
+        expect(habRes.reply).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas?terminaciones=Habitable#cotizador');
+        expect(habRes.reply).not.toContain('cal.com');
+        expect(habRes.reply).not.toContain('**');
+
+        const habInfo = resolveDestinationAndKnowledge('¿Qué es la Casa Habitable sin terminaciones finas?');
+        expect(habInfo.factsSummary).toContain('15 UF/m²');
+        expect(habInfo.infoUrl).toBe('https://www.cuatropuntas.com/servicios/casas-nuevas#casa-habitable');
+        expect(habInfo.quoteUrl).toBe('https://www.cuatropuntas.com/servicios/casas-nuevas?terminaciones=Habitable#cotizador');
+
+        // 2. Pedidos Especiales en Regiones fuera de la RM (mantiene intent y detalla visita/logística)
+        expect(classifyIntent('Tengo una parcela en VI Región cerca de Mostazal')).toBe('FUERA_DE_RM_O_SIN_TERRENO');
+        const regRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Quiero construir en Viña del Mar una casa de 120 m2',
+            from: 'eval-regiones'
+        });
+        expect(regRes.intent).toBe('FUERA_DE_RM_O_SIN_TERRENO');
+        expect(regRes.reply).toContain('$150.000');
+        expect(regRes.reply).toContain('6 a 8 UF');
+        expect(regRes.reply).toContain('traslados');
+        expect(regRes.reply).toContain('peajes');
+        expect(regRes.reply).toContain('camión');
+        expect(regRes.reply).toContain('combustible');
+        expect(regRes.reply).toContain('viáticos');
+        expect(regRes.reply).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas#pedidos-regiones');
+        expect(regRes.reply).not.toMatch(/cami[oó]n\s+arrendado|solo\s+proyectos\s+exclusivos/i);
+        expect(regRes.reply).not.toContain('cal.com');
+
+        // 3. Sin terreno -> filtro cortés + /precios
+        const noLandRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Aún no tengo terreno, pero quiero averiguar precios',
+            from: 'eval-sin-terreno'
+        });
+        expect(noLandRes.intent).toBe('FUERA_DE_RM_O_SIN_TERRENO');
+        expect(noLandRes.reply).toContain('https://www.cuatropuntas.com/precios');
+        expect(noLandRes.reply).not.toContain('pedidos-regiones');
+
+        // 4. Quincho -> info y formulario específico
+        const quinchoRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Qué incluye un quincho de 25 m2 en Puente Alto?',
+            from: 'eval-quincho'
+        });
+        expect(quinchoRes.reply).toContain('https://www.cuatropuntas.com/servicios/quinchos');
+        expect(quinchoRes.reply).toContain('https://www.cuatropuntas.com/servicios/quinchos#cotizador');
+
+        // 5. Segundo piso -> info y formulario específico
+        const segRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Cuánto cuesta un segundo piso de 50 m2?',
+            from: 'eval-segundo-piso'
+        });
+        expect(segRes.reply).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos');
+        expect(segRes.reply).toContain('https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador');
+
+        // 6. Remodelación / baño -> 65 a 95 UF + formulario específico
+        const banoRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Cuánto cuesta remodelar un baño?',
+            from: 'eval-bano'
+        });
+        expect(banoRes.reply).toContain('65 a 95 UF');
+        expect(banoRes.reply).toContain('https://www.cuatropuntas.com/servicios/remodelaciones');
+        expect(banoRes.reply).toContain('https://www.cuatropuntas.com/servicios/remodelaciones#cotizador');
+
+        // 7. Comparativa Suma Alzada vs Solo Mano de Obra
+        const compRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Cuál es la diferencia entre contrato a suma alzada y solo mano de obra?',
+            from: 'eval-comparativa'
+        });
+        expect(compRes.reply).toContain('https://www.cuatropuntas.com/comparativa-contrato');
+        expect(compRes.reply).toContain('https://www.cuatropuntas.com/#cotizador');
+
+        // 8. Formas de pago / prefabricadas vs in situ
+        const pagoRes = await routeAndGenerateReply({
+            channel: 'whatsapp',
+            userText: 'Ustedes venden casas prefabricadas y cuáles son las formas de pago?',
+            from: 'eval-pago'
+        });
+        expect(pagoRes.reply).toMatch(/100% in situ/i);
+        expect(pagoRes.reply).toMatch(/no otorgamos crédito directo/i);
+        expect(pagoRes.reply).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas');
+        expect(pagoRes.reply).toContain('https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador');
+
+        // 9. Saludo inicial en webhook WhatsApp es informativo y sin doble asterisco
+        metaClient.clearSentMessages();
+        const mockRes = { status: () => mockRes, send: () => {} };
+        await whatsappWebhook({
+            method: 'POST',
+            body: {
+                entry: [{
+                    changes: [{
+                        value: {
+                            contacts: [{ wa_id: '56966667777', profile: { name: 'Ana Díaz' } }],
+                            messages: [{ from: '56966667777', text: { body: 'Hola' } }]
+                        }
+                    }]
+                }]
+            }
+        }, mockRes);
+        const greet = metaClient.getSentMessages()[0].text;
+        expect(greet).toContain('19 UF/m²');
+        expect(greet).toContain('15 UF/m²');
+        expect(greet).toContain('https://www.cuatropuntas.com/precios');
+        expect(greet).toContain('https://www.cuatropuntas.com/#cotizador');
+        expect(greet).not.toContain('**');
     });
 });

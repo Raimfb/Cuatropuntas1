@@ -2,7 +2,7 @@
 
 - **Feature ID:** `037_blindaje_agente_concierge_8_capas`
 - **Estado:** `IMPLEMENTED`
-- **Última consolidación:** `2026-12-03`
+- **Última consolidación:** `2027-01-01` (vendedor consultivo informativo + enrutamiento exacto a página informativa y formulario específico por categoría + Pedidos Especiales en Regiones)
 - **Metodología:** Spec-Driven Development (SDD) / EARS
 - **Specs absorbidas:** `015_conversational_sdr_funnel`, `023_conversational_advisor_agent`, `037_blindaje_agente_concierge_8_capas`, `REQ-040-01` (de `040_migracion_modelos_gemini_3_5`), `EARS-029-08` (de `029_traduccion_humana_coherencia_comercial`)
 - **Suites de pruebas:** `tests/conversational-sdr.spec.js`, `tests/conversational-advisor.spec.js`, `tests/spec-037-conversational-concierge-evals.spec.js`
@@ -127,6 +127,11 @@ El ecosistema conversacional de **Constructora Cuatropuntas SpA** atiende tanto 
   * Menciones a correos/campañas pasadas → `GRACEFUL_PIVOT`
   * Comandos `reset` / `#reset` → `RESET_QA`
 - **[EARS-037-08] Capa 8 — Observabilidad Estructurada y Evals Automatizadas (`lib/agent-observability.js`):** Emitir registros JSON estructurados por turno (`channel`, `intent`, `leadState`, `hasQuoted`, `latencyMs`, `cacheHit`, `ragArticlesUsed`, `parametricQuoteUsed`, `guardrailTriggered`, `fallbackUsed`) y mantener un buffer consultable para pruebas.
+- **[EARS-037-09] Asesor Consultivo Informativo y Enrutamiento a Página/Formulario Específico (`2027-01-01`):**
+  * **Rol Informativo + Vendedor:** Tanto el saludo inicial en `api/webhooks/whatsapp.js` como las respuestas en `lib/whatsapp-ai.js`, `api/chat.js` y `lib/intent-router.js` **DEBEN** responder con utilidad real (3 a 6 líneas o bullets con datos SSOT: precios `+IVA`, inclusiones/exclusiones, plazos, formas de pago, construcción *in situ* vs prefabricadas, Casa Habitable, Comparativa Suma Alzada vs. Solo Mano de Obra y logística regional), sin reducir la respuesta a un enlace seco.
+  * **Enrutamiento Exacto (`resolveDestinationAndKnowledge`):** `lib/knowledge-retriever.js` **DEBE** mapear cada consulta a su página/sección informativa (`infoUrl`) y formulario específico de categoría (`quoteUrl`), inyectándolos en `promptContext` y en el fallback determinista: Casa Habitable (`#casa-habitable` → `?terminaciones=Habitable#cotizador`), Pedidos Especiales Regiones (`#pedidos-regiones` → evaluación directa en chat, sin cotizador RM), Casa Nueva, Segundos Pisos, Quinchos, Remodelaciones, Espacios Deportivos, Comparativa Suma Alzada (`/comparativa-contrato`), Precios (`/precios`), Guías DOM (`/#guias-dom`), Subsidio MINVU (`/subsidio-minvu-sitio-propio#contacto`) y Políticas (`/politicas`).
+  * **Diferenciación Regiones vs. Sin Terreno:** Dentro del intent `FUERA_DE_RM_O_SIN_TERRENO`, **DEBE** distinguirse `hasNoLand` (filtro cortés + `/precios`) de `isOutsideRM` (información de Pedidos Especiales fuera de la RM: visita pagada desde `$150.000` / `6 a 8 UF`, partidas logísticas sin `"camión arrendado"`, enlace `/servicios/casas-nuevas#pedidos-regiones` y calificación directa en el chat).
+  * **Cierre sin Cal.com en Leads Fríos:** Para `!hasQuoted`, `cal.com` sigue estrictamente reservado a `lib/agent-consultor.js` (`hasQuoted === true`).
 
 ---
 
@@ -143,3 +148,7 @@ El ecosistema conversacional de **Constructora Cuatropuntas SpA** atiende tanto 
 
 - Se retiraron las extensiones `.html` en el mapa de 8 rutas canónicas de `api/chat.js`, `lib/whatsapp-ai.js` y sus aserciones en `tests/conversational-sdr.spec.js` (alineación estricta con `[EARS-015-02]` y `Spec 026`).
 - Se migraron `syncRemoteKv`, `fetchRemoteKv` y `deleteRemoteKv` en `lib/leads-state.js` al transporte JSON `POST /` (`kvCommand` con arreglos `SET`/`GET`/`DEL`), evitando interpolar identificadores (`lead:${key}`) dentro de rutas URL de Upstash REST.
+
+## Enmienda 2027-01-01 (Asesor Consultivo Informativo y Enrutamiento Exacto)
+
+- Se evoluciona el asistente WhatsApp y `/api/chat.js` desde un SDR breve que derivaba casi exclusivamente al hub `#cotizador` hacia un vendedor consultivo informativo que responde dudas concretas (3–6 líneas/bullets SSOT), enlaza la sección web exacta donde está la información (`infoUrl`) y cierra hacia el formulario específico de la categoría (`quoteUrl`), incluyendo soporte para **Casa Habitable** y **Pedidos Especiales en Regiones** (`/servicios/casas-nuevas#pedidos-regiones`).
