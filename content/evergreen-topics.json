@@ -498,8 +498,8 @@
       "colegios condominios"
     ],
     "intent": "normativo_institucional",
-    "used": false,
-    "lastUsedDate": null
+    "used": true,
+    "lastUsedDate": "2027-01-01"
   },
   {
     "id": "eg-dep-03",

@@ -1,5 +1,23 @@
 [
   {
+    "id": "permisos-dom-ley-copropiedad-certificacion-sec-multicanchas",
+    "slug": "permisos-dom-ley-copropiedad-certificacion-sec-multicanchas",
+    "title": "Permisos DOM, Ley de Copropiedad 21.442 y Certificación SEC para multicanchas en colegios y condominios",
+    "excerpt": "Guía técnica y normativa para sostenedores y administradores en la RM sobre permisos municipales, copropiedad y SEC al ejecutar multicanchas y recintos deportivos.",
+    "category": "Recintos Deportivos",
+    "vertical": "deportivo",
+    "date": "2027-01-01",
+    "readTime": "7 min de lectura",
+    "image": "/blog/images/permisos-dom-ley-copropiedad-certificacion-sec-multicanchas.webp",
+    "author": "Equipo Técnico Cuatropuntas",
+    "tags": [
+      "Recintos Deportivos",
+      "Permisos DOM",
+      "Ley 21.442",
+      "Acero Galvanizado"
+    ]
+  },
+  {
     "id": "instalaciones-sanitarias-electricas-quincho-alcantarillado-pendiente",
     "slug": "instalaciones-sanitarias-electricas-quincho-alcantarillado-pendiente",
     "title": "Instalaciones sanitarias y eléctricas en el quincho: Por qué requieren evaluación técnica en terreno según la pendiente y alcantarillado",

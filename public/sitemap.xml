@@ -222,4 +222,10 @@
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
+    <url>
+        <loc>https://www.cuatropuntas.com/blog/posts/permisos-dom-ley-copropiedad-certificacion-sec-multicanchas</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
 </urlset>
