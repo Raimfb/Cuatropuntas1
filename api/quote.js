@@ -4,6 +4,7 @@ const PDFDocument = require('pdfkit');
 const { isBotSubmission } = require('./_botGuard');
 const { generateQrMatrix } = require('./_qrMatrix');
 const { setLeadState, flushLeadState, hydrateLeadState, normalizeEmail, syncEmailLeadByEmail, checkAndIncrementRateLimit, isActiveVisitState } = require('../lib/leads-state');
+const { markBrevoLeadState } = require('../lib/brevo-client');
 const {
     getFactorComuna,
     getComunaLabel,
@@ -1377,6 +1378,7 @@ async function handleSportsQuote(req, res, { rawIp, startTimeMs }) {
                         notas,
                         ...attribution
                     });
+                    await markBrevoLeadState(normalizedEmail, 'COTIZADO').catch(() => {});
                 }
             } catch (stateErr) {
                 console.warn('⚠️ No se pudo registrar estado deportivo previo en leads-state:', stateErr.message);
@@ -2014,6 +2016,7 @@ const quoteHandler = async (req, res) => {
                             notas: notas,
                             ...presentAttribution
                         });
+                        await markBrevoLeadState(normalizedEmail, 'COTIZADO').catch(() => {});
                     }
                 } catch (stateErr) {
                     console.warn('⚠️ No se pudo registrar estado en leads-state:', stateErr.message);

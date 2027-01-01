@@ -1165,4 +1165,31 @@ test.describe('Spec 038: Secuencia Automatizada de Nurturing por Email (4 Perfil
         expect(sportD0.html.toLowerCase()).toContain('primera visita exploratoria en terreno');
         expect(sportD0.html).not.toMatch(FORBIDDEN_OVERPROMISE);
     });
+
+    test('T038.13: Leads comparativa-contrato (Brevo) se excluyen con MANAGED_BY_BREVO y evitan doble envío Zoho', async () => {
+        const { consolidateAndClassifyLeads } = require('../api/_emailNurturing');
+        const now = Date.now();
+        const age6Days = now - 6 * 24 * 60 * 60 * 1000;
+        const records = [
+            {
+                key: 'lead:email:brevo-only@cliente.cl',
+                data: {
+                    name: 'Lead Brevo',
+                    email: 'brevo-only@cliente.cl',
+                    guia: 'comparativa-contrato',
+                    estado: 'LEAD_COMPARATIVA_CONTRATO',
+                    segmento: 'BREVO_COMPARATIVA_CONTRATO',
+                    nurturingProvider: 'brevo',
+                    createdAt: age6Days,
+                    updatedAt: age6Days
+                }
+            }
+        ];
+
+        const classified = consolidateAndClassifyLeads(records, new Map(), new Map(), now);
+        expect(classified.candidates).toEqual([]);
+        expect(classified.skipped).toEqual([
+            { email: 'brevo-only@cliente.cl', reason: 'MANAGED_BY_BREVO' }
+        ]);
+    });
 });

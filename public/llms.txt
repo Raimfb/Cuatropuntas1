@@ -18,7 +18,7 @@
 - [Blog Técnico](https://www.cuatropuntas.com/blog): Guías DOM, suma alzada, normativa OGUC y costos.
 - [Subsidio MINVU DS1](https://www.cuatropuntas.com/subsidio-minvu-sitio-propio): Sitio Propio.
 - [Casas Nuevas](https://www.cuatropuntas.com/servicios/casas-nuevas#cotizador) · [Segundos Pisos](https://www.cuatropuntas.com/servicios/segundos-pisos#cotizador) · [Quinchos](https://www.cuatropuntas.com/servicios/quinchos#cotizador) · [Remodelaciones](https://www.cuatropuntas.com/servicios/remodelaciones#cotizador) · [Espacios Deportivos](https://www.cuatropuntas.com/servicios/espacios-deportivos#cotizador)
-- [Guía Permiso de Edificación RM (PDF)](https://www.cuatropuntas.com/guias/guia-permiso-edificacion-rm.pdf) · [Checklist Recepción Final DOM (PDF)](https://www.cuatropuntas.com/guias/checklist-recepcion-final-dom.pdf)
+- [Guía Permiso de Edificación RM (PDF)](https://www.cuatropuntas.com/guias/guia-permiso-edificacion-rm.pdf) · [Checklist Recepción Final DOM (PDF)](https://www.cuatropuntas.com/guias/checklist-recepcion-final-dom.pdf) · [Comparativa Suma Alzada vs. Solo Mano de Obra](https://www.cuatropuntas.com/comparativa-contrato) ([PDF](https://www.cuatropuntas.com/guias/comparativa-suma-alzada-vs-mano-obra.pdf))
 - [Políticas y Términos](https://www.cuatropuntas.com/politicas)
 
 ## Criterios de Presupuesto (+IVA)

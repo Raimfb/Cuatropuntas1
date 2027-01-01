@@ -10,6 +10,7 @@
 const crypto = require('crypto');
 const leadsState = require('../../lib/leads-state');
 const metaClient = require('../../lib/meta-client');
+const { markBrevoLeadState } = require('../../lib/brevo-client');
 
 /**
  * Valida la firma HMAC sha256 de Cal.com si el secreto está configurado
@@ -268,6 +269,7 @@ module.exports = async (req, res) => {
                 if (!targetPhone) {
                     console.log(`✅ [CALCOM WEBHOOK] Lead email ${clientEmail} transicionado a VISITA_AGENDADA (IA Silenciada)`);
                 }
+                await markBrevoLeadState(clientEmail, 'VISITA_AGENDADA').catch(() => {});
             }
 
             // 2. Enviar Confirmación por WhatsApp al Cliente Formalizando al Director Técnico (+56 9 7909 2027)

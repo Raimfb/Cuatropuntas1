@@ -1,7 +1,7 @@
 # Índice Canónico de Especificaciones (SSOT Documental)
 
 **Proyecto:** Constructora Cuatropuntas SpA (`cuatropuntas-secure`)  
-**Última consolidación:** 2026-12-29  
+**Última consolidación:** 2027-01-01  
 **Metodología:** Spec-Driven Development (SDD) / EARS  
 **Fuente de verdad superior:** [`AGENTS.md`](../AGENTS.md) + [`docs/constitution.md`](../docs/constitution.md)
 
@@ -28,11 +28,11 @@ Este índice es la única fuente de trazabilidad de specs del repositorio. Toda 
 | 027 | [`facebook_auto_publisher`](027_facebook_auto_publisher/spec.md) | Publicador Facebook con tarjetas visuales (estilo Radio Bío Bío) | IMPLEMENTED | 2026-12-03 | — (independiente) |
 | 030 | [`guardian_seo_geo_diario`](030_guardian_seo_geo_diario/spec.md) | Guardián SEO/GEO diario en 3 capas + alertas WhatsApp | IMPLEMENTED | 2026-12-03 | `040` (`REQ-040-02`) |
 | 031 | [`coherencia_precios_sitio_global`](031_coherencia_precios_sitio_global/spec.md) | Coherencia global de precios +IVA (incluye Casa Habitable), DOM y reserva territorial privada | IMPLEMENTED | 2026-12-29 | `036` (100 %) |
-| 033 | [`lead_magnets_dom_pdf`](033_lead_magnets_dom_pdf/spec.md) | 2 guías DOM en PDF, email-gate `/api/lead-magnet`, modal reutilizable | IMPLEMENTED | 2026-12-03 | — (independiente) |
+| 033 | [`lead_magnets_dom_pdf`](033_lead_magnets_dom_pdf/spec.md) | 2 guías DOM + PDF 3 comparativa Suma Alzada vs. Solo Mano de Obra, landing `/comparativa-contrato`, email-gate `/api/lead-magnet` (Brevo Free fail-safe) y modal reutilizable | IMPLEMENTED | 2027-01-01 | — (independiente) |
 | 034 | [`canalizacion_buscadores_ia_web`](034_canalizacion_buscadores_ia_web/spec.md) | Canalización de buscadores/IA a la web sin correo en superficies máquina | IMPLEMENTED | 2026-12-04 | — (independiente) |
 | 035 | [`alcance_dom_recepcion_final`](035_alcance_dom_recepcion_final/spec.md) | Alcance DOM hasta Recepción Final Definitiva + cláusula de exclusión | IMPLEMENTED | 2026-12-04 | — (independiente) |
 | 037 | [`blindaje_agente_concierge_8_capas`](037_blindaje_agente_concierge_8_capas/spec.md) | Ecosistema SDR/concierge, FSM de leads y blindaje en 8 capas | IMPLEMENTED | 2026-12-03 | `015`, `023`, `040` (`REQ-040-01`), `029` (`EARS-029-08`) |
-| 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + importador histórico | IMPLEMENTED | 2026-12-03 | — (independiente) |
+| 038 | [`nurturing_email_segmentado`](038_nurturing_email_segmentado/spec.md) | Nurturing automatizado en 4 perfiles + exclusión `MANAGED_BY_BREVO` (Spec 033) + importador histórico | IMPLEMENTED | 2027-01-01 | — (independiente) |
 | 039 | [`cotizador_adjuntos_drive_visita`](039_cotizador_adjuntos_drive_visita/spec.md) | Cotizador *quote-first*, Drive API v3 con *resumable uploads* (fallback Apps Script), cero pérdida silenciosa y claridad in situ | IMPLEMENTED | 2026-12-18 | — (independiente) |
 | 041 | [`recordatorio_confirmacion_visitas`](041_recordatorio_confirmacion_visitas/spec.md) | Recordatorio H-24, confirmación/corrección/reagenda por WhatsApp y anulación por corte (19:30 previo / H-4) con liberación de bloque Cal.com | IMPLEMENTED | 2026-12-06 | — (independiente) |
 | 042 | [`recintos_deportivos_y_captacion`](042_recintos_deportivos_y_captacion/spec.md) | Vertical de recintos deportivos (multicanchas, fútbol 7, tenis, camarines, gimnasios obra civil), cotizador UF/m² sin nuevas funciones, SEO/GEO 2026 y playbook de captación | IMPLEMENTED | 2026-12-16 | — (independiente) |

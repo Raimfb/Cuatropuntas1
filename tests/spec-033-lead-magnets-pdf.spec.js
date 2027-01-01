@@ -381,4 +381,164 @@ test.describe('Spec 033: Lead Magnets PDF DOM & Flujo Email-Gate', () => {
         expect(res.body).toContain('https://www.cuatropuntas.com/guias/guia-permiso-edificacion-rm.pdf');
         expect(res.body).toContain('https://www.cuatropuntas.com/guias/checklist-recepcion-final-dom.pdf');
     });
+
+    test('T033.7: PDF 3 (Comparativa Suma Alzada vs. Solo Mano de Obra) — 2 páginas LETTER, SSOT y enlaces', async () => {
+        const pdfComparativa = path.join(GUIAS_DIR, 'comparativa-suma-alzada-vs-mano-obra.pdf');
+        expect(fs.existsSync(pdfComparativa)).toBe(true);
+        const pdf = extractPdfContent(pdfComparativa);
+        expect(pdf.header.startsWith('%PDF-1.')).toBe(true);
+        expect(pdf.bytes).toBeGreaterThan(5000);
+        expect(pdf.pageCount).toBe(2);
+
+        const text = pdf.text;
+        expect(text).toContain('Suma Alzada vs. Solo Mano de Obra');
+        expect(text).toContain('Art. 18 LGUC');
+        expect(text).toContain('19 UF/m²');
+        expect(text).toContain('21 UF/m²');
+        expect(text).toContain('25 UF/m²');
+        expect(text).toContain('+56 9 2738 4075');
+        expect(text).not.toContain('63482439');
+        expect(text).not.toMatch(/sin interrumpir la habitabilidad/i);
+
+        expect(pdf.uris).toContain('https://cal.com/cuatropuntas.com/visita-tecnica');
+        expect(pdf.uris).toContain('https://www.cuatropuntas.com/#cotizador');
+        expect(pdf.uris).toContain('https://wa.me/56927384075');
+    });
+
+    test('T033.8: Backend comparativa-contrato + cliente Brevo fail-safe (upsert, 404 y fallo de red)', async () => {
+        process.env.SKIP_LEAD_MAGNET_EMAIL = '1';
+        process.env.SKIP_BREVO_SYNC = '1';
+        const leadsState = require('../lib/leads-state');
+        const handler = require('../api/_leadMagnet');
+        const brevo = require('../lib/brevo-client');
+        leadsState.resetStateStore();
+
+        const res = createMockRes();
+        await handler({
+            method: 'POST',
+            body: {
+                nombre: 'Camila Rojas',
+                email: 'camila.rojas@ejemplo.cl',
+                whatsapp: '+56 9 8888 7777',
+                interes: 'casa_nueva',
+                guia: 'comparativa-contrato',
+                sourcePage: '/comparativa-contrato',
+                utm_source: 'instagram',
+                utm_medium: 'dm',
+                utm_campaign: 'embudo_a_contrato'
+            }
+        }, res);
+        expect(res.statusCode).toBe(200);
+        expect(res.body).toMatchObject({
+            ok: true,
+            guia: 'comparativa-contrato',
+            filename: 'comparativa-suma-alzada-vs-mano-obra.pdf',
+            downloadUrl: '/guias/comparativa-suma-alzada-vs-mano-obra.pdf',
+            leadState: 'LEAD_COMPARATIVA_CONTRATO',
+            nurturingProvider: 'brevo',
+            brevoSynced: false
+        });
+
+        const saved = leadsState.findLeadByPhoneOrEmail('camila.rojas@ejemplo.cl');
+        expect(saved).not.toBeNull();
+        expect(saved.estado).toBe('LEAD_COMPARATIVA_CONTRATO');
+        expect(saved.segmento).toBe('BREVO_COMPARATIVA_CONTRATO');
+        expect(saved.nurturingProvider).toBe('brevo');
+        expect(saved.whatsapp).toBe('56988887777');
+        expect(saved.interes).toBe('casa_nueva');
+        expect(saved.utm_source).toBe('instagram');
+
+        // Alias 'contrato' aceptado
+        const resAlias = createMockRes();
+        await handler({
+            method: 'POST',
+            body: { nombre: 'Pedro Soto', email: 'pedro@ejemplo.cl', guia: 'contrato' }
+        }, resAlias);
+        expect(resAlias.statusCode).toBe(200);
+        expect(resAlias.body.guia).toBe('comparativa-contrato');
+
+        // Cliente Brevo: upsert 201
+        let captured = null;
+        const upOk = await brevo.upsertBrevoContact({
+            email: 'camila.rojas@ejemplo.cl',
+            nombre: 'Camila Rojas',
+            whatsapp: '+56988887777',
+            interes: 'casa_nueva',
+            listId: 7,
+            fetchImpl: async (url, opts) => {
+                captured = { url, opts, body: JSON.parse(opts.body) };
+                return { ok: true, status: 201 };
+            }
+        });
+        expect(upOk.synced).toBe(true);
+        expect(captured.url).toBe('https://api.brevo.com/v3/contacts');
+        expect(captured.body.listIds).toEqual([7]);
+        expect(captured.body.attributes.ESTADO_LEAD).toBe('ACTIVO_FASE1');
+
+        // Cliente Brevo: stop-sync 204 y 404
+        const stOk = await brevo.markBrevoLeadState('camila.rojas@ejemplo.cl', 'COTIZADO', {
+            fetchImpl: async () => ({ ok: true, status: 204 })
+        });
+        expect(stOk.synced).toBe(true);
+
+        const st404 = await brevo.markBrevoLeadState('noexiste@ejemplo.cl', 'VISITA_AGENDADA', {
+            fetchImpl: async () => ({ ok: false, status: 404 })
+        });
+        expect(st404).toMatchObject({ synced: false, notFound: true, status: 404 });
+
+        // Cliente Brevo: fallo de red fail-safe (no lanza excepción)
+        const stErr = await brevo.markBrevoLeadState('camila.rojas@ejemplo.cl', 'COTIZADO', {
+            fetchImpl: async () => { throw new Error('network down'); }
+        });
+        expect(stErr.synced).toBe(false);
+    });
+
+    test('T033.9: Landing /comparativa-contrato (desktop + móvil 375x667) envía payload y desbloquea PDF 3', async ({ page }) => {
+        const landingPath = path.join(PUBLIC_DIR, 'comparativa-contrato.html');
+        const fileUrl = `file:///${landingPath.replace(/\\/g, '/')}?utm_source=instagram&utm_medium=dm&utm_campaign=embudo_a_contrato`;
+        let intercepted = null;
+
+        await page.route('**/api/lead-magnet', async (route) => {
+            intercepted = route.request().postDataJSON();
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({
+                    ok: true,
+                    guia: 'comparativa-contrato',
+                    filename: 'comparativa-suma-alzada-vs-mano-obra.pdf',
+                    downloadUrl: '/guias/comparativa-suma-alzada-vs-mano-obra.pdf',
+                    leadState: 'LEAD_COMPARATIVA_CONTRATO',
+                    brevoSynced: false
+                })
+            });
+        });
+
+        await page.setViewportSize({ width: 375, height: 667 });
+        await page.goto(fileUrl, { waitUntil: 'domcontentloaded' });
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        expect(overflow).toBe(false);
+
+        await page.fill('#nombre', 'Camila Rojas');
+        await page.fill('#email', 'camila.rojas@ejemplo.cl');
+        await page.fill('#whatsapp', '+56 9 8888 7777');
+        await page.selectOption('#interes', 'segundo_piso');
+        await page.click('#submitBtn');
+
+        await expect(page.locator('#successBox')).toBeVisible();
+        expect(intercepted).toMatchObject({
+            nombre: 'Camila Rojas',
+            email: 'camila.rojas@ejemplo.cl',
+            whatsapp: '+56 9 8888 7777',
+            interes: 'segundo_piso',
+            guia: 'comparativa-contrato',
+            sourcePage: '/comparativa-contrato',
+            utm_source: 'instagram',
+            utm_medium: 'dm',
+            utm_campaign: 'embudo_a_contrato'
+        });
+        const href = await page.locator('#downloadLink').getAttribute('href');
+        expect(href).toContain('comparativa-suma-alzada-vs-mano-obra.pdf');
+    });
 });

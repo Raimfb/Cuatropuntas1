@@ -404,7 +404,9 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
 
         const quotedRecords = recs.filter(isQuoteRecord);
         const classifiableQuoted = quotedRecords.filter(r => classifyQuotedProfile(r) !== null);
-        const guideRecords = recs.filter(r => !isQuoteRecord(r) && (r.estado === 'LEAD_GUIA_DOM' || Boolean(r.guia)));
+        const isBrevoGuide = (r) => r.nurturingProvider === 'brevo' || r.guia === 'comparativa-contrato' || r.estado === 'LEAD_COMPARATIVA_CONTRATO';
+        const brevoRecords = recs.filter(r => !isQuoteRecord(r) && isBrevoGuide(r));
+        const guideRecords = recs.filter(r => !isQuoteRecord(r) && !isBrevoGuide(r) && (r.estado === 'LEAD_GUIA_DOM' || Boolean(r.guia)));
 
         let classification = null;
         let selectedLead = null;
@@ -427,6 +429,9 @@ function consolidateAndClassifyLeads(records = [], unsubMap = new Map(), nurturi
                 variant: guiaNorm.includes('recepcion') ? 'recepcion-final' : 'permiso-edificacion'
             };
             originTs = getRecordTimestamp(selectedLead, false);
+        } else if (brevoRecords.length > 0) {
+            skipped.push({ email, reason: 'MANAGED_BY_BREVO' });
+            continue;
         } else {
             skipped.push({ email, reason: 'COLD_NO_PROFILE' });
             continue;

@@ -606,7 +606,253 @@ async function buildChecklistRecepcionPdf(outputPath) {
 }
 
 /**
- * Compila ambos Lead Magnets PDF en public/guias/.
+ * Dibuja QR vectorial sin dependencias en PDFKit.
+ */
+function drawComparativaQrVector(doc, x, y, size, url) {
+    const mat = generateQrMatrix(url);
+    const n = mat.length;
+    const cell = size / n;
+    doc.save().fillColor(COLORS.white).rect(x - 3, y - 3, size + 6, size + 6).fill().restore();
+    doc.save().fillColor(COLORS.dark);
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            if (mat[r][c]) {
+                doc.rect(x + c * cell, y + r * cell, cell + 0.12, cell + 0.12).fill();
+            }
+        }
+    }
+    doc.restore();
+}
+
+/**
+ * Compila PDF 3: Comparativa Real — Suma Alzada vs. Solo Mano de Obra (2 páginas Letter exactas).
+ */
+async function buildComparativaContratoPdf(outputPath) {
+    const { doc, bufferPromise } = createLetterDoc({
+        title: 'Comparativa Real: Suma Alzada vs. Solo Mano de Obra',
+        subject: 'Guía práctica para evaluar contratos de construcción en la Región Metropolitana',
+        keywords: 'suma alzada, solo mano de obra, contrato construccion, Santiago, Art 18 LGUC, DOM'
+    });
+
+    const cotizadorUrl = 'https://www.cuatropuntas.com/#cotizador';
+
+    // ========================== PÁGINA 1 ==========================
+    drawPageHeader(doc, 'GUÍA COMPARATIVA · N° 3', 1, 2);
+
+    doc.roundedRect(45, 88, 522, 62, 7).fill(COLORS.navy);
+    doc.rect(45, 88, 6, 62).fill(COLORS.cyan);
+    doc.fontSize(16.5).font('Helvetica-Bold').fillColor(COLORS.white)
+        .text('Suma Alzada vs. Solo Mano de Obra', 62, 99, { width: 492 });
+    doc.fontSize(9.5).font('Helvetica-Bold').fillColor(COLORS.cyan)
+        .text('Lo que casi nadie calcula antes de partir una obra en la Región Metropolitana.', 62, 121, { width: 492 });
+    doc.fontSize(7.6).font('Helvetica').fillColor('#CBD5E1')
+        .text('Hay maestros y contratistas excelentes (nosotros trabajamos con ellos). La diferencia es quién absorbe compras, riesgos, normativa y garantía.', 62, 134, { width: 492 });
+
+    doc.fontSize(10.8).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('1. Comparativa Lado a Lado: 7 Dimensiones Clave', 45, 162);
+    doc.fontSize(7.8).font('Helvetica').fillColor('#475569')
+        .text('Por qué un presupuesto 20–30% más bajo al inicio puede terminar costando más si no considera los riesgos que asume el propietario.', 45, 176);
+
+    const tx = 45;
+    let ty = 193;
+    const colW = [112, 200, 210];
+    doc.roundedRect(tx, ty, colW[0] + colW[1] + colW[2], 22, 3).fill(COLORS.navy);
+    doc.fontSize(7.8).font('Helvetica-Bold').fillColor(COLORS.white)
+        .text('DIMENSIÓN', tx + 8, ty + 7, { width: colW[0] - 12 });
+    doc.fontSize(7.8).font('Helvetica-Bold').fillColor('#FCA5A5')
+        .text('SOLO MANO DE OBRA', tx + colW[0] + 8, ty + 7, { width: colW[1] - 14 });
+    doc.fontSize(7.8).font('Helvetica-Bold').fillColor(COLORS.cyan)
+        .text('CONSTRUCTORA A SUMA ALZADA', tx + colW[0] + colW[1] + 8, ty + 7, { width: colW[2] - 14 });
+    ty += 22;
+
+    const rows = [
+        ['Precio final y\nitemizado', 'Parece 20–30% menor al partir, pero suele ser abierto y sin cubicación exacta.', 'Precio total cerrado por itemizado. Cualquier extra requiere anexo firmado previo.'],
+        ['Compras, mermas\ny fletes', 'El dueño compra, coordina despachos y paga 100% de errores, sobrantes o atrasos.', 'La constructora cubica, compra, coordina logística y absorbe mermas del proyecto.'],
+        ['Continuidad y\nanticipos', 'Si el maestro toma otra obra, los anticipos y el costo de rehacer quedan en riesgo.', 'Pagos contra hitos físicos verificables en terreno y contrato con empresa responsable.'],
+        ['Garantías ante\nfallas', 'Garantía dividida: maestro culpa al material y ferretería culpa a la instalación.', 'Un solo responsable legal: respaldo Art. 18 LGUC (10 años estructura, 5 instalaciones, 3 terminaciones).'],
+        ['Accidentes en\nterreno', 'Sin contrato ni prevención de riesgos, la responsabilidad legal recae en el dueño.', 'Personal bajo contrato, protocolos de seguridad y prevención de riesgos en faena.'],
+        ['Permisos DOM y\ncertificados SEC', 'Sin planos ni firma profesional, la DOM puede frenar la Recepción Final y la tasación.', 'En etapas Idea/Planos gestionamos Permiso y Recepción Final sobre nuestras obras + SEC TE1/TC6.'],
+        ['Tu tiempo y\ngestión diaria', 'Exige tiempo para cotizar, retirar materiales y resolver imprevistos durante meses.', 'Dirección de obra profesional, Libro de Obras al día y reportes claros por etapa.']
+    ];
+
+    rows.forEach((r, idx) => {
+        const rh = 33;
+        const bg = idx % 2 === 0 ? '#FFFFFF' : '#F4F7FA';
+        doc.rect(tx, ty, colW[0] + colW[1] + colW[2], rh).fill(bg);
+        doc.save().strokeColor('#E2E8F0').lineWidth(0.6).rect(tx, ty, colW[0] + colW[1] + colW[2], rh).stroke().restore();
+        doc.save().strokeColor('#E2E8F0').lineWidth(0.5)
+            .moveTo(tx + colW[0], ty).lineTo(tx + colW[0], ty + rh)
+            .moveTo(tx + colW[0] + colW[1], ty).lineTo(tx + colW[0] + colW[1], ty + rh)
+            .stroke().restore();
+
+        doc.fontSize(7.4).font('Helvetica-Bold').fillColor(COLORS.navy)
+            .text(r[0], tx + 8, ty + 6, { width: colW[0] - 14, lineGap: 1.2 });
+        doc.fontSize(7.0).font('Helvetica').fillColor('#334155')
+            .text(r[1], tx + colW[0] + 8, ty + 5, { width: colW[1] - 16, lineGap: 1.2 });
+        doc.fontSize(7.0).font('Helvetica-Bold').fillColor(COLORS.dark)
+            .text(r[2], tx + colW[0] + colW[1] + 8, ty + 5, { width: colW[2] - 16, lineGap: 1.2 });
+        ty += rh;
+    });
+
+    let ry = ty + 14;
+    doc.fontSize(10.6).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('2. Los 4 Sobrecostos Ocultos del Trato Informal', 45, ry);
+    doc.fontSize(7.6).font('Helvetica').fillColor('#475569')
+        .text('El costo real no se mide en la primera boleta, sino al terminar, recepcionar y habitar la propiedad.', 45, ry + 13);
+    ry += 27;
+
+    const risks = [
+        {
+            n: 'RIESGO 1',
+            title: 'Errores en compras, mermas y tiempos muertos',
+            body: 'Si falta cerámica, perfiles o tornillos específicos, el equipo se detiene igual mientras pagas nuevos fletes. Cada error de cubicación o material dañado sale directo de tu presupuesto familiar.'
+        },
+        {
+            n: 'RIESGO 2',
+            title: 'Abandono a mitad de camino y sobrecosto por rehacer',
+            body: 'Un trato verbal sin hitos ni retenciones expone tus anticipos. Cuando entra un segundo equipo a terminar una obra ajena, suele cobrar más caro para corregir lo que quedó sin respaldo.'
+        },
+        {
+            n: 'RIESGO 3',
+            title: 'Garantía dividida: nadie responde ante filtraciones o fallas',
+            body: 'Si a los meses aparece una filtración o problema eléctrico, el instalador culpa al material y la tienda culpa a la instalación. Sin contrato integral, el arreglo termina pagándose dos veces.'
+        },
+        {
+            n: 'RIESGO 4',
+            title: 'Responsabilidad legal por accidentes y freno DOM',
+            body: 'En obras sin contrato formal ni prevención de riesgos, cualquier accidente en tu terreno te expone legalmente como dueño. Además, sin planos aprobados, el banco puede tasar esos m² en $0.'
+        }
+    ];
+
+    risks.forEach((rk, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        const rx = 45 + col * 267;
+        const cardY = ry + row * 86;
+        doc.roundedRect(rx, cardY, 255, 76, 5).fill('#FEF2F2');
+        doc.save().strokeColor('#FECACA').lineWidth(0.9).roundedRect(rx, cardY, 255, 76, 5).stroke().restore();
+        doc.roundedRect(rx + 10, cardY + 8, 52, 14, 3).fill('#991B1B');
+        doc.fontSize(6.5).font('Helvetica-Bold').fillColor(COLORS.white)
+            .text(rk.n, rx + 10, cardY + 11.5, { width: 52, align: 'center' });
+        doc.fontSize(7.9).font('Helvetica-Bold').fillColor(COLORS.dark)
+            .text(rk.title, rx + 68, cardY + 8, { width: 177, lineGap: 0.9 });
+        doc.fontSize(7.0).font('Helvetica').fillColor('#334155')
+            .text(rk.body, rx + 10, cardY + 30, { width: 235, lineGap: 1.5 });
+    });
+
+    const noteY = ry + 178;
+    doc.roundedRect(45, noteY, 522, 46, 5).fill('#ECFEFF');
+    doc.save().strokeColor(COLORS.cyan).lineWidth(0.9).roundedRect(45, noteY, 522, 46, 5).stroke().restore();
+    doc.fontSize(7.5).font('Helvetica-Bold').fillColor(COLORS.navy)
+        .text('NOTA HONESTA: ¿Cuándo sí puede servir contratar solo mano de obra?', 56, noteY + 8, { width: 500 });
+    doc.fontSize(7.0).font('Helvetica').fillColor('#1E293B')
+        .text('En arreglos menores sin intervención estructural, de gas ni de electricidad, y cuando tú tienes experiencia técnica y tiempo para comprar y supervisar. En casas nuevas, ampliaciones, segundos pisos o remodelaciones con redes, el contrato a suma alzada protege tu patrimonio y tu tranquilidad.', 56, noteY + 20, { width: 500, lineGap: 1.4 });
+
+    drawPageFooter(doc);
+
+    // ========================== PÁGINA 2 ==========================
+    doc.addPage();
+    drawPageHeader(doc, 'GUÍA COMPARATIVA · N° 3', 2, 2);
+
+    doc.fontSize(11).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('3. Checklist: 7 Preguntas Antes de Firmar Cualquier Obra', 45, 90);
+    doc.fontSize(7.8).font('Helvetica').fillColor('#475569')
+        .text('Lleva esta lista cuando compares dos presupuestos: si faltan respuestas por escrito, el precio más bajo probablemente esconde partidas fuera.', 45, 105);
+
+    const questions = [
+        ['1', '¿El presupuesto viene itemizado partida por partida?', 'Exige desglose de fundaciones, estructura, aislación térmica, ventanas, redes sanitarias/eléctricas y terminaciones.'],
+        ['2', '¿Es contrato a suma alzada con precio total cerrado?', 'Verifica que cualquier obra extraordinaria requiera un anexo firmado y valorizado en UF antes de ejecutarse.'],
+        ['3', '¿Los pagos están atados a hitos físicos verificables?', 'Evita entregar adelantos altos sin avance real en terreno (radier, estructura, techumbre, instalaciones, entrega).'],
+        ['4', '¿Quién asume los errores de cubicación, mermas y fletes?', 'Debe quedar escrito si el mandante o la constructora paga los faltantes, despachos extra y pérdidas en obra.'],
+        ['5', '¿Existe respaldo de prevención de riesgos y contratos?', 'Asegura que el personal cuente con medidas de seguridad, contrato y responsabilidad definida ante accidentes.'],
+        ['6', '¿Quién gestiona el Permiso DOM, Libro de Obras y certificados SEC?', 'Define claramente si incluye arquitectura y Recepción Final (o si ya tienes arquitecto propio y permiso aprobado).'],
+        ['7', '¿La garantía legal del Art. 18 de la LGUC queda por escrito?', 'La ley respalda hasta 10 años en estructura, 5 años en instalaciones y 3 años en terminaciones según contrato.']
+    ];
+
+    let qy = 118;
+    questions.forEach((q) => {
+        doc.roundedRect(45, qy, 522, 35, 4).fill('#F8FAFC');
+        doc.save().strokeColor('#E2E8F0').lineWidth(0.7).roundedRect(45, qy, 522, 35, 4).stroke().restore();
+        doc.save().strokeColor(COLORS.navy).lineWidth(1.2).roundedRect(55, qy + 10.5, 13, 13, 2).stroke().restore();
+        doc.roundedRect(76, qy + 8.5, 18, 18, 9).fill(COLORS.cyan);
+        doc.fontSize(8.0).font('Helvetica-Bold').fillColor(COLORS.dark)
+            .text(q[0], 76, qy + 13.5, { width: 18, align: 'center' });
+        doc.fontSize(8.0).font('Helvetica-Bold').fillColor(COLORS.navy)
+            .text(q[1], 103, qy + 5.5, { width: 452 });
+        doc.fontSize(6.9).font('Helvetica').fillColor('#475569')
+            .text(q[2], 103, qy + 17.5, { width: 452, lineGap: 1.0 });
+        qy += 40;
+    });
+
+    const my = qy + 10;
+    doc.fontSize(10.6).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('4. Valores Referenciales Oficiales Cuatropuntas (Netos +IVA)', 45, my);
+    doc.fontSize(7.4).font('Helvetica').fillColor('#475569')
+        .text('Todos nuestros proyectos residenciales se ejecutan bajo contrato a suma alzada, itemizado cerrado y respaldo Art. 18 LGUC.', 45, my + 13);
+
+    const boxM = my + 26;
+    doc.roundedRect(45, boxM, 522, 120, 6).fill(COLORS.navy);
+    doc.rect(45, boxM, 522, 3).fill(COLORS.cyan);
+
+    const matrixItems = [
+        ['Casas Nuevas (1 Piso · Llave en Mano)', 'Acero Galvanizado desde 19 UF/m²  ·  Panel SIP desde 21 UF/m²  ·  Albañilería Armada desde 25 UF/m²'],
+        ['Casa Habitable (sin terminaciones finas · -4 UF/m²)', '1 Piso: Acero 15 / SIP 17 UF/m²  ·  2+ Pisos: Acero 18 / SIP 20 UF/m² (solo cerámica nacional)'],
+        ['Segundos Pisos y Ampliaciones', 'Acero Galvanizado desde 22 UF/m²  ·  Panel SIP desde 24 UF/m²  ·  Albañilería desde 27 UF/m²'],
+        ['Quinchos y Terrazas de Alto Estándar', 'Madera o Acero Galvanizado desde 12 UF/m²  ·  Albañilería / Acero Estructural desde 15 UF/m²'],
+        ['Remodelaciones Integrales (>25 m²) y Recintos', 'Ligera 11 UF/m² · Sólida 13 UF/m²  |  Baño completo: 65–95 UF · Cocina integral: 90–160 UF']
+    ];
+    let mty = boxM + 9;
+    matrixItems.forEach((mi) => {
+        doc.fontSize(7.3).font('Helvetica-Bold').fillColor(COLORS.cyan).text(mi[0], 58, mty, { width: 496 });
+        doc.fontSize(7.0).font('Helvetica').fillColor(COLORS.white).text(mi[1], 58, mty + 9.5, { width: 496 });
+        mty += 21.5;
+    });
+
+    const exY = boxM + 128;
+    doc.roundedRect(45, exY, 522, 42, 4).fill('#F1F5F9');
+    doc.save().strokeColor('#CBD5E1').lineWidth(0.7).roundedRect(45, exY, 522, 42, 4).stroke().restore();
+    doc.fontSize(6.7).font('Helvetica').fillColor('#334155')
+        .text(
+            'Alcance Municipal DOM y Exclusiones: En Casas Nuevas y Ampliaciones (etapas Idea +8% / Planos -3%), la gestión cubre desde Permiso de Edificación hasta Certificado de Recepción Final Definitiva exclusivamente sobre obras ejecutadas por Cuatropuntas (derechos municipales 1,5% tabla MINVU y empalmes aparte al costo real). Solo Ejecución (-6%) entrega carpeta técnica del constructor. Si existen obras anexas no contratadas o preexistencias sin regularizar en el predio, Cuatropuntas no tramitará la Recepción Final. Valores referenciales netos +IVA sujetos a visita técnica.',
+            54, exY + 6.5, { width: 504, lineGap: 1.4 }
+        );
+
+    const cy = exY + 50;
+    doc.roundedRect(45, cy, 522, 86, 6).fill('#F8FAFC');
+    doc.save().strokeColor(COLORS.navy).lineWidth(0.9).roundedRect(45, cy, 522, 86, 6).stroke().restore();
+    doc.rect(45, cy, 6, 86).fill(COLORS.cyan);
+
+    doc.fontSize(10.0).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('¿Quieres cotizar tu proyecto a suma alzada con números claros?', 62, cy + 10, { width: 390 });
+    doc.fontSize(7.4).font('Helvetica').fillColor('#334155')
+        .text('Estima un rango preliminar en UF (+IVA) según comuna de la RM o agenda una visita técnica en terreno con nuestro equipo.', 62, cy + 25, { width: 390, lineGap: 1.3 });
+
+    doc.roundedRect(62, cy + 50, 148, 24, 4).fill(COLORS.cyan);
+    doc.fontSize(7.8).font('Helvetica-Bold').fillColor(COLORS.dark)
+        .text('Ir al Cotizador Oficial', 62, cy + 58.5, { width: 148, align: 'center', link: cotizadorUrl });
+
+    doc.roundedRect(218, cy + 50, 148, 24, 4).fill(COLORS.navy);
+    doc.fontSize(7.8).font('Helvetica-Bold').fillColor(COLORS.white)
+        .text('Agendar Visita Técnica', 218, cy + 58.5, { width: 148, align: 'center', link: LINKS.calendar });
+
+    doc.fontSize(7.0).font('Helvetica-Bold').fillColor(COLORS.navy)
+        .text('WhatsApp:\n+56 9 2738 4075', 376, cy + 52, { width: 88, link: LINKS.whatsapp });
+
+    drawComparativaQrVector(doc, 480, cy + 9, 58, LINKS.calendar);
+    doc.fontSize(6.2).font('Helvetica-Bold').fillColor('#475569')
+        .text('Escanea para agendar', 466, cy + 71, { width: 86, align: 'center' });
+
+    drawPageFooter(doc);
+    const pageCount = doc.bufferedPageRange().count;
+    doc.end();
+
+    const buffer = await bufferPromise;
+    fs.writeFileSync(outputPath, buffer);
+    return { path: outputPath, bytes: buffer.length, pages: pageCount };
+}
+
+/**
+ * Compila los 3 Lead Magnets PDF en public/guias/.
  */
 async function buildLeadMagnets(targetDir = OUTPUT_DIR) {
     if (!fs.existsSync(targetDir)) {
@@ -615,13 +861,16 @@ async function buildLeadMagnets(targetDir = OUTPUT_DIR) {
 
     const guia1Path = path.join(targetDir, 'guia-permiso-edificacion-rm.pdf');
     const guia2Path = path.join(targetDir, 'checklist-recepcion-final-dom.pdf');
+    const guia3Path = path.join(targetDir, 'comparativa-suma-alzada-vs-mano-obra.pdf');
 
     const res1 = await buildPermisoEdificacionPdf(guia1Path);
     const res2 = await buildChecklistRecepcionPdf(guia2Path);
+    const res3 = await buildComparativaContratoPdf(guia3Path);
 
     return {
         guiaPermiso: res1,
-        checklistRecepcion: res2
+        checklistRecepcion: res2,
+        comparativaContrato: res3
     };
 }
 
@@ -630,6 +879,7 @@ if (require.main === module) {
         .then((res) => {
             console.log(`✅ [LEAD MAGNETS] PDF 1 generado: ${res.guiaPermiso.path} (${res.guiaPermiso.pages} páginas, ${res.guiaPermiso.bytes} bytes)`);
             console.log(`✅ [LEAD MAGNETS] PDF 2 generado: ${res.checklistRecepcion.path} (${res.checklistRecepcion.pages} páginas, ${res.checklistRecepcion.bytes} bytes)`);
+            console.log(`✅ [LEAD MAGNETS] PDF 3 generado: ${res.comparativaContrato.path} (${res.comparativaContrato.pages} páginas, ${res.comparativaContrato.bytes} bytes)`);
             process.exit(0);
         })
         .catch((err) => {
@@ -642,5 +892,6 @@ module.exports = {
     buildLeadMagnets,
     buildPermisoEdificacionPdf,
     buildChecklistRecepcionPdf,
+    buildComparativaContratoPdf,
     OUTPUT_DIR
 };
