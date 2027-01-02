@@ -18,7 +18,7 @@ Debido a que las obras deportivas previas ejecutadas por la empresa cuentan con 
 
 ## 2. Flujo Obligatorio de Generación y QA Visual
 
-1. **Generación 16:9:** Invocar `generate_image` siguiendo los prompts de [prompts-recintos-deportivos.md](./references/prompts-recintos-deportivos.md) para generar exactamente **5 imágenes base** (`deportivo_multicancha`, `deportivo_futbol7`, `deportivo_tenis`, `deportivo_camarines`, `deportivo_gimnasio`; el Hero reutiliza `deportivo_multicancha.webp`) más la versión Open Graph `public/deportivo_og.jpg`.
+1. **Generación 16:9:** Invocar `generate_image` siguiendo los prompts de [prompts-recintos-deportivos.md](./references/prompts-recintos-deportivos.md) para generar las **5 imágenes base de tipología** (`deportivo_multicancha`, `deportivo_futbol7`, `deportivo_tenis`, `deportivo_camarines`, `deportivo_gimnasio`), la imagen dedicada de portada Hero (`deportivo_hero_complejo.webp`, evitando duplicar `deportivo_multicancha.webp` en la misma página) y la versión Open Graph `public/deportivo_og.jpg`.
 2. **Inspección Anti-Artefactos (no publicar sin aprobar estos 5 checks):**
    - **Geometría de cancha:** líneas de demarcación rectas, paralelas y sin deformaciones absurdas; arcos, tableros o red con proporción real respecto a la cancha.
    - **Integridad estructural:** postes de cierre y torres LED verticales, cerchas de acero limpias, sin vigas flotantes ni conexiones imposibles.

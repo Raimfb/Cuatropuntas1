@@ -304,6 +304,150 @@
             max-width: 1.75rem !important;
             max-height: 1.75rem !important;
         }
+        /* ===== Carrusel Antes / Después (#servicios) ===== */
+        .ba-carousel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: #05080B;
+            overflow: hidden;
+            border-radius: 1rem;
+            outline: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .ba-carousel:focus-visible {
+            box-shadow: 0 0 0 3px #00B4F0;
+        }
+        .ba-slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 280ms ease;
+            z-index: 1;
+        }
+        .ba-slide.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+        .ba-slide picture,
+        .ba-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ba-toggle {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            z-index: 5;
+            display: inline-flex;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            border-radius: 9999px;
+            background-color: rgba(5, 8, 11, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .ba-tab {
+            border: 0;
+            border-radius: 9999px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            color: #FFFFFF;
+            background-color: transparent;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease;
+        }
+        .ba-tab:hover {
+            background-color: rgba(255, 255, 255, 0.14);
+        }
+        .ba-tab:focus-visible {
+            outline: 2px solid #00B4F0;
+            outline-offset: 2px;
+        }
+        .ba-tab.is-active {
+            background-color: #00B4F0;
+            color: #05080B;
+        }
+        .ba-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background-color: rgba(5, 8, 11, 0.82);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+        .ba-nav:hover {
+            background-color: #00B4F0;
+            color: #05080B;
+            border-color: #00B4F0;
+        }
+        .ba-nav:focus-visible {
+            outline: 2px solid #00B4F0;
+            outline-offset: 2px;
+        }
+        .ba-nav--prev { left: 0.75rem; }
+        .ba-nav--next { right: 0.75rem; }
+        .ba-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            background: linear-gradient(to top, rgba(5, 8, 11, 0.86), rgba(5, 8, 11, 0));
+        }
+        .ba-caption {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.92);
+            letter-spacing: 0.01em;
+        }
+        .ba-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .ba-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            padding: 0;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            background-color: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: background-color 160ms ease, transform 160ms ease, border-color 160ms ease;
+        }
+        .ba-dot.is-active {
+            background-color: #00B4F0;
+            border-color: #00B4F0;
+            transform: scale(1.2);
+        }
+        .ba-dot:focus-visible {
+            outline: 2px solid #00B4F0;
+            outline-offset: 2px;
+        }
     </style>
 </head>
 
@@ -522,9 +666,9 @@
                 <div class="flex flex-col lg:flex-row items-center gap-12">
                     <div class="w-full lg:w-1/2 h-80 lg:h-96 rounded-2xl overflow-hidden shadow-xl">
                         <picture class="w-full h-full">
-                            <source srcset="/casa_solida_moderna_1770071499659.webp" type="image/webp">
-                            <img src="/casa_solida_moderna_1770071499659.png" alt="Casa nueva llave en mano construida por Cuatropuntas en Santiago"
-                                class="w-full h-full object-cover transform hover:scale-105 transition duration-700" loading="lazy" width="600" height="400">
+                            <source srcset="/servicio_casa_nueva_rm.webp" type="image/webp">
+                            <img src="/servicio_casa_nueva_rm.jpg" alt="Casa nueva llave en mano de estilo contemporáneo construida por Cuatropuntas en Santiago"
+                                class="w-full h-full object-cover transform hover:scale-105 transition duration-700" loading="lazy" width="1280" height="720">
                         </picture>
                     </div>
                     <div class="w-full lg:w-1/2">
@@ -570,22 +714,74 @@
                         </div>
                     </div>
                     <div class="w-full lg:w-1/2 h-80 lg:h-96 rounded-2xl overflow-hidden shadow-xl">
-                        <picture class="w-full h-full">
-                            <source srcset="/ampliacion_antes_despues_realista.webp" type="image/webp">
-                            <img src="/ampliacion_antes_despues_realista.png" alt="Ampliación de segundo piso construida por Cuatropuntas en Santiago"
-                                class="w-full h-full object-cover transform hover:scale-105 transition duration-700" loading="lazy" width="600" height="400">
-                        </picture>
+                        <div id="carousel-segundos-pisos" class="ba-carousel" data-ba-carousel data-active="1" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Antes y después de ampliación de segundo piso">
+                            <div class="ba-slide" data-slide="0">
+                                <picture>
+                                    <source srcset="/segundo_piso_antes.webp" type="image/webp">
+                                    <img src="/segundo_piso_antes.jpg" alt="Casa de un piso antes de la ampliación de segundo piso — vista referencial" loading="lazy" width="1280" height="720">
+                                </picture>
+                            </div>
+                            <div class="ba-slide is-active" data-slide="1">
+                                <picture>
+                                    <source srcset="/segundo_piso_despues.webp" type="image/webp">
+                                    <img src="/segundo_piso_despues.jpg" alt="Casa ampliada con segundo piso moderno en Santiago — propuesta arquitectónica referencial" loading="lazy" width="1280" height="720">
+                                </picture>
+                            </div>
+                            <div class="ba-toggle" role="group" aria-label="Alternar entre antes y después">
+                                <button type="button" class="ba-tab" data-ba-goto="0" aria-pressed="false">Antes</button>
+                                <button type="button" class="ba-tab is-active" data-ba-goto="1" aria-pressed="true">Después</button>
+                            </div>
+                            <button type="button" class="ba-nav ba-nav--prev" data-ba-dir="-1" aria-label="Ver foto anterior de segundo piso">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                            </button>
+                            <button type="button" class="ba-nav ba-nav--next" data-ba-dir="1" aria-label="Ver foto siguiente de segundo piso">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+                            </button>
+                            <div class="ba-footer">
+                                <span class="ba-caption">Propuesta arquitectónica referencial</span>
+                                <div class="ba-dots" aria-label="Seleccionar imagen">
+                                    <button type="button" class="ba-dot" data-ba-goto="0" aria-label="Ver antes" aria-pressed="false"></button>
+                                    <button type="button" class="ba-dot is-active" data-ba-goto="1" aria-label="Ver después" aria-pressed="true"></button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Servicio 3: Remodelaciones Integrales -->
                 <div class="flex flex-col lg:flex-row items-center gap-12">
                     <div class="w-full lg:w-1/2 h-80 lg:h-96 rounded-2xl overflow-hidden shadow-xl">
-                        <picture class="w-full h-full">
-                            <source srcset="/ampliacion_antes_despues_etiquetada.webp" type="image/webp">
-                            <img src="/ampliacion_antes_despues_etiquetada.png" alt="Remodelación integral de interiores y recintos húmedos por Cuatropuntas"
-                                class="w-full h-full object-cover transform hover:scale-105 transition duration-700" style="object-position: center top;" loading="lazy" width="600" height="400">
-                        </picture>
+                        <div id="carousel-remodelaciones" class="ba-carousel" data-ba-carousel data-active="1" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Antes y después de remodelación integral de casa de un piso">
+                            <div class="ba-slide" data-slide="0">
+                                <picture>
+                                    <source srcset="/remodelacion_1piso_antes.webp" type="image/webp">
+                                    <img src="/remodelacion_1piso_antes.jpg" alt="Fachada de casa de un piso antes de la remodelación integral — vista referencial" loading="lazy" width="1280" height="720">
+                                </picture>
+                            </div>
+                            <div class="ba-slide is-active" data-slide="1">
+                                <picture>
+                                    <source srcset="/remodelacion_1piso_despues.webp" type="image/webp">
+                                    <img src="/remodelacion_1piso_despues.jpg" alt="Fachada moderna de casa de un piso después de remodelación integral — propuesta arquitectónica referencial" loading="lazy" width="1280" height="720">
+                                </picture>
+                            </div>
+                            <div class="ba-toggle" role="group" aria-label="Alternar entre antes y después">
+                                <button type="button" class="ba-tab" data-ba-goto="0" aria-pressed="false">Antes</button>
+                                <button type="button" class="ba-tab is-active" data-ba-goto="1" aria-pressed="true">Después</button>
+                            </div>
+                            <button type="button" class="ba-nav ba-nav--prev" data-ba-dir="-1" aria-label="Ver foto anterior de remodelación">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+                            </button>
+                            <button type="button" class="ba-nav ba-nav--next" data-ba-dir="1" aria-label="Ver foto siguiente de remodelación">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+                            </button>
+                            <div class="ba-footer">
+                                <span class="ba-caption">Propuesta arquitectónica referencial</span>
+                                <div class="ba-dots" aria-label="Seleccionar imagen">
+                                    <button type="button" class="ba-dot" data-ba-goto="0" aria-label="Ver antes" aria-pressed="false"></button>
+                                    <button type="button" class="ba-dot is-active" data-ba-goto="1" aria-label="Ver después" aria-pressed="true"></button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="w-full lg:w-1/2">
                         <div class="inline-block bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold px-3 py-1 rounded-full uppercase mb-3">Desde 11 UF/m² +IVA · Baños y Cocinas por Partida</div>
@@ -1182,8 +1378,8 @@
                 <!-- Caso 1 -->
                 <div class="bg-gray-50 border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
                     <picture class="w-full h-48 block">
-                        <source srcset="/casa_solida_moderna_1770071499659.webp" type="image/webp">
-                        <img src="/casa_solida_moderna_1770071499659.png" alt="Casa Nueva en La Florida sitio propio" class="w-full h-48 object-cover" loading="lazy">
+                        <source srcset="/caso_casa_la_florida.webp" type="image/webp">
+                        <img src="/caso_casa_la_florida.jpg" alt="Casa Nueva de un piso en La Florida sitio propio" class="w-full h-48 object-cover" loading="lazy" width="1280" height="720">
                     </picture>
                     <div class="p-6">
                         <span class="bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold px-3 py-1 rounded-full uppercase">Casa Nueva 78 m²</span>
@@ -1201,8 +1397,8 @@
                 <!-- Caso 2 -->
                 <div class="bg-gray-50 border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
                     <picture class="w-full h-48 block">
-                        <source srcset="/material_semi_ligero_sip_1770072450181.webp" type="image/webp">
-                        <img src="/material_semi_ligero_sip_1770072450181.png" alt="Ampliación segundo piso en Puente Alto" class="w-full h-48 object-cover" loading="lazy">
+                        <source srcset="/caso_segundo_piso_puente_alto.webp" type="image/webp">
+                        <img src="/caso_segundo_piso_puente_alto.jpg" alt="Ampliación segundo piso terminada en Puente Alto" class="w-full h-48 object-cover" loading="lazy" width="1280" height="720">
                     </picture>
                     <div class="p-6">
                         <span class="bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold px-3 py-1 rounded-full uppercase">Segundo Piso 54 m²</span>
@@ -1220,8 +1416,8 @@
                 <!-- Caso 3 -->
                 <div class="bg-gray-50 border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition">
                     <picture class="w-full h-48 block">
-                        <source srcset="/quincho_premium_chile_1770071485791.webp" type="image/webp">
-                        <img src="/quincho_premium_chile_1770071485791.png" alt="Quincho completo en Maipú" class="w-full h-48 object-cover" loading="lazy">
+                        <source srcset="/caso_quincho_maipu.webp" type="image/webp">
+                        <img src="/caso_quincho_maipu.jpg" alt="Quincho de albañilería y vigas de pino oregón en Maipú" class="w-full h-48 object-cover" loading="lazy" width="1280" height="720">
                     </picture>
                     <div class="p-6">
                         <span class="bg-secondary/15 text-primary border border-secondary/30 text-xs font-bold px-3 py-1 rounded-full uppercase">Quincho 36 m²</span>
@@ -1601,6 +1797,63 @@
             console.debug('WebMCP registration note:', e);
           }
         }
+      })();
+    </script>
+    <script>
+      (function() {
+        document.querySelectorAll('[data-ba-carousel]').forEach(function(carousel) {
+          var slides = carousel.querySelectorAll('.ba-slide');
+          var total = slides.length;
+          if (!total) return;
+
+          function setSlide(idx) {
+            var next = ((idx % total) + total) % total;
+            carousel.setAttribute('data-active', String(next));
+            slides.forEach(function(slide, i) {
+              slide.classList.toggle('is-active', i === next);
+            });
+            carousel.querySelectorAll('[data-ba-goto]').forEach(function(btn) {
+              var isMatch = Number(btn.getAttribute('data-ba-goto')) === next;
+              btn.classList.toggle('is-active', isMatch);
+              btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+            });
+          }
+
+          carousel.addEventListener('click', function(e) {
+            var gotoBtn = e.target.closest('[data-ba-goto]');
+            if (gotoBtn) {
+              setSlide(Number(gotoBtn.getAttribute('data-ba-goto')));
+              return;
+            }
+            var dirBtn = e.target.closest('[data-ba-dir]');
+            if (dirBtn) {
+              var current = Number(carousel.getAttribute('data-active') || 0);
+              setSlide(current + Number(dirBtn.getAttribute('data-ba-dir')));
+            }
+          });
+
+          carousel.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              var current = Number(carousel.getAttribute('data-active') || 0);
+              setSlide(current + (e.key === 'ArrowRight' ? 1 : -1));
+            }
+          });
+
+          var startX = null;
+          carousel.addEventListener('touchstart', function(e) {
+            if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
+          }, { passive: true });
+          carousel.addEventListener('touchend', function(e) {
+            if (startX === null || !e.changedTouches || !e.changedTouches.length) return;
+            var dx = e.changedTouches[0].clientX - startX;
+            startX = null;
+            if (Math.abs(dx) > 40) {
+              var current = Number(carousel.getAttribute('data-active') || 0);
+              setSlide(current + (dx < 0 ? 1 : -1));
+            }
+          }, { passive: true });
+        });
       })();
     </script>
     <script src="./navigation.js"></script>
